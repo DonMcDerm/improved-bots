@@ -1,0 +1,456 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ImprovedBots.Core.Loadout;
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+
+namespace ImprovedBots.Loadout;
+
+/// <summary>
+/// Barotrauma-specific adapters for prefab slot/tag inspection, source filtering, hazard/enemy guards,
+/// and character inventory snapshotting.
+/// </summary>
+public static class LoadoutHelpers
+{
+    private static readonly object CacheLock = new();
+    private static readonly Dictionary<Identifier, InvSlotType> PrefabSlotCache = new();
+    private static readonly Identifier MobileBatteryTag = "mobilebattery".ToIdentifier();
+    private static readonly Identifier OxygenSourceTag = "oxygensource".ToIdentifier();
+    private static readonly HashSet<string> BatteryOrOxygenIds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "batterycell",
+        "fulguriumbatterycell",
+        "oxygentank",
+        "oxygenitetank"
+    };
+
+    public static InvSlotType ToInvSlotType(this LoadoutSlot slot) => slot switch
+    {
+        LoadoutSlot.Backpack => InvSlotType.Bag,
+        LoadoutSlot.Headgear => InvSlotType.Head,
+        LoadoutSlot.Outer => InvSlotType.OuterClothes,
+        LoadoutSlot.Inner => InvSlotType.InnerClothes,
+        LoadoutSlot.Headset => InvSlotType.Headset,
+        _ => InvSlotType.None
+    };
+
+    public static LoadoutSlot? FromInvSlotType(InvSlotType invSlot) => invSlot switch
+    {
+        InvSlotType.Bag => LoadoutSlot.Backpack,
+        InvSlotType.Head => LoadoutSlot.Headgear,
+        InvSlotType.OuterClothes => LoadoutSlot.Outer,
+        InvSlotType.InnerClothes => LoadoutSlot.Inner,
+        InvSlotType.Headset => LoadoutSlot.Headset,
+        _ => null
+    };
+
+    public static void ClearCaches()
+    {
+        lock (CacheLock)
+        {
+            PrefabSlotCache.Clear();
+        }
+    }
+
+    public static bool IsBatteryOrOxygen(Item item)
+    {
+        if (item?.Prefab == null) { return false; }
+        if (BatteryOrOxygenIds.Contains(item.Prefab.Identifier.Value)) { return true; }
+        return item.HasTag(MobileBatteryTag) || item.HasTag(OxygenSourceTag);
+    }
+
+    public static bool IsIdCard(ItemPrefab? prefab)
+    {
+        if (prefab == null) { return false; }
+        if (Core.Loadout.Loadout.IsForbiddenPrefabId(prefab.Identifier.Value)) { return true; }
+        if (prefab.Tags.Contains("identitycard".ToIdentifier()) || prefab.Tags.Contains("idcard".ToIdentifier())) { return true; }
+        return (GetPrefabAllowedSlots(prefab) & InvSlotType.Card) != InvSlotType.None;
+    }
+
+    public static bool IsPickableNonIdCardPrefab(ItemPrefab? prefab)
+    {
+        if (prefab == null || prefab.HideInMenus || IsIdCard(prefab)) { return false; }
+        return GetPrefabAllowedSlots(prefab) != InvSlotType.None;
+    }
+
+    public static InvSlotType GetPrefabAllowedSlots(ItemPrefab? prefab)
+    {
+        if (prefab == null || prefab.Identifier.IsEmpty) { return InvSlotType.None; }
+
+        lock (CacheLock)
+        {
+            if (PrefabSlotCache.TryGetValue(prefab.Identifier, out var cached))
+            {
+                return cached;
+            }
+        }
+
+        InvSlotType slots = ExtractSlotsUncached(prefab, depth: 0);
+        lock (CacheLock)
+        {
+            PrefabSlotCache[prefab.Identifier] = slots;
+        }
+        return slots;
+    }
+
+    private static InvSlotType ExtractSlotsUncached(ItemPrefab prefab, int depth)
+    {
+        if (depth > 4) { return InvSlotType.None; }
+
+        InvSlotType combined = InvSlotType.None;
+        var config = prefab.ConfigElement;
+        if (config != null)
+        {
+            foreach (var child in config.Elements())
+            {
+                string elemName = child.Name.LocalName.ToLowerInvariant();
+                bool isHoldOrWear = elemName is "pickable" or "holdable" or "wearable" or "meleeweapon" or "rangedweapon" or "repairtool" or "weldingtool" or "sprayer" or "idcard";
+                string? slotsAttr = child.GetAttributeString("slots", null);
+
+                if (!isHoldOrWear && string.IsNullOrEmpty(slotsAttr))
+                {
+                    continue;
+                }
+
+                if (child.GetAttributeBool("canbepicked", true) == false || child.GetAttributeBool("pickable", true) == false)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(slotsAttr))
+                {
+                    if (isHoldOrWear)
+                    {
+                        combined |= InvSlotType.Any;
+                    }
+                    continue;
+                }
+
+                foreach (string combo in slotsAttr.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    foreach (string part in combo.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        if (string.Equals(part, "bothhands", StringComparison.OrdinalIgnoreCase))
+                        {
+                            combined |= InvSlotType.LeftHand | InvSlotType.RightHand;
+                        }
+                        else if (Enum.TryParse<InvSlotType>(part, ignoreCase: true, out var parsed))
+                        {
+                            combined |= parsed;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (combined == InvSlotType.None && !prefab.VariantOf.IsEmpty &&
+            ItemPrefab.Prefabs.TryGet(prefab.VariantOf, out var parent))
+        {
+            combined = ExtractSlotsUncached(parent, depth + 1);
+        }
+
+        return combined;
+    }
+
+    public static HashSet<Submarine> GetAllowedSubmarines(Character bot)
+    {
+        var result = new HashSet<Submarine>();
+        if (bot == null || bot.Removed) { return result; }
+
+        Submarine? root = null;
+        if (Submarine.MainSub != null &&
+            !Submarine.MainSub.Info.IsOutpost &&
+            Submarine.MainSub.TeamID == bot.TeamID)
+        {
+            root = Submarine.MainSub;
+        }
+        else if (Submarine.MainSubs != null)
+        {
+            root = Submarine.MainSubs.FirstOrDefault(s =>
+                s != null && !s.Info.IsOutpost && s.Info.IsPlayer && s.TeamID == bot.TeamID);
+        }
+
+        if (root == null && bot.Submarine != null &&
+            !bot.Submarine.Info.IsOutpost &&
+            bot.Submarine.Info.IsPlayer &&
+            bot.Submarine.TeamID == bot.TeamID)
+        {
+            root = bot.Submarine;
+        }
+
+        if (root == null) { return result; }
+
+        result.Add(root);
+        foreach (var connected in root.GetConnectedSubs())
+        {
+            if (connected != null &&
+                !connected.Info.IsOutpost &&
+                connected.Info.IsPlayer &&
+                connected.TeamID == bot.TeamID)
+            {
+                result.Add(connected);
+            }
+        }
+
+        return result;
+    }
+
+    public static bool HasEnemiesAboard(HashSet<Submarine> allowedSubs, Character bot)
+    {
+        if (allowedSubs.Count == 0) { return false; }
+
+        var chars = Character.CharacterList;
+        for (int i = 0; i < chars.Count; i++)
+        {
+            var other = chars[i];
+            if (other == null || other.Removed || other.IsDead || other.IsUnconscious || other.IsHandcuffed) { continue; }
+            if (other.Submarine == null || !allowedSubs.Contains(other.Submarine)) { continue; }
+            if (!Character.IsOnFriendlyTeam(bot, other))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static bool HullHasEnemy(Hull? hull, Character bot)
+    {
+        if (hull == null) { return false; }
+        var chars = Character.CharacterList;
+        for (int i = 0; i < chars.Count; i++)
+        {
+            var other = chars[i];
+            if (other == null || other.Removed || other.IsDead || other.IsUnconscious || other.IsHandcuffed) { continue; }
+            if (other.CurrentHull != hull) { continue; }
+            if (!Character.IsOnFriendlyTeam(bot, other))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static bool ShouldSkipBot(Character? bot, bool isGearUp, out HashSet<Submarine> allowedSubs)
+    {
+        allowedSubs = new HashSet<Submarine>();
+        if (bot == null || bot.Removed || !bot.IsBot || bot.IsDead || bot.IsPlayer) { return true; }
+        if (bot.IsUnconscious || bot.Stun > 0f || bot.IsRagdolled || bot.IsHandcuffed) { return true; }
+        if (bot.AIController is not HumanAIController) { return true; }
+
+#if CLIENT
+        if (Character.Controlled == bot) { return true; }
+#endif
+
+        allowedSubs = GetAllowedSubmarines(bot);
+        if (bot.Submarine == null || !allowedSubs.Contains(bot.Submarine)) { return true; }
+        if (!isGearUp && HasEnemiesAboard(allowedSubs, bot)) { return true; }
+        return false;
+    }
+
+    public static bool IsHullHazardous(Hull? hull, Character bot)
+    {
+        if (hull == null) { return true; }
+        if (hull.FireCount > 0) { return true; }
+
+        if (hull.LethalPressure > 0f)
+        {
+            if (!HumanAIController.HasDivingSuit(bot, conditionPercentage: 1f, requireOxygenTank: true))
+            {
+                return true;
+            }
+        }
+
+        if (bot.AIController is HumanAIController hai && hai.NeedsDivingGear(hull, out bool needsSuit))
+        {
+            bool hasGear = needsSuit
+                ? HumanAIController.HasDivingSuit(bot, conditionPercentage: 1f, requireOxygenTank: true)
+                : HumanAIController.HasDivingGear(bot, conditionPercentage: 1f, requireOxygenTank: true);
+            if (!hasGear)
+            {
+                return true;
+            }
+        }
+        else if (hull.WaterPercentage > 50f &&
+                 !HumanAIController.HasDivingGear(bot, conditionPercentage: 1f, requireOxygenTank: true))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    public static bool IsAllowedSource(Item item, Character bot, HashSet<Submarine> allowedSubs)
+    {
+        if (item == null || item.Removed || item.Prefab == null) { return false; }
+        if (item.Submarine == null || !allowedSubs.Contains(item.Submarine)) { return false; }
+        if (item.Illegitimate || item.HasBallastFloraInHull) { return false; }
+        if (Core.Loadout.Loadout.IsForbiddenPrefabId(item.Prefab.Identifier.Value)) { return false; }
+        if (Item.DeconstructItems.Contains(item)) { return false; }
+
+        if (item.GetComponents<Pickable>().All(p => !p.CanBePicked || p.IsAttached)) { return false; }
+        if (!item.HasAccess(bot)) { return false; }
+
+        Entity? rootOwner = item.GetRootInventoryOwner();
+        if (rootOwner is Character) { return false; }
+
+        if (rootOwner is Item rootItem)
+        {
+            if (rootItem.Removed || !rootItem.IsInteractable(bot)) { return false; }
+            if (rootItem.Submarine == null || !allowedSubs.Contains(rootItem.Submarine)) { return false; }
+        }
+
+        for (Item? container = item.Container; container != null; container = container.Container)
+        {
+            if (!container.HasAccess(bot)) { return false; }
+            if (container.HasTag(Tags.DontTakeItems) || container.HasTag(Tags.DontTakeItemsUnlessEmergency)) { return false; }
+            if (container.IsClaimedByBallastFlora) { return false; }
+
+            var containerComp = container.GetComponent<ItemContainer>();
+            if (containerComp != null && !containerComp.HasRequiredItems(bot, addMessage: false)) { return false; }
+
+            if (IsDisallowedContainerDevice(container)) { return false; }
+        }
+
+        return true;
+    }
+
+    private static readonly HashSet<string> DisallowedComponentTypeNames = new(StringComparer.Ordinal)
+    {
+        "Fabricator",
+        "Deconstructor",
+        "ResearchStation",
+        "GeneticResearchStation",
+        "Reactor",
+        "Turret",
+        "RangedWeapon",
+        "MeleeWeapon",
+        "RepairTool",
+        "LightComponent",
+        "Sonar",
+        "StatusHUD"
+    };
+
+    private static bool IsDisallowedContainerDevice(Item container)
+    {
+        if (container.HasTag(Tags.DivingGear) ||
+            container.HasTag(Tags.HeavyDivingGear) ||
+            container.HasTag(Tags.LightDivingGear) ||
+            container.HasTag("turretammosource".ToIdentifier()))
+        {
+            return true;
+        }
+
+        foreach (var comp in container.Components)
+        {
+            if (DisallowedComponentTypeNames.Contains(comp.GetType().Name))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static List<ItemSnapshot> BuildInventorySnapshots(Character bot)
+    {
+        var snapshots = new List<ItemSnapshot>();
+        if (bot?.Inventory == null) { return snapshots; }
+
+        var directSlotsByItem = new Dictionary<ushort, LoadoutSlot>();
+        for (int i = 0; i < bot.Inventory.Capacity; i++)
+        {
+            var slotType = bot.Inventory.SlotTypes[i];
+            var mapped = FromInvSlotType(slotType);
+            if (mapped == null) { continue; }
+
+            foreach (var slotItem in bot.Inventory.GetItemsAt(i))
+            {
+                if (slotItem != null)
+                {
+                    directSlotsByItem[slotItem.ID] = mapped.Value;
+                }
+            }
+        }
+
+        var allItems = bot.Inventory.FindAllItems(recursive: true);
+        var activeOrderToolIds = GetActiveOrderProtectedItemIds(bot, allItems);
+
+        for (int i = 0; i < allItems.Count; i++)
+        {
+            var item = allItems[i];
+            if (item == null || item.Removed || item.Prefab == null) { continue; }
+
+            string prefabId = item.Prefab.Identifier.Value.ToLowerInvariant();
+            LoadoutSlot? equippedSlot = directSlotsByItem.TryGetValue(item.ID, out var slot) ? slot : null;
+
+            bool isBatOrOxy = IsBatteryOrOxygen(item);
+            bool isProtected =
+                IsIdCard(item.Prefab) ||
+                activeOrderToolIds.Contains(item.ID) ||
+                bot.Inventory.IsInLimbSlot(item, InvSlotType.Card);
+
+            snapshots.Add(new ItemSnapshot(
+                ItemId: item.ID,
+                PrefabId: prefabId,
+                Quality: item.Quality,
+                ConditionPercentage: item.ConditionPercentage,
+                EquippedSlot: equippedSlot,
+                IsBatteryOrOxygen: isBatOrOxy,
+                IsProtectedFromDrop: isProtected));
+        }
+
+        return snapshots;
+    }
+
+    private static HashSet<ushort> GetActiveOrderProtectedItemIds(Character bot, List<Item> allOwned)
+    {
+        var protectedIds = new HashSet<ushort>();
+        foreach (var held in bot.HeldItems)
+        {
+            if (held != null)
+            {
+                protectedIds.Add(held.ID);
+            }
+        }
+
+        if (bot.AIController is not HumanAIController hai) { return protectedIds; }
+
+        var currentObj = hai.ObjectiveManager.CurrentObjective;
+        var currentOrder = hai.ObjectiveManager.CurrentOrder;
+        if (currentOrder == null && currentObj is AIObjectiveIdle) { return protectedIds; }
+
+        // Protect items targeted or required by active/ordered vanilla objectives (repair, leaks, fire, medical, combat).
+        if (currentOrder != null)
+        {
+            Identifier orderId = currentOrder.Identifier;
+            foreach (var item in allOwned)
+            {
+                if (item == null) { continue; }
+                if (orderId.Contains("leak") && (item.HasTag("weldingequipment".ToIdentifier()) || item.Prefab.Identifier == "weldingtool" || item.Prefab.Identifier == "weldingfueltank"))
+                {
+                    protectedIds.Add(item.ID);
+                }
+                else if (orderId.Contains("repair") && (item.HasTag("wrench".ToIdentifier()) || item.HasTag("screwdriver".ToIdentifier()) || item.Prefab.Identifier == "wrench" || item.Prefab.Identifier == "screwdriver"))
+                {
+                    protectedIds.Add(item.ID);
+                }
+                else if (orderId.Contains("rescue") && item.HasTag(Tags.MedicalItem))
+                {
+                    protectedIds.Add(item.ID);
+                }
+                else if ((orderId.Contains("fight") || orderId.Contains("weapons")) && (item.HasTag(Tags.Weapon) || item.Components.Any(c => c.GetType().Name is "RangedWeapon" or "MeleeWeapon")))
+                {
+                    protectedIds.Add(item.ID);
+                }
+                else if (orderId.Contains("extinguish") && (item.Prefab.Identifier == "extinguisher" || item.HasTag("extinguisher".ToIdentifier())))
+                {
+                    protectedIds.Add(item.ID);
+                }
+            }
+        }
+
+        return protectedIds;
+    }
+}

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="English" nowhitespace="false" translatedname="English">
+  <improvedbots.modname>Improved Bots</improvedbots.modname>
+  <improvedbots.loaded>Improved Bots initialized.</improvedbots.loaded>
+  <improvedbots.commandmenu.title>Extended Commands</improvedbots.commandmenu.title>
+  <improvedbots.commandmenu.description>Additional Improved Bots commands for this bot.</improvedbots.commandmenu.description>
+  <improvedbots.command.sayhello>Say Hello</improvedbots.command.sayhello>
+  <improvedbots.command.sayhello.description>Ask this bot to say hello.</improvedbots.command.sayhello.description>
+  <improvedbots.command.sayhello.message>Hello!</improvedbots.command.sayhello.message>
+  <improvedbots.command.loadouts>Loadouts</improvedbots.command.loadouts>
+  <improvedbots.command.loadouts.description>Assign or edit item loadouts for this bot.</improvedbots.command.loadouts.description>
+  <improvedbots.command.loadouts.assign.description>Toggle this loadout on the bot.</improvedbots.command.loadouts.assign.description>
+  <improvedbots.command.loadouts.edit>Edit loadouts...</improvedbots.command.loadouts.edit>
+  <improvedbots.command.loadouts.edit.description>Open the loadout editor.</improvedbots.command.loadouts.edit.description>
+  <improvedbots.command.gearup>Gear up</improvedbots.command.gearup>
+  <improvedbots.command.gearup.description>Order this bot to immediately gather its assigned loadout items.</improvedbots.command.gearup.description>
+  <improvedbots.loadout.command.gearup.noloadout>No loadout assigned to this bot.</improvedbots.loadout.command.gearup.noloadout>
+  <improvedbots.loadout.editor.title>Bot Loadouts</improvedbots.loadout.editor.title>
+  <improvedbots.loadout.editor.new>New</improvedbots.loadout.editor.new>
+  <improvedbots.loadout.editor.duplicate>Duplicate</improvedbots.loadout.editor.duplicate>
+  <improvedbots.loadout.editor.delete>Delete</improvedbots.loadout.editor.delete>
+  <improvedbots.loadout.editor.resettodefault>Reset defaults</improvedbots.loadout.editor.resettodefault>
+  <improvedbots.loadout.editor.resetconfirm.title>Reset Loadouts?</improvedbots.loadout.editor.resetconfirm.title>
+  <improvedbots.loadout.editor.resetconfirm.body>Restore the five default loadouts? Custom presets will be replaced.</improvedbots.loadout.editor.resetconfirm.body>
+  <improvedbots.loadout.editor.name>Name</improvedbots.loadout.editor.name>
+  <improvedbots.loadout.editor.wearableslots>Wearable Slots</improvedbots.loadout.editor.wearableslots>
+  <improvedbots.loadout.editor.generalitems>General Items</improvedbots.loadout.editor.generalitems>
+  <improvedbots.loadout.editor.additem>Add item</improvedbots.loadout.editor.additem>
+  <improvedbots.loadout.editor.search>Search items...</improvedbots.loadout.editor.search>
+  <improvedbots.loadout.editor.empty>Empty</improvedbots.loadout.editor.empty>
+  <improvedbots.loadout.editor.clear>Clear</improvedbots.loadout.editor.clear>
+  <improvedbots.loadout.editor.save>Save</improvedbots.loadout.editor.save>
+  <improvedbots.loadout.editor.close>Close</improvedbots.loadout.editor.close>
+  <improvedbots.loadout.editor.newname>New Loadout</improvedbots.loadout.editor.newname>
+  <improvedbots.loadout.slot.headgear>Headgear</improvedbots.loadout.slot.headgear>
+  <improvedbots.loadout.slot.outer>Outer clothing</improvedbots.loadout.slot.outer>
+  <improvedbots.loadout.slot.inner>Inner clothing</improvedbots.loadout.slot.inner>
+  <improvedbots.loadout.slot.headset>Headset</improvedbots.loadout.slot.headset>
+  <improvedbots.loadout.slot.backpack>Backpack / Toolbelt</improvedbots.loadout.slot.backpack>
+  <improvedbots.loadout.chat.missing>Couldn't find: [items]</improvedbots.loadout.chat.missing>
+  <improvedbots.loadout.chat.upgrade>Swapping to a better [itemname].</improvedbots.loadout.chat.upgrade>
+  <improvedbots.loadout.chat.gearup>Gearing up!</improvedbots.loadout.chat.gearup>
+  <improvedbots.loadout.tooltip.loadouts>Loadouts: [loadouts]</improvedbots.loadout.tooltip.loadouts>
+  <improvedbots.loadout.tooltip.willpickup>Will pick up:</improvedbots.loadout.tooltip.willpickup>
+  <improvedbots.loadout.tooltip.complete>All loadout items already carried.</improvedbots.loadout.tooltip.complete>
+  <improvedbots.loadout.tooltip.more>...and [count] more</improvedbots.loadout.tooltip.more>
+  <improvedbots.autobuild.chat.building>Fabricating [itemname].</improvedbots.autobuild.chat.building>
+  <improvedbots.autobuild.chat.finished>Finished crafting [itemname].</improvedbots.autobuild.chat.finished>
+  <improvedbots.autobuild.chat.upgrading>Crafting a higher-quality [itemname].</improvedbots.autobuild.chat.upgrading>
+  <improvedbots.autobuild.col.bot>Best Bot</improvedbots.autobuild.col.bot>
+  <improvedbots.autobuild.col.counts>Sub / Eq</improvedbots.autobuild.col.counts>
+  <improvedbots.autobuild.col.equipped>Eq</improvedbots.autobuild.col.equipped>
+  <improvedbots.autobuild.col.item>Item</improvedbots.autobuild.col.item>
+  <improvedbots.autobuild.col.max>Max</improvedbots.autobuild.col.max>
+  <improvedbots.autobuild.col.min>Min</improvedbots.autobuild.col.min>
+  <improvedbots.autobuild.col.quality>Q+</improvedbots.autobuild.col.quality>
+  <improvedbots.autobuild.col.status>Status</improvedbots.autobuild.col.status>
+  <improvedbots.autobuild.editor.additem>Add item...</improvedbots.autobuild.editor.additem>
+  <improvedbots.autobuild.editor.close>Close</improvedbots.autobuild.editor.close>
+  <improvedbots.autobuild.editor.deletepreset>Delete</improvedbots.autobuild.editor.deletepreset>
+  <improvedbots.autobuild.editor.empty>No items configured. Click 'Add item...' to begin.</improvedbots.autobuild.editor.empty>
+  <improvedbots.autobuild.editor.enabled>Status: Enabled</improvedbots.autobuild.editor.enabled>
+  <improvedbots.autobuild.editor.loadpreset>Load</improvedbots.autobuild.editor.loadpreset>
+  <improvedbots.autobuild.editor.newpresetname>New Preset</improvedbots.autobuild.editor.newpresetname>
+  <improvedbots.autobuild.editor.nopresets>(No saved presets)</improvedbots.autobuild.editor.nopresets>
+  <improvedbots.autobuild.editor.paused>Status: Paused</improvedbots.autobuild.editor.paused>
+  <improvedbots.autobuild.editor.presets>Presets:</improvedbots.autobuild.editor.presets>
+  <improvedbots.autobuild.editor.savepreset>Save As...</improvedbots.autobuild.editor.savepreset>
+  <improvedbots.autobuild.editor.savepreset.title>Save Auto-build Preset</improvedbots.autobuild.editor.savepreset.title>
+  <improvedbots.autobuild.editor.search>Search items...</improvedbots.autobuild.editor.search>
+  <improvedbots.autobuild.editor.threshold>Quality upgrade threshold:</improvedbots.autobuild.editor.threshold>
+  <improvedbots.autobuild.editor.threshold.tooltip>Minimum probability (%) that the best builder bot rolls strictly above an existing storage item's quality before attempting an upgrade.</improvedbots.autobuild.editor.threshold.tooltip>
+  <improvedbots.autobuild.editor.title>Auto-build</improvedbots.autobuild.editor.title>
+  <improvedbots.autobuild.editor.unlimited>∞</improvedbots.autobuild.editor.unlimited>
+  <improvedbots.autobuild.picker.decononly>[Deconstruct only]</improvedbots.autobuild.picker.decononly>
+  <improvedbots.autobuild.quality.excellent>Excellent</improvedbots.autobuild.quality.excellent>
+  <improvedbots.autobuild.quality.good>Good</improvedbots.autobuild.quality.good>
+  <improvedbots.autobuild.quality.masterwork>Masterwork</improvedbots.autobuild.quality.masterwork>
+  <improvedbots.autobuild.quality.normal>Normal</improvedbots.autobuild.quality.normal>
+  <improvedbots.autobuild.status.building>Building ([bot])</improvedbots.autobuild.status.building>
+  <improvedbots.autobuild.status.deconstructing>Deconstructing ([bot])</improvedbots.autobuild.status.deconstructing>
+  <improvedbots.autobuild.status.enemiesaboard>Enemies aboard</improvedbots.autobuild.status.enemiesaboard>
+  <improvedbots.autobuild.status.missing>Missing: [items]</improvedbots.autobuild.status.missing>
+  <improvedbots.autobuild.status.nodeconstructor>No deconstructor</improvedbots.autobuild.status.nodeconstructor>
+  <improvedbots.autobuild.status.nofabricator>No fabricator</improvedbots.autobuild.status.nofabricator>
+  <improvedbots.autobuild.status.paused>Paused</improvedbots.autobuild.status.paused>
+  <improvedbots.autobuild.status.recipelocked>Recipe locked</improvedbots.autobuild.status.recipelocked>
+  <improvedbots.autobuild.status.retrycooldown>Retry cooldown ([seconds]s)</improvedbots.autobuild.status.retrycooldown>
+  <improvedbots.autobuild.status.stocked>Stocked</improvedbots.autobuild.status.stocked>
+  <improvedbots.autobuild.status.waitingforbot>Waiting for [bot]</improvedbots.autobuild.status.waitingforbot>
+  <improvedbots.autobuild.tooltip.batchwarning>Recipe crafts [batch] per batch; Max is close to Min.</improvedbots.autobuild.tooltip.batchwarning>
+  <improvedbots.autobuild.tooltip.bestdecon>Best deconstructor: [bot]</improvedbots.autobuild.tooltip.bestdecon>
+  <improvedbots.autobuild.tooltip.includeequipped>Count items carried by living crew anywhere in the level toward Min.</improvedbots.autobuild.tooltip.includeequipped>
+  <improvedbots.autobuild.tooltip.nodeconstruct>This item cannot be deconstructed.</improvedbots.autobuild.tooltip.nodeconstruct>
+  <improvedbots.autobuild.tooltip.noquality>Quality replacement requires a craftable, deconstructable item with quality tiers.</improvedbots.autobuild.tooltip.noquality>
+  <improvedbots.autobuild.tooltip.notcraftable>This item cannot be crafted (deconstruct-only).</improvedbots.autobuild.tooltip.notcraftable>
+  <improvedbots.autobuild.tooltip.replacequality>Re-craft lower quality items in storage when the best bot has enough chance to beat them.</improvedbots.autobuild.tooltip.replacequality>
+  <improvedbots.command.autobuild>Auto-build...</improvedbots.command.autobuild>
+  <improvedbots.command.autobuild.description>Open the sub-wide Auto-build stock configuration.</improvedbots.command.autobuild.description>
+</infotexts>

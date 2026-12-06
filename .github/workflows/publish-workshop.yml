@@ -1,0 +1,204 @@
+name: Publish Steam Workshop
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'GitHub Release tag to publish (e.g. 0.1.0)'
+        required: true
+        type: string
+      changenote:
+        description: 'Optional Steam Workshop change note; defaults to GitHub Release notes'
+        required: false
+        default: ''
+        type: string
+      visibility:
+        description: 'Optional Workshop visibility (blank leaves unchanged; 0=Public, 1=Friends, 2=Hidden, 3=Unlisted)'
+        required: false
+        default: ''
+        type: choice
+        options:
+          - ''
+          - '0'
+          - '1'
+          - '2'
+          - '3'
+
+permissions: {}
+
+concurrency:
+  group: publish-workshop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'cuisinart-one/improved-bots' && github.actor == 'cuisinart-one'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Validate inputs and secrets
+        id: validate
+        env:
+          TAG: ${{ inputs.tag }}
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+          STEAM_WORKSHOP_ID: ${{ secrets.STEAM_WORKSHOP_ID || vars.STEAM_WORKSHOP_ID }}
+        run: |
+          if [[ ! "$TAG" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?)$ ]]; then
+            echo "::error::Tag '$TAG' does not match SemVer X.Y.Z or X.Y.Z-prerelease."
+            exit 1
+          fi
+          SEMVER="${BASH_REMATCH[1]}"
+
+          if [ -z "$STEAM_USERNAME" ]; then
+            echo "::error::Missing required secret: STEAM_USERNAME"
+            exit 1
+          fi
+          if [ -z "$STEAM_CONFIG_VDF" ]; then
+            echo "::error::Missing required secret: STEAM_CONFIG_VDF"
+            exit 1
+          fi
+          if [ -z "$STEAM_WORKSHOP_ID" ]; then
+            echo "::error::Missing required secret or variable: STEAM_WORKSHOP_ID"
+            exit 1
+          fi
+          if [[ ! "$STEAM_WORKSHOP_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::STEAM_WORKSHOP_ID must be numeric (got '$STEAM_WORKSHOP_ID')."
+            exit 1
+          fi
+
+          echo "semver=$SEMVER" >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify GitHub Release archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          SEMVER: ${{ steps.validate.outputs.semver }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/staging"
+          gh release download "$TAG" \
+            --repo "$REPO" \
+            --dir "$RUNNER_TEMP/release" \
+            --pattern "ImprovedBots-${SEMVER}.zip" \
+            --pattern "SHA256SUMS.txt"
+
+          (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS.txt)
+          unzip -q "$RUNNER_TEMP/release/ImprovedBots-${SEMVER}.zip" -d "$RUNNER_TEMP/staging"
+
+          if [ ! -f "$RUNNER_TEMP/staging/ImprovedBots/filelist.xml" ]; then
+            echo "::error::Missing ImprovedBots/filelist.xml in release archive."
+            exit 1
+          fi
+          if [ ! -f "$RUNNER_TEMP/staging/ImprovedBots/PluginInfo.xml" ]; then
+            echo "::error::Missing ImprovedBots/PluginInfo.xml in release archive."
+            exit 1
+          fi
+
+      - name: Stamp Steam Workshop metadata and generate workshop.vdf
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          SEMVER: ${{ steps.validate.outputs.semver }}
+          WORKSHOP_ID: ${{ secrets.STEAM_WORKSHOP_ID || vars.STEAM_WORKSHOP_ID }}
+          INPUT_CHANGENOTE: ${{ inputs.changenote }}
+          INPUT_VISIBILITY: ${{ inputs.visibility }}
+        run: |
+          python3 - "$RUNNER_TEMP/staging/ImprovedBots" "$RUNNER_TEMP/workshop.vdf" <<'PY'
+          import os
+          import subprocess
+          import sys
+          import xml.etree.ElementTree as ET
+
+          mod_dir = os.path.abspath(sys.argv[1])
+          vdf_path = sys.argv[2]
+          filelist_path = os.path.join(mod_dir, "filelist.xml")
+
+          semver = os.environ["SEMVER"]
+          workshop_id = os.environ["WORKSHOP_ID"]
+          visibility = os.environ.get("INPUT_VISIBILITY", "").strip()
+          changenote = os.environ.get("INPUT_CHANGENOTE", "").strip()
+
+          tree = ET.parse(filelist_path)
+          root = tree.getroot()
+          root.set("corepackage", "False")
+          root.set("steamworkshopid", workshop_id)
+          root.set("modversion", semver)
+          tree.write(filelist_path, encoding="utf-8", xml_declaration=True)
+
+          if not changenote:
+              res = subprocess.run(
+                  ["gh", "release", "view", os.environ["TAG"], "--repo", os.environ["REPO"], "--json", "body", "--jq", ".body"],
+                  capture_output=True,
+                  text=True,
+              )
+              if res.returncode == 0 and res.stdout.strip():
+                  changenote = res.stdout.strip()
+              else:
+                  changenote = f"Release {semver}"
+
+          def escape_vdf(val: str) -> str:
+              return val.replace("\r\n", "\n").replace("\r", "\n").replace("\\", "\\\\").replace('"', '\\"')
+
+          lines = [
+              '"workshopitem"',
+              '{',
+              '    "appid"            "602960"',
+              f'    "publishedfileid"  "{escape_vdf(workshop_id)}"',
+              f'    "contentfolder"    "{escape_vdf(mod_dir)}"',
+              f'    "changenote"       "{escape_vdf(changenote)}"',
+          ]
+          if visibility:
+              lines.append(f'    "visibility"       "{escape_vdf(visibility)}"')
+          lines.append('}')
+
+          with open(vdf_path, "w", encoding="utf-8", newline="\n") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Install SteamCMD and restore Steam Guard config
+        env:
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1
+
+          mkdir -p "$RUNNER_TEMP/steamcmd"
+          curl -fsSL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/steamcmd"
+
+          printf '%s' "$STEAM_CONFIG_VDF" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/config.vdf"
+          chmod 600 "$RUNNER_TEMP/config.vdf"
+
+          for dir in \
+            "$HOME/.local/share/Steam/config" \
+            "$HOME/.steam/steam/config" \
+            "$RUNNER_TEMP/steamcmd/config"; do
+            mkdir -p "$dir"
+            cp "$RUNNER_TEMP/config.vdf" "$dir/config.vdf"
+            chmod 600 "$dir/config.vdf"
+          done
+
+      - name: Upload to Steam Workshop
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          WORKSHOP_ID: ${{ secrets.STEAM_WORKSHOP_ID || vars.STEAM_WORKSHOP_ID }}
+        run: |
+          "$RUNNER_TEMP/steamcmd/steamcmd.sh" \
+            +login "$STEAM_USERNAME" \
+            +workshop_build_item "$RUNNER_TEMP/workshop.vdf" \
+            +quit
+          echo "Published to Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=$WORKSHOP_ID"
+
+      - name: Clean up Steam config
+        if: always()
+        run: |
+          rm -rf \
+            "$RUNNER_TEMP/config.vdf" \
+            "$HOME/.local/share/Steam/config/config.vdf" \
+            "$HOME/.steam/steam/config/config.vdf" \
+            "$RUNNER_TEMP/steamcmd/config/config.vdf"

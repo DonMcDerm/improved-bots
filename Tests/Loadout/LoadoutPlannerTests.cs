@@ -1,0 +1,266 @@
+using System;
+using System.Collections.Generic;
+using ImprovedBots.Core.Loadout;
+using FluentAssertions;
+using Xunit;
+
+namespace ImprovedBots.Tests.LoadoutTests;
+
+public sealed class LoadoutPlannerTests
+{
+    [Fact]
+    public void Plan_FetchesBackpackBeforeOtherWearablesAndGeneralItems()
+    {
+        var loadout = new ImprovedBots.Core.Loadout.Loadout("eng", "Eng");
+        loadout.SetSlot(LoadoutSlot.Headgear, "baseballcap");
+        loadout.SetSlot(LoadoutSlot.Backpack, "toolbelt");
+        loadout.AddOrUpdateItem("wrench", 1);
+        var effective = LoadoutResolver.Resolve([loadout]);
+
+        var candidates = new Dictionary<string, SourceCandidate[]>(StringComparer.Ordinal)
+        {
+            ["baseballcap"] = [new SourceCandidate(10, "baseballcap", 0, 100f, 50f, true)],
+            ["toolbelt"] = [new SourceCandidate(11, "toolbelt", 0, 100f, 150f, true)],
+            ["wrench"] = [new SourceCandidate(12, "wrench", 0, 100f, 20f, true)]
+        };
+
+        var result = LoadoutPlanner.Plan(
+            effective,
+            Array.Empty<ItemSnapshot>(),
+            prefab => candidates.GetValueOrDefault(prefab, Array.Empty<SourceCandidate>()));
+
+        result.NextTask.Should().NotBeNull();
+        result.NextTask!.Kind.Should().Be(LoadoutNeedKind.WearableMissing);
+        result.NextTask.TargetSlot.Should().Be(LoadoutSlot.Backpack);
+        result.NextTask.TargetSourceItemId.Should().Be(11);
+    }
+
+    [Fact]
+    public void Plan_CountsPreOwnedItemsAndProtectsThem()
+    {
+        var mechanic = new ImprovedBots.Core.Loadout.Loadout("mechanic", "Mechanic");
+        mechanic.SetSlot(LoadoutSlot.Headgear, "baseballcap");
+        mechanic.SetSlot(LoadoutSlot.Headset, "headset");
+        mechanic.SetSlot(LoadoutSlot.Backpack, "toolbelt");
+        mechanic.AddOrUpdateItem("wrench", 1);
+        mechanic.AddOrUpdateItem("screwdriver", 1);
+        mechanic.AddOrUpdateItem("weldingtool", 1);
+        mechanic.AddOrUpdateItem("weldingfueltank", 1);
+        mechanic.AddOrUpdateItem("plasmacutter", 1);
+        mechanic.AddOrUpdateItem("oxygentank", 1);
+
+        var effective = LoadoutResolver.Resolve([mechanic]);
+        var owned = new[]
+        {
+            new ItemSnapshot(1, "baseballcap", 0, 100f, LoadoutSlot.Headgear, false, false),
+            new ItemSnapshot(2, "headset", 0, 100f, LoadoutSlot.Headset, false, false),
+            new ItemSnapshot(3, "toolbelt", 0, 100f, LoadoutSlot.Backpack, false, false),
+            new ItemSnapshot(4, "wrench", 0, 100f, null, false, false),
+            new ItemSnapshot(5, "screwdriver", 0, 100f, null, false, false),
+            new ItemSnapshot(6, "weldingtool", 0, 100f, null, false, false),
+            new ItemSnapshot(7, "weldingfueltank", 0, 100f, null, false, false),
+            new ItemSnapshot(8, "plasmacutter", 0, 100f, null, false, false),
+            new ItemSnapshot(9, "oxygentank", 0, 100f, null, true, false),
+            new ItemSnapshot(99, "banana", 0, 100f, null, false, false)
+        };
+
+        var result = LoadoutPlanner.Plan(
+            effective,
+            owned,
+            static _ => Array.Empty<SourceCandidate>());
+
+        result.NextTask.Should().BeNull();
+        result.MissingEntries.Should().BeEmpty();
+        result.DesiredOwnedItemIds.Should().BeEquivalentTo(new ushort[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+        result.DesiredOwnedItemIds.Should().NotContain(99);
+    }
+
+    [Fact]
+    public void Plan_PrefersQualityThenConditionThenDistance_AndSkipsBrokenOrEmpty()
+    {
+        var loadout = new ImprovedBots.Core.Loadout.Loadout("t", "T");
+        loadout.AddOrUpdateItem("wrench", 1);
+        var effective = LoadoutResolver.Resolve([loadout]);
+
+        var raw = new[]
+        {
+            new SourceCandidate(1, "wrench", Quality: 3, ConditionPercentage: 0f, Distance: 10f, IsAvailable: true),    // broken
+            new SourceCandidate(2, "wrench", Quality: 1, ConditionPercentage: 100f, Distance: 15f, IsAvailable: true),
+            new SourceCandidate(3, "wrench", Quality: 2, ConditionPercentage: 60f, Distance: 500f, IsAvailable: true),  // higher quality despite distance
+            new SourceCandidate(4, "wrench", Quality: 2, ConditionPercentage: 60f, Distance: 200f, IsAvailable: true)   // wins tie via closer distance
+        };
+
+        var result = LoadoutPlanner.Plan(effective, Array.Empty<ItemSnapshot>(), _ => raw);
+
+        result.NextTask.Should().NotBeNull();
+        result.NextTask!.TargetSourceItemId.Should().Be(4);
+    }
+
+    [Fact]
+    public void Plan_MatchesExactPrefabOnly()
+    {
+        var exact = new ImprovedBots.Core.Loadout.Loadout("exact", "Exact");
+        exact.AddOrUpdateItem("oxygentank", 1);
+
+        var otherOwned = new[]
+        {
+            new ItemSnapshot(5, "oxygenitetank", 0, 100f, null, true, false)
+        };
+
+        var missingPlan = LoadoutPlanner.Plan(LoadoutResolver.Resolve([exact]), otherOwned, static _ => Array.Empty<SourceCandidate>());
+        missingPlan.MissingEntries.Should().ContainSingle(m => m.PrefabId == "oxygentank" && m.MissingCount == 1);
+        missingPlan.DesiredOwnedItemIds.Should().BeEmpty();
+
+        var exactOwned = new[]
+        {
+            new ItemSnapshot(6, "oxygentank", 0, 100f, null, true, false)
+        };
+
+        var matchedPlan = LoadoutPlanner.Plan(LoadoutResolver.Resolve([exact]), exactOwned, static _ => Array.Empty<SourceCandidate>());
+        matchedPlan.MissingEntries.Should().BeEmpty();
+        matchedPlan.DesiredOwnedItemIds.Should().Contain(6);
+    }
+
+    [Fact]
+    public void Plan_TriggersQualityUpgradeSwap()
+    {
+        var loadout = new ImprovedBots.Core.Loadout.Loadout("t", "T");
+        loadout.SetSlot(LoadoutSlot.Headgear, "baseballcap");
+        var effective = LoadoutResolver.Resolve([loadout]);
+
+        var owned = new[]
+        {
+            new ItemSnapshot(10, "baseballcap", Quality: 1, ConditionPercentage: 100f, LoadoutSlot.Headgear, false, false)
+        };
+        var candidates = new[]
+        {
+            new SourceCandidate(20, "baseballcap", Quality: 1, ConditionPercentage: 100f, Distance: 10f, IsAvailable: true),
+            new SourceCandidate(21, "baseballcap", Quality: 3, ConditionPercentage: 90f, Distance: 300f, IsAvailable: true)
+        };
+
+        var result = LoadoutPlanner.Plan(effective, owned, _ => candidates);
+
+        result.NextTask.Should().NotBeNull();
+        result.NextTask!.Kind.Should().Be(LoadoutNeedKind.WearableUpgrade);
+        result.NextTask.TargetSourceItemId.Should().Be(21);
+        result.NextTask.SwapOutItemId.Should().Be(10);
+    }
+
+    [Fact]
+    public void Plan_SwapsDepletedBatteryOrOxygenBelowThreshold_ButNotOtherConsumables()
+    {
+        var loadout = new ImprovedBots.Core.Loadout.Loadout("t", "T");
+        loadout.AddOrUpdateItem("oxygentank", 1);
+        loadout.AddOrUpdateItem("weldingfueltank", 1);
+        var effective = LoadoutResolver.Resolve([loadout]);
+
+        var owned = new[]
+        {
+            new ItemSnapshot(1, "oxygentank", 0, 12f, null, IsBatteryOrOxygen: true, IsProtectedFromDrop: false),
+            new ItemSnapshot(2, "weldingfueltank", 0, 10f, null, IsBatteryOrOxygen: false, IsProtectedFromDrop: false)
+        };
+        var candidates = new Dictionary<string, SourceCandidate[]>(StringComparer.Ordinal)
+        {
+            ["oxygentank"] = [new SourceCandidate(50, "oxygentank", 0, 100f, 50f, true)],
+            ["weldingfueltank"] = [new SourceCandidate(51, "weldingfueltank", 0, 100f, 50f, true)]
+        };
+
+        var result = LoadoutPlanner.Plan(effective, owned, p => candidates.GetValueOrDefault(p, Array.Empty<SourceCandidate>()));
+        result.NextTask.Should().NotBeNull();
+        result.NextTask!.Kind.Should().Be(LoadoutNeedKind.DepletedConsumableSwap);
+        result.NextTask.TargetSourceItemId.Should().Be(50);
+        result.NextTask.SwapOutItemId.Should().Be(1);
+
+        // Once oxygen tank is swapped to full, weldingfueltank at 10% does NOT trigger a depleted swap.
+        var afterSwap = new[]
+        {
+            new ItemSnapshot(50, "oxygentank", 0, 100f, null, IsBatteryOrOxygen: true, IsProtectedFromDrop: false),
+            new ItemSnapshot(2, "weldingfueltank", 0, 10f, null, IsBatteryOrOxygen: false, IsProtectedFromDrop: false)
+        };
+        var secondResult = LoadoutPlanner.Plan(effective, afterSwap, p => candidates.GetValueOrDefault(p, Array.Empty<SourceCandidate>()));
+        secondResult.NextTask.Should().BeNull();
+    }
+
+    [Fact]
+    public void Plan_EquipsCarriedWearableBeforeFetchingFromSub()
+    {
+        var loadout = new ImprovedBots.Core.Loadout.Loadout("t", "T");
+        loadout.SetSlot(LoadoutSlot.Headgear, "baseballcap");
+        var effective = LoadoutResolver.Resolve([loadout]);
+
+        var owned = new[]
+        {
+            new ItemSnapshot(77, "baseballcap", 0, 100f, EquippedSlot: null, false, false)
+        };
+
+        var result = LoadoutPlanner.Plan(effective, owned, static _ => Array.Empty<SourceCandidate>());
+
+        result.NextTask.Should().NotBeNull();
+        result.NextTask!.Kind.Should().Be(LoadoutNeedKind.WearableEquipOwned);
+        result.NextTask.TargetSlot.Should().Be(LoadoutSlot.Headgear);
+        result.NextTask.TargetSourceItemId.Should().Be(77);
+    }
+
+    [Fact]
+    public void Plan_ReportsPartialFillMissingCount()
+    {
+        var loadout = new ImprovedBots.Core.Loadout.Loadout("sec", "Sec");
+        loadout.AddOrUpdateItem("smgmagazine", 4);
+        var effective = LoadoutResolver.Resolve([loadout]);
+
+        // Bot already collected 2 of 4, and no more sources exist.
+        var owned = new[]
+        {
+            new ItemSnapshot(1, "smgmagazine", 0, 100f, null, false, false),
+            new ItemSnapshot(2, "smgmagazine", 0, 100f, null, false, false)
+        };
+
+        var result = LoadoutPlanner.Plan(effective, owned, static _ => Array.Empty<SourceCandidate>());
+
+        result.NextTask.Should().BeNull();
+        result.MissingEntries.Should().ContainSingle().Which.Should().Be(("smgmagazine", 2));
+    }
+
+    [Fact]
+    public void GetMissingItemsWithSources_ListsRemainingCountsAndUnequippedWearables()
+    {
+        var first = new ImprovedBots.Core.Loadout.Loadout("a", "Captain");
+        first.SetSlot(LoadoutSlot.Headgear, "baseballcap");
+        first.AddOrUpdateItem("revolverround", 6);
+
+        var second = new ImprovedBots.Core.Loadout.Loadout("b", "Security");
+        second.AddOrUpdateItem("revolverround", 6);
+        second.AddOrUpdateItem("stunbaton", 1);
+
+        var attributed = LoadoutResolver.ResolveWithSources([first, second]);
+
+        // Cap carried in pocket (not equipped in Headgear), 2 revolver rounds owned, stunbaton owned.
+        var owned = new[]
+        {
+            new ItemSnapshot(1, "baseballcap", 0, 100f, EquippedSlot: null, false, false),
+            new ItemSnapshot(2, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(3, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(4, "stunbaton", 0, 100f, null, false, false)
+        };
+
+        var missing = LoadoutPlanner.GetMissingItemsWithSources(attributed, owned);
+        missing.Should().HaveCount(2);
+        missing[0].Should().BeEquivalentTo(new AttributedLoadoutItem(LoadoutSlot.Headgear, "baseballcap", 1, ["Captain"]));
+        missing[1].Should().BeEquivalentTo(new AttributedLoadoutItem(null, "revolverround", 4, ["Captain", "Security"]));
+
+        // When cap is worn and all 6 rounds are owned, missing list is empty.
+        var allOwned = new[]
+        {
+            new ItemSnapshot(1, "baseballcap", 0, 100f, EquippedSlot: LoadoutSlot.Headgear, false, false),
+            new ItemSnapshot(2, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(3, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(4, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(5, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(6, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(7, "revolverround", 0, 100f, null, false, false),
+            new ItemSnapshot(8, "stunbaton", 0, 100f, null, false, false)
+        };
+
+        LoadoutPlanner.GetMissingItemsWithSources(attributed, allOwned).Should().BeEmpty();
+    }
+}

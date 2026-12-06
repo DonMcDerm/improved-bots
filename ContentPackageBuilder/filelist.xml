@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPackage name="%ModName%">
+  <PluginInfo file="%ModDir%/PluginInfo.xml" />
+  <Text file="%ModDir%/Content/Texts/English/EnglishImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/BrazilianPortuguese/BrazilianPortugueseImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/CastilianSpanish/CastilianSpanishImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/French/FrenchImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/German/GermanImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/Japanese/JapaneseImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/Korean/KoreanImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/LatinamericanSpanish/LatinamericanSpanishImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/Polish/PolishImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/Russian/RussianImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/SimplifiedChinese/SimplifiedChineseImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/TraditionalChinese/TraditionalChineseImprovedBots.xml" />
+  <Text file="%ModDir%/Content/Texts/Turkish/TurkishImprovedBots.xml" />
+</ContentPackage>

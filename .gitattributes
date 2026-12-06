@@ -1,0 +1,26 @@
+# Auto-detect text files and normalize line endings to LF in the repository.
+# Contributors on Windows, macOS, and Linux get platform-appropriate working-tree
+# line endings automatically without fighting over CRLF/LF diffs.
+* text=auto
+
+# Visual Studio solution files and Windows batch scripts expect CRLF
+*.sln text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell scripts must use LF
+*.sh text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.psd binary
+*.ogg binary
+*.wav binary
+*.dll binary
+*.exe binary
+*.pdb binary
+*.sub binary

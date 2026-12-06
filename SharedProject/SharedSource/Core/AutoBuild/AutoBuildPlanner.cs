@@ -1,0 +1,754 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace ImprovedBots.Core.AutoBuild;
+
+public enum AutoBuildActionKind
+{
+    Build,
+    QualityReplace,
+    DeconstructExcess
+}
+
+public enum AutoBuildStatusCode
+{
+    Stocked,
+    Building,
+    Deconstructing,
+    WaitingForBot,
+    MissingMaterials,
+    NoFabricator,
+    NoDeconstructor,
+    RecipeLocked,
+    RetryCooldown,
+    Paused,
+    EnemiesAboard
+}
+
+public readonly record struct IngredientCandidateSnapshot(
+    ushort ItemId,
+    string PrefabId,
+    int Quality,
+    float ConditionPercentage,
+    bool IsInTargetFabricatorOrLinked,
+    bool IsEmptyContainer,
+    float Distance,
+    bool IsAvailable);
+
+public readonly record struct RecipeRequirementSnapshot(
+    IReadOnlyList<string> AcceptablePrefabIds,
+    int Amount,
+    float MinCondition,
+    float MaxCondition,
+    bool UseCondition,
+    string DisplayLabel);
+
+public readonly record struct StorageItemSnapshot(
+    ushort ItemId,
+    int Quality,
+    float ConditionPercentage,
+    bool IsReserved,
+    bool CanSafelyDeconstruct);
+
+public readonly record struct MachineSnapshot(
+    ushort MachineItemId,
+    bool IsFree,
+    bool IsDeconstructor);
+
+public readonly record struct ActiveJobSnapshot(
+    Guid JobId,
+    AutoBuildActionKind Kind,
+    string PrefabId,
+    ushort MachineItemId,
+    ushort? AssignedBotId,
+    ushort? TargetOldItemId,
+    ushort? TargetDeconstructItemId,
+    int BatchOutputAmount,
+    bool FabricationStarted,
+    bool IsPostFabrication = false);
+
+public sealed class EntryEvaluationInput
+{
+    public required AutoBuildEntry Entry { get; init; }
+    public bool IsCraftable { get; init; }
+    public bool CanDeconstruct { get; init; }
+    public bool SupportsQuality { get; init; }
+    public bool RecipeLocked { get; init; }
+    public int RecipeBatchAmount { get; init; } = 1;
+    public int StorageCount { get; init; }
+    public int EquippedCount { get; init; }
+    public IReadOnlyList<StorageItemSnapshot> StorageItems { get; init; } = Array.Empty<StorageItemSnapshot>();
+    public IReadOnlyList<RecipeRequirementSnapshot> Requirements { get; init; } = Array.Empty<RecipeRequirementSnapshot>();
+    public IReadOnlyList<ushort> CandidateFabricatorIds { get; init; } = Array.Empty<ushort>();
+    public IReadOnlyList<BuilderBotSnapshot> BuilderBots { get; init; } = Array.Empty<BuilderBotSnapshot>();
+    public IReadOnlyList<DeconstructorBotSnapshot> DeconstructorBots { get; init; } = Array.Empty<DeconstructorBotSnapshot>();
+    public IReadOnlyList<IngredientCandidateSnapshot> IngredientPool { get; init; } = Array.Empty<IngredientCandidateSnapshot>();
+}
+
+public sealed record PlannedAutoBuildAction(
+    AutoBuildActionKind Kind,
+    string PrefabId,
+    ushort BotId,
+    ushort MachineItemId,
+    IReadOnlyList<ushort> IngredientItemIds,
+    ushort? TargetOldItemId,
+    int TargetOldItemQuality,
+    ushort? TargetDeconstructItemId,
+    int BotCapabilitySignature);
+
+public sealed record AutoBuildEntryStatus(
+    string PrefabId,
+    int StorageCount,
+    int EquippedCount,
+    string? BestBuilderName,
+    QualityDistribution? BestBuilderQuality,
+    string? BestDeconstructorName,
+    AutoBuildStatusCode Status,
+    string? StatusArg,
+    int BatchAmount);
+
+public sealed class AutoBuildPlanInput
+{
+    public required AutoBuildConfig Config { get; init; }
+    public bool EnemiesAboard { get; init; }
+    public double NowSeconds { get; init; }
+    public IReadOnlyList<EntryEvaluationInput> Entries { get; init; } = Array.Empty<EntryEvaluationInput>();
+    public IReadOnlyList<MachineSnapshot> Machines { get; init; } = Array.Empty<MachineSnapshot>();
+    public IReadOnlyList<ActiveJobSnapshot> ActiveJobs { get; init; } = Array.Empty<ActiveJobSnapshot>();
+    public QualityRetryTracker? RetryTracker { get; init; }
+}
+
+public sealed class AutoBuildPlanResult
+{
+    public List<PlannedAutoBuildAction> Actions { get; } = new();
+    public List<Guid> JobIdsToCancel { get; } = new();
+    public List<AutoBuildEntryStatus> Statuses { get; } = new();
+}
+
+/// <summary>
+/// Pure decision engine for Auto-build: validates active jobs for live cancellation,
+/// evaluates entries in top-to-bottom priority order, enforces single-best-bot waiting,
+/// and plans Build, QualityReplace, and DeconstructExcess actions.
+/// </summary>
+public static class AutoBuildPlanner
+{
+    public static AutoBuildPlanResult Evaluate(AutoBuildPlanInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var result = new AutoBuildPlanResult();
+
+        var entriesByPrefab = new Dictionary<string, EntryEvaluationInput>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < input.Entries.Count; i++)
+        {
+            var e = input.Entries[i];
+            if (e?.Entry != null && !string.IsNullOrEmpty(e.Entry.PrefabId))
+            {
+                entriesByPrefab[e.Entry.PrefabId] = e;
+            }
+        }
+
+        // 1. Validate active jobs for live cancellation.
+        var cancelledJobIds = new HashSet<Guid>();
+        for (int i = 0; i < input.ActiveJobs.Count; i++)
+        {
+            var job = input.ActiveJobs[i];
+            if (!entriesByPrefab.TryGetValue(job.PrefabId, out var eval))
+            {
+                result.JobIdsToCancel.Add(job.JobId);
+                cancelledJobIds.Add(job.JobId);
+                continue;
+            }
+
+            if (job.IsPostFabrication) { continue; }
+
+            if (job.Kind == AutoBuildActionKind.Build)
+            {
+                int effectiveCount = eval.StorageCount + (eval.Entry.IncludeEquipped ? eval.EquippedCount : 0);
+                if (effectiveCount >= eval.Entry.MinCount)
+                {
+                    result.JobIdsToCancel.Add(job.JobId);
+                    cancelledJobIds.Add(job.JobId);
+                }
+            }
+            else if (job.Kind == AutoBuildActionKind.QualityReplace)
+            {
+                bool targetStillExists = job.TargetOldItemId.HasValue &&
+                    eval.StorageItems.Any(s => s.ItemId == job.TargetOldItemId.Value);
+                if (!eval.Entry.ReplaceLowerQuality || !targetStillExists)
+                {
+                    result.JobIdsToCancel.Add(job.JobId);
+                    cancelledJobIds.Add(job.JobId);
+                }
+            }
+        }
+
+        // Track remaining free machines, busy bots, and claimed items across this scan pass.
+        var machineById = new Dictionary<ushort, MachineSnapshot>();
+        var freeDeconstructors = new List<ushort>();
+        for (int i = 0; i < input.Machines.Count; i++)
+        {
+            var m = input.Machines[i];
+            machineById[m.MachineItemId] = m;
+            if (m.IsFree && m.IsDeconstructor)
+            {
+                freeDeconstructors.Add(m.MachineItemId);
+            }
+        }
+
+        var claimedMachines = new HashSet<ushort>();
+        var claimedBots = new HashSet<ushort>();
+        var claimedItems = new HashSet<ushort>();
+
+        for (int i = 0; i < input.ActiveJobs.Count; i++)
+        {
+            var job = input.ActiveJobs[i];
+            if (cancelledJobIds.Contains(job.JobId)) { continue; }
+            claimedMachines.Add(job.MachineItemId);
+            if (job.AssignedBotId.HasValue)
+            {
+                claimedBots.Add(job.AssignedBotId.Value);
+            }
+            if (job.TargetOldItemId.HasValue)
+            {
+                claimedItems.Add(job.TargetOldItemId.Value);
+            }
+            if (job.TargetDeconstructItemId.HasValue)
+            {
+                claimedItems.Add(job.TargetDeconstructItemId.Value);
+            }
+        }
+
+        // 2. Evaluate entries in top-to-bottom priority order.
+        for (int i = 0; i < input.Entries.Count; i++)
+        {
+            var eval = input.Entries[i];
+            var entry = eval.Entry;
+            string prefabId = entry.PrefabId;
+
+            BuilderBotSnapshot? bestBuilder = SelectBestBuilder(eval.BuilderBots);
+            DeconstructorBotSnapshot? bestDeconstructor = SelectBestDeconstructor(eval.DeconstructorBots);
+
+            string? bestBuilderName = bestBuilder?.BotName;
+            QualityDistribution? bestBuilderQuality = bestBuilder?.Distribution;
+            string? bestDeconName = bestDeconstructor?.BotName;
+
+            if (!input.Config.Enabled)
+            {
+                result.Statuses.Add(new AutoBuildEntryStatus(
+                    prefabId, eval.StorageCount, eval.EquippedCount,
+                    bestBuilderName, bestBuilderQuality, bestDeconName,
+                    AutoBuildStatusCode.Paused, null, eval.RecipeBatchAmount));
+                continue;
+            }
+
+            if (input.EnemiesAboard)
+            {
+                result.Statuses.Add(new AutoBuildEntryStatus(
+                    prefabId, eval.StorageCount, eval.EquippedCount,
+                    bestBuilderName, bestBuilderQuality, bestDeconName,
+                    AutoBuildStatusCode.EnemiesAboard, null, eval.RecipeBatchAmount));
+                continue;
+            }
+
+            int inFlightBuildUnits = 0;
+            int inFlightQualityReplace = 0;
+            int inFlightDeconstruct = 0;
+            ActiveJobSnapshot? activeBuildOrReplaceJob = null;
+            ActiveJobSnapshot? activeDeconJob = null;
+
+            for (int j = 0; j < input.ActiveJobs.Count; j++)
+            {
+                var job = input.ActiveJobs[j];
+                if (cancelledJobIds.Contains(job.JobId) ||
+                    !string.Equals(job.PrefabId, prefabId, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (job.IsPostFabrication) { continue; }
+
+            if (job.Kind == AutoBuildActionKind.Build)
+                {
+                    inFlightBuildUnits += Math.Max(1, job.BatchOutputAmount);
+                    activeBuildOrReplaceJob ??= job;
+                }
+                else if (job.Kind == AutoBuildActionKind.QualityReplace)
+                {
+                    inFlightQualityReplace++;
+                    activeBuildOrReplaceJob ??= job;
+                }
+                else if (job.Kind == AutoBuildActionKind.DeconstructExcess)
+                {
+                    inFlightDeconstruct++;
+                    activeDeconJob ??= job;
+                }
+            }
+
+            int effectiveCount = eval.StorageCount + (entry.IncludeEquipped ? eval.EquippedCount : 0);
+
+            // --- Case A: Min stock build ---
+            if (eval.IsCraftable && entry.MinCount > 0 && effectiveCount + inFlightBuildUnits < entry.MinCount)
+            {
+                var buildStatus = TryPlanBuildOrReplace(
+                    AutoBuildActionKind.Build,
+                    eval,
+                    bestBuilder,
+                    targetOldItem: null,
+                    machineById,
+                    claimedMachines,
+                    claimedBots,
+                    claimedItems,
+                    out var action,
+                    out var statusCode,
+                    out string? statusArg);
+
+                if (buildStatus && action != null)
+                {
+                    result.Actions.Add(action);
+                    statusCode = AutoBuildStatusCode.Building;
+                    statusArg = bestBuilderName;
+                }
+
+                result.Statuses.Add(new AutoBuildEntryStatus(
+                    prefabId, eval.StorageCount, eval.EquippedCount,
+                    bestBuilderName, bestBuilderQuality, bestDeconName,
+                    statusCode, statusArg, eval.RecipeBatchAmount));
+                continue;
+            }
+
+            // --- Case B: Quality replacement ---
+            if (entry.ReplaceLowerQuality && eval.IsCraftable && eval.SupportsQuality && eval.CanDeconstruct &&
+                inFlightQualityReplace == 0 && activeBuildOrReplaceJob == null)
+            {
+                if (eval.RecipeLocked)
+                {
+                    result.Statuses.Add(new AutoBuildEntryStatus(
+                        prefabId, eval.StorageCount, eval.EquippedCount,
+                        bestBuilderName, bestBuilderQuality, bestDeconName,
+                        AutoBuildStatusCode.RecipeLocked, null, eval.RecipeBatchAmount));
+                    continue;
+                }
+
+                if (bestBuilder != null)
+                {
+                    var upgradeTarget = FindLowestQualityUpgradeTarget(
+                        eval.StorageItems,
+                        bestBuilder.Value,
+                        input.Config.QualityThresholdPercent,
+                        claimedItems,
+                        input.RetryTracker,
+                        input.NowSeconds,
+                        out double maxRemainingCooldown);
+
+                    if (upgradeTarget.HasValue)
+                    {
+                        bool planned = TryPlanBuildOrReplace(
+                            AutoBuildActionKind.QualityReplace,
+                            eval,
+                            bestBuilder,
+                            upgradeTarget.Value,
+                            machineById,
+                            claimedMachines,
+                            claimedBots,
+                            claimedItems,
+                            out var action,
+                            out var statusCode,
+                            out string? statusArg);
+
+                        if (planned && action != null)
+                        {
+                            result.Actions.Add(action);
+                            statusCode = AutoBuildStatusCode.Building;
+                            statusArg = bestBuilderName;
+                        }
+
+                        result.Statuses.Add(new AutoBuildEntryStatus(
+                            prefabId, eval.StorageCount, eval.EquippedCount,
+                            bestBuilderName, bestBuilderQuality, bestDeconName,
+                            statusCode, statusArg, eval.RecipeBatchAmount));
+                        continue;
+                    }
+                    else if (maxRemainingCooldown > 0.0)
+                    {
+                        result.Statuses.Add(new AutoBuildEntryStatus(
+                            prefabId, eval.StorageCount, eval.EquippedCount,
+                            bestBuilderName, bestBuilderQuality, bestDeconName,
+                            AutoBuildStatusCode.RetryCooldown,
+                            Math.Ceiling(maxRemainingCooldown).ToString(CultureInfo.InvariantCulture),
+                            eval.RecipeBatchAmount));
+                        continue;
+                    }
+                }
+            }
+
+            // --- Case C: Max excess deconstruction (storage only) ---
+            if (entry.MaxCount.HasValue && eval.CanDeconstruct &&
+                eval.StorageCount - inFlightDeconstruct > entry.MaxCount.Value)
+            {
+                var target = FindExcessDeconstructTarget(eval.StorageItems, claimedItems);
+                if (target.HasValue)
+                {
+                    ushort? freeDecon = FindFreeMachine(freeDeconstructors, claimedMachines);
+                    if (!freeDecon.HasValue)
+                    {
+                        result.Statuses.Add(new AutoBuildEntryStatus(
+                            prefabId, eval.StorageCount, eval.EquippedCount,
+                            bestBuilderName, bestBuilderQuality, bestDeconName,
+                            AutoBuildStatusCode.NoDeconstructor, null, eval.RecipeBatchAmount));
+                        continue;
+                    }
+
+                    var availDeconBot = SelectBestAvailableDeconstructor(eval.DeconstructorBots, claimedBots);
+                    if (availDeconBot == null)
+                    {
+                        result.Statuses.Add(new AutoBuildEntryStatus(
+                            prefabId, eval.StorageCount, eval.EquippedCount,
+                            bestBuilderName, bestBuilderQuality, bestDeconName,
+                            AutoBuildStatusCode.WaitingForBot, bestDeconName, eval.RecipeBatchAmount));
+                        continue;
+                    }
+
+                    claimedMachines.Add(freeDecon.Value);
+                    claimedBots.Add(availDeconBot.Value.BotId);
+                    claimedItems.Add(target.Value.ItemId);
+
+                    result.Actions.Add(new PlannedAutoBuildAction(
+                        Kind: AutoBuildActionKind.DeconstructExcess,
+                        PrefabId: prefabId,
+                        BotId: availDeconBot.Value.BotId,
+                        MachineItemId: freeDecon.Value,
+                        IngredientItemIds: Array.Empty<ushort>(),
+                        TargetOldItemId: null,
+                        TargetOldItemQuality: 0,
+                        TargetDeconstructItemId: target.Value.ItemId,
+                        BotCapabilitySignature: 0));
+
+                    result.Statuses.Add(new AutoBuildEntryStatus(
+                        prefabId, eval.StorageCount, eval.EquippedCount,
+                        bestBuilderName, bestBuilderQuality, bestDeconName,
+                        AutoBuildStatusCode.Deconstructing, availDeconBot.Value.BotName, eval.RecipeBatchAmount));
+                    continue;
+                }
+            }
+
+            // --- Case D: Already active or stocked ---
+            if (activeBuildOrReplaceJob.HasValue)
+            {
+                result.Statuses.Add(new AutoBuildEntryStatus(
+                    prefabId, eval.StorageCount, eval.EquippedCount,
+                    bestBuilderName, bestBuilderQuality, bestDeconName,
+                    AutoBuildStatusCode.Building, bestBuilderName, eval.RecipeBatchAmount));
+            }
+            else if (activeDeconJob.HasValue)
+            {
+                result.Statuses.Add(new AutoBuildEntryStatus(
+                    prefabId, eval.StorageCount, eval.EquippedCount,
+                    bestBuilderName, bestBuilderQuality, bestDeconName,
+                    AutoBuildStatusCode.Deconstructing, bestDeconName, eval.RecipeBatchAmount));
+            }
+            else
+            {
+                result.Statuses.Add(new AutoBuildEntryStatus(
+                    prefabId, eval.StorageCount, eval.EquippedCount,
+                    bestBuilderName, bestBuilderQuality, bestDeconName,
+                    AutoBuildStatusCode.Stocked, null, eval.RecipeBatchAmount));
+            }
+        }
+
+        return result;
+    }
+
+    private static bool TryPlanBuildOrReplace(
+        AutoBuildActionKind kind,
+        EntryEvaluationInput eval,
+        BuilderBotSnapshot? bestBuilder,
+        StorageItemSnapshot? targetOldItem,
+        Dictionary<ushort, MachineSnapshot> machineById,
+        HashSet<ushort> claimedMachines,
+        HashSet<ushort> claimedBots,
+        HashSet<ushort> claimedItems,
+        out PlannedAutoBuildAction? action,
+        out AutoBuildStatusCode statusCode,
+        out string? statusArg)
+    {
+        action = null;
+        statusArg = null;
+
+        if (eval.RecipeLocked)
+        {
+            statusCode = AutoBuildStatusCode.RecipeLocked;
+            return false;
+        }
+
+        if (eval.CandidateFabricatorIds.Count == 0)
+        {
+            statusCode = AutoBuildStatusCode.NoFabricator;
+            return false;
+        }
+
+        if (bestBuilder == null)
+        {
+            statusCode = AutoBuildStatusCode.WaitingForBot;
+            return false;
+        }
+
+        var builder = bestBuilder.Value;
+
+        // Check ingredients first so MissingMaterials is accurately reported even if bot is busy.
+        if (!TrySelectIngredients(
+                eval.Entry.PrefabId,
+                eval.Requirements,
+                eval.IngredientPool,
+                claimedItems,
+                targetOldItem?.ItemId,
+                out var selectedIngredientIds,
+                out string? missingLabel))
+        {
+            statusCode = AutoBuildStatusCode.MissingMaterials;
+            statusArg = missingLabel;
+            return false;
+        }
+
+        // Strict single-best-bot rule: never fall back to a weaker bot while bestBuilder is busy.
+        if (builder.IsBusy || claimedBots.Contains(builder.BotId))
+        {
+            statusCode = AutoBuildStatusCode.WaitingForBot;
+            statusArg = builder.BotName;
+            return false;
+        }
+
+        ushort? freeFabId = null;
+        for (int i = 0; i < eval.CandidateFabricatorIds.Count; i++)
+        {
+            ushort id = eval.CandidateFabricatorIds[i];
+            if (!claimedMachines.Contains(id) &&
+                machineById.TryGetValue(id, out var machine) &&
+                machine.IsFree && !machine.IsDeconstructor)
+            {
+                freeFabId = id;
+                break;
+            }
+        }
+
+        if (!freeFabId.HasValue)
+        {
+            statusCode = AutoBuildStatusCode.NoFabricator;
+            return false;
+        }
+
+        claimedMachines.Add(freeFabId.Value);
+        claimedBots.Add(builder.BotId);
+        for (int i = 0; i < selectedIngredientIds.Count; i++)
+        {
+            claimedItems.Add(selectedIngredientIds[i]);
+        }
+        if (targetOldItem.HasValue)
+        {
+            claimedItems.Add(targetOldItem.Value.ItemId);
+        }
+
+        action = new PlannedAutoBuildAction(
+            Kind: kind,
+            PrefabId: eval.Entry.PrefabId,
+            BotId: builder.BotId,
+            MachineItemId: freeFabId.Value,
+            IngredientItemIds: selectedIngredientIds,
+            TargetOldItemId: targetOldItem?.ItemId,
+            TargetOldItemQuality: targetOldItem?.Quality ?? 0,
+            TargetDeconstructItemId: null,
+            BotCapabilitySignature: builder.CapabilitySignature);
+
+        statusCode = AutoBuildStatusCode.Building;
+        statusArg = builder.BotName;
+        return true;
+    }
+
+    private static bool TrySelectIngredients(
+        string targetPrefabId,
+        IReadOnlyList<RecipeRequirementSnapshot> requirements,
+        IReadOnlyList<IngredientCandidateSnapshot> pool,
+        HashSet<ushort> claimedItems,
+        ushort? excludedItemId,
+        out List<ushort> selectedIds,
+        out string? missingSummary)
+    {
+        selectedIds = new List<ushort>();
+        missingSummary = null;
+
+        var usedInRecipe = new HashSet<ushort>();
+        var missingParts = new List<string>();
+
+        for (int r = 0; r < requirements.Count; r++)
+        {
+            var req = requirements[r];
+            int needed = req.Amount;
+            int found = 0;
+
+            var candidates = pool
+                .Where(c =>
+                    c.IsAvailable &&
+                    !claimedItems.Contains(c.ItemId) &&
+                    !usedInRecipe.Contains(c.ItemId) &&
+                    (!excludedItemId.HasValue || c.ItemId != excludedItemId.Value) &&
+                    !string.Equals(c.PrefabId, targetPrefabId, StringComparison.OrdinalIgnoreCase) &&
+                    req.AcceptablePrefabIds.Any(p => string.Equals(p, c.PrefabId, StringComparison.OrdinalIgnoreCase)) &&
+                    IsConditionSuitable(req, c.ConditionPercentage))
+                .OrderByDescending(c => c.IsInTargetFabricatorOrLinked)
+                .ThenBy(c => c.Quality)
+                .ThenBy(c => c.ConditionPercentage)
+                .ThenByDescending(c => c.IsEmptyContainer)
+                .ThenBy(c => c.Distance)
+                .ToList();
+
+            for (int c = 0; c < candidates.Count && found < needed; c++)
+            {
+                usedInRecipe.Add(candidates[c].ItemId);
+                selectedIds.Add(candidates[c].ItemId);
+                found++;
+            }
+
+            if (found < needed)
+            {
+                int shortCount = needed - found;
+                missingParts.Add(shortCount > 1 ? $"{req.DisplayLabel} x{shortCount}" : req.DisplayLabel);
+            }
+        }
+
+        if (missingParts.Count > 0)
+        {
+            selectedIds.Clear();
+            missingSummary = string.Join(", ", missingParts);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool IsConditionSuitable(RecipeRequirementSnapshot req, float conditionPercentage)
+    {
+        if (req.UseCondition)
+        {
+            return conditionPercentage >= req.MinCondition * 100f &&
+                   conditionPercentage <= req.MaxCondition * 100f;
+        }
+
+        return conditionPercentage >= req.MinCondition * 100f &&
+               conditionPercentage <= req.MaxCondition * 100f;
+    }
+
+    private static BuilderBotSnapshot? SelectBestBuilder(IReadOnlyList<BuilderBotSnapshot> bots)
+    {
+        if (bots == null || bots.Count == 0) { return null; }
+        BuilderBotSnapshot best = bots[0];
+        for (int i = 1; i < bots.Count; i++)
+        {
+            if (QualityCalculator.CompareBuilderBots(bots[i], best) < 0)
+            {
+                best = bots[i];
+            }
+        }
+        return best;
+    }
+
+    private static DeconstructorBotSnapshot? SelectBestDeconstructor(IReadOnlyList<DeconstructorBotSnapshot> bots)
+    {
+        if (bots == null || bots.Count == 0) { return null; }
+        DeconstructorBotSnapshot best = bots[0];
+        for (int i = 1; i < bots.Count; i++)
+        {
+            if (QualityCalculator.CompareDeconstructorBots(bots[i], best) < 0)
+            {
+                best = bots[i];
+            }
+        }
+        return best;
+    }
+
+    private static DeconstructorBotSnapshot? SelectBestAvailableDeconstructor(
+        IReadOnlyList<DeconstructorBotSnapshot> bots,
+        HashSet<ushort> claimedBots)
+    {
+        DeconstructorBotSnapshot? best = null;
+        for (int i = 0; i < bots.Count; i++)
+        {
+            var candidate = bots[i];
+            if (candidate.IsBusy || claimedBots.Contains(candidate.BotId)) { continue; }
+            if (!best.HasValue || QualityCalculator.CompareDeconstructorBots(candidate, best.Value) < 0)
+            {
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    private static StorageItemSnapshot? FindLowestQualityUpgradeTarget(
+        IReadOnlyList<StorageItemSnapshot> storageItems,
+        BuilderBotSnapshot bestBuilder,
+        int thresholdPercent,
+        HashSet<ushort> claimedItems,
+        QualityRetryTracker? retryTracker,
+        double nowSeconds,
+        out double maxRemainingCooldown)
+    {
+        maxRemainingCooldown = 0.0;
+        StorageItemSnapshot? best = null;
+
+        for (int i = 0; i < storageItems.Count; i++)
+        {
+            var s = storageItems[i];
+            if (s.IsReserved || claimedItems.Contains(s.ItemId) || !s.CanSafelyDeconstruct) { continue; }
+            if (s.Quality >= QualityCalculator.MaxQualityTier) { continue; }
+            if (bestBuilder.Distribution.ProbabilityStrictlyAbove(s.Quality) < thresholdPercent) { continue; }
+
+            if (retryTracker != null &&
+                retryTracker.IsOnCooldown(s.ItemId, bestBuilder.CapabilitySignature, nowSeconds, out double rem))
+            {
+                if (rem > maxRemainingCooldown) { maxRemainingCooldown = rem; }
+                continue;
+            }
+
+            if (!best.HasValue ||
+                s.Quality < best.Value.Quality ||
+                (s.Quality == best.Value.Quality && s.ConditionPercentage < best.Value.ConditionPercentage))
+            {
+                best = s;
+            }
+        }
+
+        return best;
+    }
+
+    private static StorageItemSnapshot? FindExcessDeconstructTarget(
+        IReadOnlyList<StorageItemSnapshot> storageItems,
+        HashSet<ushort> claimedItems)
+    {
+        StorageItemSnapshot? best = null;
+        for (int i = 0; i < storageItems.Count; i++)
+        {
+            var s = storageItems[i];
+            if (s.IsReserved || claimedItems.Contains(s.ItemId) || !s.CanSafelyDeconstruct) { continue; }
+
+            if (!best.HasValue ||
+                s.Quality < best.Value.Quality ||
+                (s.Quality == best.Value.Quality && s.ConditionPercentage < best.Value.ConditionPercentage))
+            {
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    private static ushort? FindFreeMachine(List<ushort> candidates, HashSet<ushort> claimedMachines)
+    {
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            if (!claimedMachines.Contains(candidates[i]))
+            {
+                return candidates[i];
+            }
+        }
+        return null;
+    }
+}

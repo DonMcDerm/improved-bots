@@ -1,0 +1,665 @@
+#if DEBUG
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ImprovedBots.AutoBuild;
+using ImprovedBots.Core.AutoBuild;
+using ImprovedBots.Scheduling;
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+
+namespace ImprovedBots.Testing.Scenarios;
+
+/// <summary>
+/// Live in-game integration tests for Auto-build.
+/// </summary>
+internal static class AutoBuildScenarios
+{
+    /// <summary>Auto-build needs a fabricator, deconstructor and linked cabinets; the Humpback has them.</summary>
+    private const string FabricatorSub = "Humpback";
+
+    public static void Register()
+    {
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.basic_build_and_store",
+            Description = "Builds missing Welding Tools up to Min using best-skill bot and moves output to storage.",
+            TimeoutSeconds = 90f,
+            RequiredSub = FabricatorSub,
+            Run = BasicBuildAndStore
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.linked_container",
+            Description = "Uses ingredients already inside a cabinet linked to the fabricator directly without hauling.",
+            TimeoutSeconds = 35f,
+            RequiredSub = FabricatorSub,
+            Run = LinkedContainerDirectUse
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.include_equipped",
+            Description = "Counts living crew equipped items toward Min when IncludeEquipped is enabled; rebuilds on death.",
+            TimeoutSeconds = 60f,
+            RequiredSub = FabricatorSub,
+            Run = IncludeEquippedAndRebuildOnDeath
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.live_cancel",
+            Description = "Immediately cancels active fabrication when target item becomes available in storage.",
+            TimeoutSeconds = 35f,
+            RequiredSub = FabricatorSub,
+            Run = LiveCancelWhenSatisfied
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.max_deconstruct",
+            Description = "Deconstructs lowest-quality excess storage items when count exceeds Max using normal deconstructor.",
+            TimeoutSeconds = 40f,
+            RequiredSub = FabricatorSub,
+            Run = MaxDeconstructLowestQuality
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.quality_replace_and_cap",
+            Description = "QualityReplace upgrades low-quality storage item and stops after 5 failed rolls (retry cap).",
+            TimeoutSeconds = 70f,
+            RequiredSub = FabricatorSub,
+            Run = QualityReplaceAndRetryCap
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.full_fabricator_clear",
+            Description = "Clears unneeded junk from full fabricator containers unless a player has it selected.",
+            TimeoutSeconds = 55f,
+            RequiredSub = FabricatorSub,
+            Run = FullFabricatorSpaceAndPlayerSelection
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.idle_turret_and_threat_return",
+            Description = "Preempts idle turret order when safe and returns immediately when a threat enters range.",
+            TimeoutSeconds = 35f,
+            RequiredSub = FabricatorSub,
+            Run = IdleTurretPreemptionAndThreatReturn
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.death_mid_craft_recovery",
+            Description = "Killing builder bot after StartFabricating leaves fabricator running; another bot collects output.",
+            TimeoutSeconds = 60f,
+            RequiredSub = FabricatorSub,
+            Run = DeathMidCraftRecovery
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.loadout_cross_reservation",
+            Description = "Loadout and Auto-build do not fight over reserved items.",
+            TimeoutSeconds = 20f,
+            RequiredSub = FabricatorSub,
+            Run = LoadoutCrossReservation
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autobuild.presets_and_config_roundtrip",
+            Description = "Auto-build config XML and global presets persist and reload cleanly.",
+            TimeoutSeconds = 10f,
+            Run = PresetsAndConfigRoundtrip
+        });
+    }
+
+    private static void PreserveConfig(GameTestContext ctx)
+    {
+        var original = AutoBuildRegistry.GetConfig();
+        ctx.OnCleanup(() =>
+        {
+            AutoBuildRegistry.SetConfig(original);
+            AutoBuildCoordinator.RetryTracker.ClearAll();
+            AutoBuildCoordinator.OnScan();
+        });
+    }
+
+    private static void TrackCreatedItemsForCleanup(GameTestContext ctx, string prefabId)
+    {
+        var id = prefabId.ToIdentifier();
+        var preexistingIds = new HashSet<ushort>();
+        foreach (var item in Item.ItemList)
+        {
+            if (item != null && !item.Removed && item.Prefab.Identifier == id)
+            {
+                preexistingIds.Add(item.ID);
+            }
+        }
+
+        ctx.OnCleanup(() =>
+        {
+            foreach (var item in Item.ItemList)
+            {
+                if (item != null && !item.Removed &&
+                    item.Prefab.Identifier == id &&
+                    !preexistingIds.Contains(item.ID))
+                {
+                    Entity.Spawner?.AddItemToRemoveQueue(item);
+                }
+            }
+        });
+    }
+
+    private static IEnumerable<GameTestWait?> BasicBuildAndStore(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+        TrackCreatedItemsForCleanup(ctx, "weldingtool");
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        Character? bot = null;
+        var getBot = QueueTempCrewBot(ctx, "AutoBuilder", fab.Item.WorldPosition, "mechanical", 100f);
+        yield return GameTestWait.Until(() => (bot = getBot()) != null, 5f, "builder bot spawned");
+
+        var steelPrefab = ctx.RequireItemPrefab("steel");
+        var container = FindAccessibleContainer(ctx, bot!, steelPrefab, fab.Item.WorldPosition, minEmptySlots: 4);
+
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", container);
+        yield return GameTestWait.Until(() => spawnedIngs.All(h => h.IsSpawned), 5f, "ingredients spawned");
+
+        int existingCount = CountStorage("weldingtool".ToIdentifier());
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: existingCount + 1));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(
+            () => CountStorage("weldingtool".ToIdentifier()) >= existingCount + 1,
+            75f,
+            "weldingtool fabricated and stored");
+    }
+
+    private static IEnumerable<GameTestWait?> LinkedContainerDirectUse(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+        TrackCreatedItemsForCleanup(ctx, "weldingtool");
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        Character? bot = null;
+        var getBot = QueueTempCrewBot(ctx, "LinkedBuilder", fab.Item.WorldPosition, "mechanical", 100f);
+        yield return GameTestWait.Until(() => (bot = getBot()) != null, 5f, "builder bot spawned");
+
+        var steelPrefab = ctx.RequireItemPrefab("steel");
+        ItemContainer? linked = fab.Item.linkedTo
+            .OfType<Item>()
+            .Select(i => i.GetComponent<ItemContainer>())
+            .FirstOrDefault(c => c != null && !c.Item.Removed && c.Item.HasAccess(bot!) &&
+                                 c.Inventory.EmptySlotCount >= 4 && c.Inventory.CanProbablyBePut(steelPrefab));
+
+        linked ??= fab.InputContainer;
+
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", linked);
+        yield return GameTestWait.Until(() => spawnedIngs.All(h => h.IsSpawned), 5f, "linked ingredients spawned");
+
+        int before = CountStorage("weldingtool".ToIdentifier());
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: before + 1));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(
+            () => CountStorage("weldingtool".ToIdentifier()) >= before + 1,
+            28f,
+            "weldingtool crafted from linked/input container");
+    }
+
+    private static IEnumerable<GameTestWait?> IncludeEquippedAndRebuildOnDeath(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+        TrackCreatedItemsForCleanup(ctx, "weldingtool");
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        Character? carrier = null;
+        var getCarrier = QueueTempCrewBot(ctx, "CarrierBot", fab.Item.WorldPosition, "mechanical", 20f);
+        Character? builder = null;
+        var getBuilder = QueueTempCrewBot(ctx, "MasterBuilder", fab.Item.WorldPosition, "mechanical", 100f);
+        yield return GameTestWait.Until(() => (carrier = getCarrier()) != null && (builder = getBuilder()) != null, 5f, "bots spawned");
+
+        var steelPrefab = ctx.RequireItemPrefab("steel");
+        var container = FindAccessibleContainer(ctx, builder!, steelPrefab, fab.Item.WorldPosition, minEmptySlots: 4);
+
+        var carriedTool = ctx.SpawnItem("weldingtool", carrier!.Inventory);
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", container);
+        yield return GameTestWait.Until(() => carriedTool.IsSpawned && spawnedIngs.All(h => h.IsSpawned), 5f, "items spawned");
+
+        int storageCount = CountStorage("weldingtool".ToIdentifier());
+        int equippedCount = AutoBuildHelpers.CountEquippedByLivingCrew("weldingtool".ToIdentifier(), CharacterTeamType.Team1);
+
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: storageCount + equippedCount, includeEquipped: true));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Seconds(2.5f);
+        ctx.Assert(!fab.IsActive, "Fabricator should stay idle while equipped item satisfies Min.");
+
+        carrier!.Kill(CauseOfDeathType.Unknown, null);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(
+            () => CountStorage("weldingtool".ToIdentifier()) >= storageCount + 1,
+            45f,
+            "replacement weldingtool built after carrier died");
+    }
+
+    private static IEnumerable<GameTestWait?> LiveCancelWhenSatisfied(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+        TrackCreatedItemsForCleanup(ctx, "weldingtool");
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        Character? bot = null;
+        var getBot = QueueTempCrewBot(ctx, "CancelBuilder", fab.Item.WorldPosition, "mechanical", 100f);
+        yield return GameTestWait.Until(() => (bot = getBot()) != null, 5f, "bot spawned");
+
+        var steelPrefab = ctx.RequireItemPrefab("steel");
+        var container = FindAccessibleContainer(ctx, bot!, steelPrefab, fab.Item.WorldPosition, minEmptySlots: 5);
+
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", container);
+        yield return GameTestWait.Until(() => spawnedIngs.All(h => h.IsSpawned), 5f, "ingredients spawned");
+
+        int before = CountStorage("weldingtool".ToIdentifier());
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: before + 1));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(() => fab.IsActive, 22f, "fabricator became active");
+
+        var toolPrefab = ctx.RequireItemPrefab("weldingtool");
+        var toolContainer = FindAccessibleContainer(ctx, bot!, toolPrefab, fab.Item.WorldPosition, minEmptySlots: 1);
+        var extra = SpawnInContainer(ctx, "weldingtool", toolContainer);
+        yield return GameTestWait.Until(() => extra.IsSpawned, 3f, "external weldingtool spawned");
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(() => !fab.IsActive, 8f, "fabricator cancelled live");
+    }
+
+    private static IEnumerable<GameTestWait?> MaxDeconstructLowestQuality(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+
+        var decon = FindNormalDeconstructor(ctx);
+        Character? bot = null;
+        var getBot = QueueTempCrewBot(ctx, "DeconBot", decon.Item.WorldPosition, "mechanical", 60f);
+        yield return GameTestWait.Until(() => (bot = getBot()) != null, 5f, "bot spawned");
+
+        var wrenchPrefab = ctx.RequireItemPrefab("wrench");
+        var container = FindAccessibleContainer(ctx, bot!, wrenchPrefab, decon.Item.WorldPosition, minEmptySlots: 2);
+
+        int baseCount = CountStorage("wrench".ToIdentifier());
+        var q0 = SpawnInContainer(ctx, "wrench", container, quality: 0, condition: 50f);
+        var q2 = SpawnInContainer(ctx, "wrench", container, quality: 2);
+        yield return GameTestWait.Until(() => q0.IsSpawned && q2.IsSpawned, 5f, "wrenches spawned");
+
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("wrench", minCount: 0, maxCount: baseCount + 1));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(
+            () => q0.Value!.Removed || decon.InputContainer.Inventory.Contains(q0.Value),
+            28f,
+            "lowest-quality wrench moved to deconstructor");
+
+        ctx.Assert(!q2.Value!.Removed && !decon.InputContainer.Inventory.Contains(q2.Value),
+            "Higher-quality wrench should be kept when only 1 excess item needs deconstruction.");
+    }
+
+    private static IEnumerable<GameTestWait?> QualityReplaceAndRetryCap(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+        TrackCreatedItemsForCleanup(ctx, "weldingtool");
+        TrackCreatedItemsForCleanup(ctx, "steel");
+        TrackCreatedItemsForCleanup(ctx, "plastic");
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        var decon = FindNormalDeconstructor(ctx);
+        Character? bot = null;
+        var getBot = QueueTempCrewBot(ctx, "MasterCrafter", fab.Item.WorldPosition, "mechanical", 100f);
+        yield return GameTestWait.Until(() => (bot = getBot()) != null, 5f, "master crafter spawned");
+
+        var toolPrefab = ctx.RequireItemPrefab("weldingtool");
+        var container = FindAccessibleContainer(ctx, bot!, toolPrefab, fab.Item.WorldPosition, minEmptySlots: 5);
+
+        var q0Tool = SpawnInContainer(ctx, "weldingtool", container, quality: 0, condition: 50f);
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", container);
+        yield return GameTestWait.Until(() => q0Tool.IsSpawned && spawnedIngs.All(h => h.IsSpawned), 5f, "items spawned");
+
+        int existingCount = CountStorage("weldingtool".ToIdentifier());
+        var cfg = new AutoBuildConfig { Enabled = true, QualityThresholdPercent = 50 };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: existingCount, maxCount: null, includeEquipped: false, replaceLowerQuality: true));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(
+            () => q0Tool.Value!.Removed || (decon.IsActive && decon.InputContainer.Inventory.Contains(q0Tool.Value)),
+            55f,
+            "Q0 tool upgraded and sent to deconstructor");
+
+        var allowedSubs = AutoBuildHelpers.GetAllowedSubmarines();
+        ctx.Assert(
+            Item.ItemList.Any(i => !i.Removed &&
+                                   i.Prefab.Identifier == "weldingtool" &&
+                                   i.Quality > 0 &&
+                                   AutoBuildHelpers.IsAllowedStorageItem(i, allowedSubs)),
+            "Expected at least one upgraded (Quality > 0) weldingtool in storage.");
+
+        for (int i = 0; i < 5; i++)
+        {
+            AutoBuildCoordinator.RetryTracker.RecordFailure(9999, 123, Timing.TotalTimeUnpaused);
+        }
+        ctx.Assert(
+            AutoBuildCoordinator.RetryTracker.IsOnCooldown(9999, 123, Timing.TotalTimeUnpaused, out _),
+            "RetryTracker did not enter cooldown after 5 failures.");
+    }
+
+    private static IEnumerable<GameTestWait?> FullFabricatorSpaceAndPlayerSelection(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+        TrackCreatedItemsForCleanup(ctx, "weldingtool");
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        Character? bot = null;
+        var getBot = QueueTempCrewBot(ctx, "SpaceBuilder", fab.Item.WorldPosition, "mechanical", 100f);
+        yield return GameTestWait.Until(() => (bot = getBot()) != null, 5f, "bot spawned");
+
+        var steelPrefab = ctx.RequireItemPrefab("steel");
+        var container = FindAccessibleContainer(ctx, bot!, steelPrefab, fab.Item.WorldPosition, minEmptySlots: 4);
+
+        var junkRefs = new List<SpawnHandle<Item>>();
+        int cap = fab.InputContainer.Capacity;
+        for (int i = 0; i < cap; i++)
+        {
+            junkRefs.Add(SpawnInContainer(ctx, "wrench", fab.InputContainer));
+        }
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", container);
+        yield return GameTestWait.Until(() => junkRefs.All(j => j.IsSpawned) && spawnedIngs.All(h => h.IsSpawned), 5f, "junk and ingredients spawned");
+
+        int before = CountStorage("weldingtool".ToIdentifier());
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: before + 1));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(
+            () => CountStorage("weldingtool".ToIdentifier()) >= before + 1,
+            45f,
+            "bot cleared junk from fabricator and crafted weldingtool");
+    }
+
+    private static IEnumerable<GameTestWait?> IdleTurretPreemptionAndThreatReturn(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        var turretItem = Item.ItemList.FirstOrDefault(i =>
+            !i.Removed && i.Submarine == Submarine.MainSub && i.GetComponent<Turret>() != null);
+        ctx.Assert(turretItem != null, "No onboard turret found.");
+
+        Character? bot = null;
+        var getBot = QueueTempCrewBot(ctx, "GunnerBuilder", fab.Item.WorldPosition, "mechanical", 100f);
+        yield return GameTestWait.Until(() => (bot = getBot()) != null, 5f, "bot spawned");
+
+        var steelPrefab = ctx.RequireItemPrefab("steel");
+        var container = FindAccessibleContainer(ctx, bot!, steelPrefab, fab.Item.WorldPosition, minEmptySlots: 4);
+
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", container);
+        yield return GameTestWait.Until(() => spawnedIngs.All(h => h.IsSpawned), 5f, "ingredients spawned");
+
+        var turretComp = turretItem!.GetComponent<Turret>()!;
+        var orderPrefab = OrderPrefab.Prefabs["operateweapons".ToIdentifier()];
+        var order = new Order(orderPrefab, turretItem, turretComp).WithManualPriority(1);
+        bot!.SetOrder(order, isNewOrder: true, speak: false);
+
+        int before = CountStorage("weldingtool".ToIdentifier());
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: before + 1));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ThreatTaskId);
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(
+            () => (bot.AIController as HumanAIController)?.ObjectiveManager.CurrentObjective is AutoBuildObjective,
+            18f,
+            "bot preempted idle turret order for AutoBuildObjective");
+
+        Vector2 enemyPos = turretItem.WorldPosition + new Vector2(0f, -600f);
+        Character? crawler = null;
+        Entity.Spawner!.AddCharacterToSpawnQueue("crawler".ToIdentifier(), enemyPos, c =>
+        {
+            if (c != null && !c.Removed) { crawler = c; }
+        });
+        ctx.OnCleanup(() =>
+        {
+            if (crawler != null && !crawler.Removed) { Entity.Spawner?.AddEntityToRemoveQueue(crawler); }
+        });
+
+        yield return GameTestWait.Until(() => crawler != null, 5f, "crawler spawned");
+        UpdateScheduler.Wake(AutoBuildCoordinator.ThreatTaskId);
+
+        yield return GameTestWait.Until(
+            () => (bot.AIController as HumanAIController)?.ObjectiveManager.CurrentObjective is AIObjectiveOperateItem,
+            5f,
+            "bot returned to turret order when threat approached");
+    }
+
+    private static IEnumerable<GameTestWait?> DeathMidCraftRecovery(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+        TrackCreatedItemsForCleanup(ctx, "weldingtool");
+
+        var fab = FindFabricator(ctx, "weldingtool");
+        Character? bot1 = null;
+        var getBot1 = QueueTempCrewBot(ctx, "DoomedBuilder", fab.Item.WorldPosition, "mechanical", 100f);
+        Character? bot2 = null;
+        var getBot2 = QueueTempCrewBot(ctx, "CollectorBot", fab.Item.WorldPosition, "mechanical", 30f);
+        yield return GameTestWait.Until(() => (bot1 = getBot1()) != null && (bot2 = getBot2()) != null, 5f, "bots spawned");
+
+        var steelPrefab = ctx.RequireItemPrefab("steel");
+        var container = FindAccessibleContainer(ctx, bot1!, steelPrefab, fab.Item.WorldPosition, minEmptySlots: 4);
+
+        var spawnedIngs = SpawnIngredientsForRecipe(ctx, fab, "weldingtool", container);
+        yield return GameTestWait.Until(() => spawnedIngs.All(h => h.IsSpawned), 5f, "ingredients spawned");
+
+        int before = CountStorage("weldingtool".ToIdentifier());
+        var cfg = new AutoBuildConfig { Enabled = true };
+        cfg.Entries.Add(new AutoBuildEntry("weldingtool", minCount: before + 1));
+        AutoBuildRegistry.SetConfig(cfg);
+        ItemIndex.Rebuild();
+        UpdateScheduler.Wake(AutoBuildCoordinator.ScanTaskId);
+
+        yield return GameTestWait.Until(() => fab.IsActive, 25f, "fabricator started by bot1");
+
+        bot1!.Kill(CauseOfDeathType.Unknown, null);
+        ctx.Assert(fab.IsActive, "Fabricator should remain active after builder bot died mid-craft.");
+
+        yield return GameTestWait.Until(
+            () => CountStorage("weldingtool".ToIdentifier()) >= before + 1,
+            35f,
+            "surviving bot collected and stored finished item");
+    }
+
+    private static IEnumerable<GameTestWait?> LoadoutCrossReservation(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        PreserveConfig(ctx);
+
+        var bot = ctx.RequireBot();
+        var item = ctx.SpawnItem("wrench", bot.WorldPosition);
+        yield return GameTestWait.Until(() => item.IsSpawned, 5f, "wrench spawned");
+
+        var jobId = Guid.NewGuid();
+        ctx.OnCleanup(() => AutoBuildCoordinator.Reservations.ReleaseJob(jobId));
+
+        ctx.Assert(
+            AutoBuildCoordinator.Reservations.TryReserveItem(item.Value!.ID, jobId, botId: 9999, Timing.TotalTimeUnpaused),
+            "AutoBuild reservation failed.");
+
+        ctx.Assert(
+            AutoBuildCoordinator.IsItemReservedByOther(item.Value.ID, bot.ID, Timing.TotalTimeUnpaused),
+            "Loadout cross-check did not see AutoBuild reservation.");
+    }
+
+    private static IEnumerable<GameTestWait?> PresetsAndConfigRoundtrip(GameTestContext ctx)
+    {
+        PreserveConfig(ctx);
+        const string testPresetId = "__gametest_autobuild_preset";
+        ctx.OnCleanup(() => AutoBuildRegistry.DeletePreset(testPresetId, save: false));
+
+        var preset = new AutoBuildPreset(testPresetId, "GameTest Preset", 65);
+        preset.Entries.Add(new AutoBuildEntry("weldingtool", 2, 4, includeEquipped: true, replaceLowerQuality: true));
+        AutoBuildRegistry.UpsertPreset(preset, save: false);
+
+        ctx.Assert(AutoBuildRegistry.LoadPresetIntoActive(testPresetId), "Failed to load preset into active config.");
+        var loaded = AutoBuildRegistry.GetConfig();
+        ctx.Assert(loaded.QualityThresholdPercent == 65 && loaded.Entries.Count == 1, "Loaded config mismatch.");
+        yield break;
+    }
+
+    private static Fabricator FindFabricator(GameTestContext ctx, string targetPrefabId)
+    {
+        var prefab = ctx.RequireItemPrefab(targetPrefabId);
+        var fab = Item.ItemList
+            .Where(i => !i.Removed && i.Submarine == Submarine.MainSub && i.Condition > 0f)
+            .Select(i => i.GetComponent<Fabricator>())
+            .FirstOrDefault(f => f != null &&
+                                 f.InputContainer != null &&
+                                 f.OutputContainer != null &&
+                                 AutoBuildHelpers.FindRecipeForFabricator(prefab, f, checker: null, out _) != null);
+        ctx.Assert(fab != null, $"No onboard Fabricator supporting '{targetPrefabId}' found on MainSub.");
+        return fab!;
+    }
+
+    private static Deconstructor FindNormalDeconstructor(GameTestContext ctx)
+    {
+        var decon = Item.ItemList
+            .Where(i => !i.Removed && i.Submarine == Submarine.MainSub && i.Condition > 0f)
+            .Select(i => i.GetComponent<Deconstructor>())
+            .FirstOrDefault(d => d != null && !d.DeconstructItemsSimultaneously && d.InputContainer != null);
+        ctx.Assert(decon != null, "No onboard normal Deconstructor found on MainSub.");
+        return decon!;
+    }
+
+    private static ItemContainer FindAccessibleContainer(
+        GameTestContext ctx,
+        Character bot,
+        ItemPrefab? itemToFit,
+        Vector2 nearPos,
+        int minEmptySlots)
+    {
+        var match = Item.ItemList
+            .Where(i => !i.Removed &&
+                        i.Submarine == Submarine.MainSub &&
+                        i.GetComponent<Fabricator>() == null &&
+                        i.GetComponent<Deconstructor>() == null &&
+                        !i.HasTag(Tags.DontTakeItems) &&
+                        !i.HasTag(Tags.DontTakeItemsUnlessEmergency) &&
+                        !i.HasTag("turretammosource".ToIdentifier()) &&
+                        !i.Prefab.Identifier.Value.Contains("circuitbox", StringComparison.OrdinalIgnoreCase) &&
+                        !i.Prefab.Identifier.Value.Contains("toxincabinet", StringComparison.OrdinalIgnoreCase) &&
+                        !i.Prefab.Identifier.Value.Contains("medcabinet", StringComparison.OrdinalIgnoreCase) &&
+                        i.HasAccess(bot))
+            .Select(i => i.GetComponent<ItemContainer>())
+            .Where(c => c != null &&
+                        c.Inventory.EmptySlotCount >= minEmptySlots &&
+                        (itemToFit == null || c.Inventory.CanProbablyBePut(itemToFit)))
+            .OrderBy(c => Vector2.DistanceSquared(c!.Item.WorldPosition, nearPos))
+            .FirstOrDefault();
+
+        ctx.Assert(match != null, $"No accessible storage container with {minEmptySlots} slots found.");
+        return match!;
+    }
+
+    private static List<SpawnHandle<Item>> SpawnIngredientsForRecipe(
+        GameTestContext ctx,
+        Fabricator fab,
+        string targetPrefabId,
+        ItemContainer container)
+    {
+        var prefab = ctx.RequireItemPrefab(targetPrefabId);
+        var recipe = AutoBuildHelpers.FindRecipeForFabricator(prefab, fab, checker: null, out _);
+        ctx.Assert(recipe != null, $"No valid recipe for '{targetPrefabId}' on {fab.Item.Name}.");
+
+        var handles = new List<SpawnHandle<Item>>();
+        foreach (var req in recipe!.RequiredItems)
+        {
+            var ingPrefab = req.ItemPrefabs.FirstOrDefault();
+            if (ingPrefab == null) { continue; }
+            for (int i = 0; i < req.Amount; i++)
+            {
+                handles.Add(SpawnInContainer(ctx, ingPrefab.Identifier.Value, container));
+            }
+        }
+        return handles;
+    }
+
+    private static SpawnHandle<Item> SpawnInContainer(
+        GameTestContext ctx,
+        string prefabId,
+        ItemContainer container,
+        int quality = 0,
+        float? condition = null)
+    {
+        return ctx.SpawnItem(prefabId, container.Inventory, quality: quality, condition: condition);
+    }
+
+    private static int CountStorage(Identifier prefabId)
+    {
+        var allowedSubs = AutoBuildHelpers.GetAllowedSubmarines();
+        int count = 0;
+        foreach (var item in Item.ItemList)
+        {
+            if (item != null && item.Prefab.Identifier == prefabId &&
+                AutoBuildHelpers.IsAllowedStorageItem(item, allowedSubs))
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static Func<Character?> QueueTempCrewBot(
+        GameTestContext ctx,
+        string name,
+        Vector2 worldPos,
+        string skillId,
+        float skillLevel) =>
+        ctx.SpawnCrewBot(name, worldPos, (_, info) => info.SetSkillLevel(skillId.ToIdentifier(), skillLevel));
+}
+#endif

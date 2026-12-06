@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Korean" nowhitespace="true" translatedname="한국어">
+  <improvedbots.modname>Improved Bots</improvedbots.modname>
+  <improvedbots.loaded>Improved Bots가 초기화되었습니다.</improvedbots.loaded>
+  <improvedbots.commandmenu.title>확장 명령</improvedbots.commandmenu.title>
+  <improvedbots.commandmenu.description>이 봇을 위한 추가 Improved Bots 명령입니다.</improvedbots.commandmenu.description>
+  <improvedbots.command.sayhello>인사하기</improvedbots.command.sayhello>
+  <improvedbots.command.sayhello.description>이 봇에게 인사하도록 시킵니다.</improvedbots.command.sayhello.description>
+  <improvedbots.command.sayhello.message>안녕하세요!</improvedbots.command.sayhello.message>
+  <improvedbots.command.loadouts>장비 구성</improvedbots.command.loadouts>
+  <improvedbots.command.loadouts.description>이 봇의 아이템 장비 구성을 지정하거나 편집합니다.</improvedbots.command.loadouts.description>
+  <improvedbots.command.loadouts.assign.description>이 봇의 장비 구성을 전환합니다.</improvedbots.command.loadouts.assign.description>
+  <improvedbots.command.loadouts.edit>장비 구성 편집...</improvedbots.command.loadouts.edit>
+  <improvedbots.command.loadouts.edit.description>장비 구성 편집기를 엽니다.</improvedbots.command.loadouts.edit.description>
+  <improvedbots.command.gearup>장비 챙기기</improvedbots.command.gearup>
+  <improvedbots.command.gearup.description>이 봇에게 지정된 장비 구성 아이템을 즉시 모으도록 명령합니다.</improvedbots.command.gearup.description>
+  <improvedbots.loadout.command.gearup.noloadout>이 봇에 지정된 장비 구성이 없습니다.</improvedbots.loadout.command.gearup.noloadout>
+  <improvedbots.loadout.editor.title>봇 장비 구성</improvedbots.loadout.editor.title>
+  <improvedbots.loadout.editor.new>새로 만들기</improvedbots.loadout.editor.new>
+  <improvedbots.loadout.editor.duplicate>복제</improvedbots.loadout.editor.duplicate>
+  <improvedbots.loadout.editor.delete>삭제</improvedbots.loadout.editor.delete>
+  <improvedbots.loadout.editor.resettodefault>기본값 복원</improvedbots.loadout.editor.resettodefault>
+  <improvedbots.loadout.editor.resetconfirm.title>장비 구성을 초기화할까요?</improvedbots.loadout.editor.resetconfirm.title>
+  <improvedbots.loadout.editor.resetconfirm.body>5개의 기본 장비 구성을 복원할까요? 사용자 지정 구성이 대체됩니다.</improvedbots.loadout.editor.resetconfirm.body>
+  <improvedbots.loadout.editor.name>이름</improvedbots.loadout.editor.name>
+  <improvedbots.loadout.editor.wearableslots>착용 슬롯</improvedbots.loadout.editor.wearableslots>
+  <improvedbots.loadout.editor.generalitems>일반 아이템</improvedbots.loadout.editor.generalitems>
+  <improvedbots.loadout.editor.additem>아이템 추가</improvedbots.loadout.editor.additem>
+  <improvedbots.loadout.editor.search>아이템 검색...</improvedbots.loadout.editor.search>
+  <improvedbots.loadout.editor.empty>비어 있음</improvedbots.loadout.editor.empty>
+  <improvedbots.loadout.editor.clear>지우기</improvedbots.loadout.editor.clear>
+  <improvedbots.loadout.editor.save>저장</improvedbots.loadout.editor.save>
+  <improvedbots.loadout.editor.close>닫기</improvedbots.loadout.editor.close>
+  <improvedbots.loadout.editor.newname>새 장비 구성</improvedbots.loadout.editor.newname>
+  <improvedbots.loadout.slot.headgear>머리 장비</improvedbots.loadout.slot.headgear>
+  <improvedbots.loadout.slot.outer>겉옷</improvedbots.loadout.slot.outer>
+  <improvedbots.loadout.slot.inner>속옷</improvedbots.loadout.slot.inner>
+  <improvedbots.loadout.slot.headset>헤드셋</improvedbots.loadout.slot.headset>
+  <improvedbots.loadout.slot.backpack>배낭 / 공구 벨트</improvedbots.loadout.slot.backpack>
+  <improvedbots.loadout.chat.missing>찾을 수 없음: [items]</improvedbots.loadout.chat.missing>
+  <improvedbots.loadout.chat.upgrade>더 좋은 [itemname](으)로 교체합니다.</improvedbots.loadout.chat.upgrade>
+  <improvedbots.loadout.chat.gearup>장비를 챙깁니다!</improvedbots.loadout.chat.gearup>
+  <improvedbots.loadout.tooltip.loadouts>장비 구성: [loadouts]</improvedbots.loadout.tooltip.loadouts>
+  <improvedbots.loadout.tooltip.willpickup>수집 예정:</improvedbots.loadout.tooltip.willpickup>
+  <improvedbots.loadout.tooltip.complete>모든 장비 구성 아이템을 이미 소지하고 있습니다.</improvedbots.loadout.tooltip.complete>
+  <improvedbots.loadout.tooltip.more>...외 [count]개</improvedbots.loadout.tooltip.more>
+  <improvedbots.autobuild.chat.building>[itemname] 제작 중.</improvedbots.autobuild.chat.building>
+  <improvedbots.autobuild.chat.finished>[itemname] 제작 완료.</improvedbots.autobuild.chat.finished>
+  <improvedbots.autobuild.chat.upgrading>더 좋은 품질의 [itemname] 제작 중.</improvedbots.autobuild.chat.upgrading>
+  <improvedbots.autobuild.col.bot>최적 봇</improvedbots.autobuild.col.bot>
+  <improvedbots.autobuild.col.counts>잠수함 / 장비</improvedbots.autobuild.col.counts>
+  <improvedbots.autobuild.col.equipped>장비</improvedbots.autobuild.col.equipped>
+  <improvedbots.autobuild.col.item>아이템</improvedbots.autobuild.col.item>
+  <improvedbots.autobuild.col.max>최대</improvedbots.autobuild.col.max>
+  <improvedbots.autobuild.col.min>최소</improvedbots.autobuild.col.min>
+  <improvedbots.autobuild.col.quality>품질+</improvedbots.autobuild.col.quality>
+  <improvedbots.autobuild.col.status>상태</improvedbots.autobuild.col.status>
+  <improvedbots.autobuild.editor.additem>아이템 추가...</improvedbots.autobuild.editor.additem>
+  <improvedbots.autobuild.editor.close>닫기</improvedbots.autobuild.editor.close>
+  <improvedbots.autobuild.editor.deletepreset>삭제</improvedbots.autobuild.editor.deletepreset>
+  <improvedbots.autobuild.editor.empty>설정된 아이템이 없습니다. '아이템 추가...'를 클릭하세요.</improvedbots.autobuild.editor.empty>
+  <improvedbots.autobuild.editor.enabled>상태: 활성화</improvedbots.autobuild.editor.enabled>
+  <improvedbots.autobuild.editor.loadpreset>불러오기</improvedbots.autobuild.editor.loadpreset>
+  <improvedbots.autobuild.editor.newpresetname>새 프리셋</improvedbots.autobuild.editor.newpresetname>
+  <improvedbots.autobuild.editor.nopresets>(저장된 프리셋 없음)</improvedbots.autobuild.editor.nopresets>
+  <improvedbots.autobuild.editor.paused>상태: 일시정지</improvedbots.autobuild.editor.paused>
+  <improvedbots.autobuild.editor.presets>프리셋:</improvedbots.autobuild.editor.presets>
+  <improvedbots.autobuild.editor.savepreset>다른 이름으로 저장...</improvedbots.autobuild.editor.savepreset>
+  <improvedbots.autobuild.editor.savepreset.title>자동 제작 프리셋 저장</improvedbots.autobuild.editor.savepreset.title>
+  <improvedbots.autobuild.editor.search>아이템 검색...</improvedbots.autobuild.editor.search>
+  <improvedbots.autobuild.editor.threshold>품질 업그레이드 임계값:</improvedbots.autobuild.editor.threshold>
+  <improvedbots.autobuild.editor.threshold.tooltip>최고 제작 봇이 보관 중인 아이템보다 높은 품질을 만들 최소 확률(%).</improvedbots.autobuild.editor.threshold.tooltip>
+  <improvedbots.autobuild.editor.title>자동 제작</improvedbots.autobuild.editor.title>
+  <improvedbots.autobuild.editor.unlimited>∞</improvedbots.autobuild.editor.unlimited>
+  <improvedbots.autobuild.picker.decononly>[분해 전용]</improvedbots.autobuild.picker.decononly>
+  <improvedbots.autobuild.quality.excellent>우수</improvedbots.autobuild.quality.excellent>
+  <improvedbots.autobuild.quality.good>좋음</improvedbots.autobuild.quality.good>
+  <improvedbots.autobuild.quality.masterwork>걸작</improvedbots.autobuild.quality.masterwork>
+  <improvedbots.autobuild.quality.normal>일반</improvedbots.autobuild.quality.normal>
+  <improvedbots.autobuild.status.building>제작 중 ([bot])</improvedbots.autobuild.status.building>
+  <improvedbots.autobuild.status.deconstructing>분해 중 ([bot])</improvedbots.autobuild.status.deconstructing>
+  <improvedbots.autobuild.status.enemiesaboard>적 침입</improvedbots.autobuild.status.enemiesaboard>
+  <improvedbots.autobuild.status.missing>부족: [items]</improvedbots.autobuild.status.missing>
+  <improvedbots.autobuild.status.nodeconstructor>분해기 없음</improvedbots.autobuild.status.nodeconstructor>
+  <improvedbots.autobuild.status.nofabricator>제작기 없음</improvedbots.autobuild.status.nofabricator>
+  <improvedbots.autobuild.status.paused>일시정지</improvedbots.autobuild.status.paused>
+  <improvedbots.autobuild.status.recipelocked>레시피 잠김</improvedbots.autobuild.status.recipelocked>
+  <improvedbots.autobuild.status.retrycooldown>재시도 대기 ([seconds]초)</improvedbots.autobuild.status.retrycooldown>
+  <improvedbots.autobuild.status.stocked>재고 충분</improvedbots.autobuild.status.stocked>
+  <improvedbots.autobuild.status.waitingforbot>[bot] 대기 중</improvedbots.autobuild.status.waitingforbot>
+  <improvedbots.autobuild.tooltip.batchwarning>레시피당 [batch]개 생성됩니다. 최대값이 최소값에 가깝습니다.</improvedbots.autobuild.tooltip.batchwarning>
+  <improvedbots.autobuild.tooltip.bestdecon>최적 분해 봇: [bot]</improvedbots.autobuild.tooltip.bestdecon>
+  <improvedbots.autobuild.tooltip.includeequipped>생존 승무원이 소지한 아이템도 최소 수량에 포함합니다.</improvedbots.autobuild.tooltip.includeequipped>
+  <improvedbots.autobuild.tooltip.nodeconstruct>분해할 수 없는 아이템입니다.</improvedbots.autobuild.tooltip.nodeconstruct>
+  <improvedbots.autobuild.tooltip.noquality>품질 교체는 제작/분해 가능하고 품질 등급이 있는 아이템만 지원됩니다.</improvedbots.autobuild.tooltip.noquality>
+  <improvedbots.autobuild.tooltip.notcraftable>제작할 수 없는 아이템입니다(분해 전용).</improvedbots.autobuild.tooltip.notcraftable>
+  <improvedbots.autobuild.tooltip.replacequality>확률이 충분하면 보관함의 낮은 품질 아이템을 다시 제작합니다.</improvedbots.autobuild.tooltip.replacequality>
+  <improvedbots.command.autobuild>자동 제작...</improvedbots.command.autobuild>
+  <improvedbots.command.autobuild.description>잠수함 전체 자동 제작 재고 설정을 엽니다.</improvedbots.command.autobuild.description>
+</infotexts>

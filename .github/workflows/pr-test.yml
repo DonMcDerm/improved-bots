@@ -1,0 +1,197 @@
+name: PR !test
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: pr-test-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    if: >-
+      github.repository == 'cuisinart-one/improved-bots' &&
+      github.event.issue.pull_request != null &&
+      github.event.comment.author_association == 'OWNER' &&
+      github.actor == 'cuisinart-one' &&
+      contains(github.event.comment.body, '!test')
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      issues: write
+      statuses: write
+    outputs:
+      should_run: ${{ steps.validate.outputs.should_run }}
+      pr_number: ${{ steps.validate.outputs.pr_number }}
+      head_sha: ${{ steps.validate.outputs.head_sha }}
+      comment_id: ${{ steps.validate.outputs.comment_id }}
+    steps:
+      - name: Validate !test command
+        id: validate
+        uses: actions/github-script@v8
+        with:
+          script: |
+            if (context.payload.comment.body.trim() !== '!test') {
+              core.setOutput('should_run', 'false');
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const { data: pr } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: context.issue.number
+            });
+
+            if (pr.state !== 'open') {
+              core.setOutput('should_run', 'false');
+              return;
+            }
+
+            await github.rest.reactions.createForIssueComment({
+              owner,
+              repo,
+              comment_id: context.payload.comment.id,
+              content: 'eyes'
+            });
+
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            await github.rest.repos.createCommitStatus({
+              owner,
+              repo,
+              sha: pr.head.sha,
+              state: 'pending',
+              context: 'CI / Build & Unit Tests',
+              description: 'Running build and unit tests...',
+              target_url: runUrl
+            });
+
+            core.setOutput('should_run', 'true');
+            core.setOutput('pr_number', String(pr.number));
+            core.setOutput('head_sha', pr.head.sha);
+            core.setOutput('comment_id', String(context.payload.comment.id));
+
+  build-and-test:
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+      NUGET_XMLDOC_MODE: 'skip'
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v5
+        with:
+          ref: refs/pull/${{ needs.gate.outputs.pr_number }}/head
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify approved commit SHA
+        env:
+          EXPECTED_SHA: ${{ needs.gate.outputs.head_sha }}
+        run: |
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+            echo "::error::PR head changed between !test approval ($EXPECTED_SHA) and checkout ($ACTUAL_SHA). Re-review and comment !test again."
+            exit 1
+          fi
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore NuGet cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Directory.Build.props', 'References.props', 'SharedProject/SharedItems.props', 'Tests/ImprovedBots.Tests.csproj', 'ClientProject/*.csproj', 'ServerProject/*.csproj', 'ContentPackageBuilder/*.csproj', 'PluginToolbox/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore dependencies
+        run: dotnet restore LinuxSolution.sln -p:RestoreUseStaticGraphEvaluation=true --nologo -v quiet
+
+      - name: Build solution
+        run: dotnet build LinuxSolution.sln -c Release --no-restore --nologo -v quiet -clp:NoSummary -p:ModDeployDir=bin/TempDeploy -p:ContinuousIntegrationBuild=true
+
+      - name: Run unit tests
+        run: dotnet test Tests/ImprovedBots.Tests.csproj -c Release --no-build --nologo -v quiet --logger "console;verbosity=minimal"
+
+  report:
+    needs: [gate, build-and-test]
+    if: always() && needs.gate.outputs.should_run == 'true'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+      issues: write
+    steps:
+      - name: Report test result
+        uses: actions/github-script@v8
+        env:
+          BUILD_RESULT: ${{ needs.build-and-test.result }}
+          HEAD_SHA: ${{ needs.gate.outputs.head_sha }}
+          COMMENT_ID: ${{ needs.gate.outputs.comment_id }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const buildResult = process.env.BUILD_RESULT;
+            const headSha = process.env.HEAD_SHA;
+            const commentId = Number(process.env.COMMENT_ID);
+            const shortSha = headSha.slice(0, 7);
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            let state = 'failure';
+            let description = 'Build or unit tests failed';
+            let reaction = '-1';
+            let commentBody = `Build or unit tests failed for \`${shortSha}\`. [View run](${runUrl})`;
+
+            if (buildResult === 'success') {
+              state = 'success';
+              description = 'Build and unit tests passed';
+              reaction = 'rocket';
+              commentBody = `Build and unit tests passed for \`${shortSha}\`. [View run](${runUrl})`;
+            } else if (buildResult === 'cancelled') {
+              state = 'error';
+              description = 'Test run was cancelled';
+              reaction = null;
+              commentBody = null;
+            }
+
+            await github.rest.repos.createCommitStatus({
+              owner,
+              repo,
+              sha: headSha,
+              state,
+              context: 'CI / Build & Unit Tests',
+              description,
+              target_url: runUrl
+            });
+
+            if (reaction) {
+              await github.rest.reactions.createForIssueComment({
+                owner,
+                repo,
+                comment_id: commentId,
+                content: reaction
+              });
+            }
+
+            if (commentBody) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: context.issue.number,
+                body: commentBody
+              });
+            }

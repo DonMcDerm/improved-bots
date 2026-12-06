@@ -1,0 +1,45 @@
+root = true
+
+[*]
+charset = utf-8
+trim_trailing_whitespace = false
+insert_final_newline = false
+indent_style = space
+indent_size = 4
+
+[*.cs]
+# Copied from Barotrauma (.editorconfig)
+# IDE0090: Use 'new(...)'
+csharp_style_implicit_object_creation_when_type_is_apparent = false
+
+dotnet_diagnostic.CA1806.severity = silent
+
+# De-duplicate Meziantou.Analyzer rules covered by built-in .NET CA analyzers
+dotnet_diagnostic.MA0011.severity = none # duplicates CA1305 (Specify IFormatProvider)
+dotnet_diagnostic.MA0038.severity = none # duplicates CA1822 (Mark members as static)
+dotnet_diagnostic.MA0074.severity = none # overlaps CA1307/CA1309/CA1310 (culture-sensitive string ops)
+dotnet_diagnostic.MA0016.severity = none # conflicts with CA1859 (prefer concrete collection return types for perf)
+
+# Rules unsuitable or noisy for a Barotrauma game plugin
+dotnet_diagnostic.MA0004.severity = none # ConfigureAwait(false) - plugin runs on game main thread
+dotnet_diagnostic.MA0006.severity = none # Allow == / != on strings (already ordinal in C#)
+dotnet_diagnostic.MA0008.severity = none # Don't require StructLayoutAttribute on managed structs
+dotnet_diagnostic.MA0026.severity = none # Fix TODO comments
+dotnet_diagnostic.MA0046.severity = none # Allow Action<...> events instead of 2-param EventHandler<T>
+dotnet_diagnostic.MA0048.severity = none # File name must match type name
+dotnet_diagnostic.MA0049.severity = none # Allow type name matching namespace (e.g., ImprovedBots.Core.Loadout.Loadout)
+dotnet_diagnostic.MA0051.severity = none # Method is too long (UI layout / Harmony patches)
+
+[Tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none # Allow underscores in xUnit test names
+dotnet_diagnostic.CA1822.severity = none # xUnit test methods are instance methods by convention
+
+[*.xml]
+indent_size = 2
+tab_width = 2
+
+[*.{sln,bat,cmd}]
+end_of_line = crlf
+
+[*.sh]
+end_of_line = lf

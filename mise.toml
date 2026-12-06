@@ -1,0 +1,173 @@
+[env]
+DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+DOTNET_NOLOGO = "1"
+
+[tasks.setup]
+description = "Check required dev tools and prompt to install missing ones via winget"
+shell = "powershell -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "--check" help="Only check tool status without prompting to install"
+flag "-y --yes" help="Install missing tools without prompting"
+'''
+run = '''
+$scriptArgs = @()
+if ($env:usage_check -eq "true") { $scriptArgs += '-CheckOnly' }
+if ($env:usage_yes -eq "true") { $scriptArgs += '-Yes' }
+& ./Scripts/setup.ps1 @scriptArgs
+'''
+
+[tasks.build]
+description = "Build and deploy Client and Server"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-c --config <config>" help="Build configuration" default="Debug" env="CONFIG" {
+  choices "Debug" "Release"
+}
+'''
+run = './build.ps1 -Configuration $env:usage_config'
+
+[tasks."build:check"]
+description = "Compile-check Client and Server to bin/TempDeploy without deploying"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-c --config <config>" help="Build configuration" default="Debug" env="CONFIG" {
+  choices "Debug" "Release"
+}
+'''
+run = './build.ps1 -Configuration $env:usage_config -NoDeploy'
+
+[tasks."build:stop"]
+description = "Stop Barotrauma, then build and deploy Client and Server"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-c --config <config>" help="Build configuration" default="Debug" env="CONFIG" {
+  choices "Debug" "Release"
+}
+'''
+run = './build.ps1 -Configuration $env:usage_config -StopGame'
+
+[tasks."build:client"]
+description = "Build and deploy Client only"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-c --config <config>" help="Build configuration" default="Debug" env="CONFIG" {
+  choices "Debug" "Release"
+}
+'''
+run = './build.ps1 -Target Client -Configuration $env:usage_config'
+
+[tasks."build:server"]
+description = "Build and deploy Server only"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-c --config <config>" help="Build configuration" default="Debug" env="CONFIG" {
+  choices "Debug" "Release"
+}
+'''
+run = './build.ps1 -Target Server -Configuration $env:usage_config'
+
+[tasks.test]
+description = "Run unit tests"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-f --filter <filter>" help="Filter expression for dotnet test" env="FILTER"
+'''
+run = 'if ($env:usage_filter) { ./Scripts/test.ps1 -Filter $env:usage_filter } else { ./Scripts/test.ps1 }'
+
+[tasks.launch]
+description = "Launch Barotrauma via Steam and wait for DebugBridge"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-r --restart" help="Stop any running Barotrauma process before launching"
+'''
+run = 'if ($env:usage_restart -eq "true") { ./.agents/skills/launch/scripts/launch.ps1 -Restart } else { ./.agents/skills/launch/scripts/launch.ps1 }'
+
+[tasks.screenshot]
+description = "Capture a PNG screenshot of the visible Barotrauma window"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+run = './.agents/skills/screenshot/scripts/screenshot.ps1'
+
+[tasks."game:status"]
+description = "Check DebugBridge health and session status"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+run = 'Invoke-RestMethod http://127.0.0.1:17777/status | ConvertTo-Json'
+
+[tasks."game:quickstart"]
+description = "Start a DevSandbox round (Dugong) via DebugBridge"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+run = '''Invoke-RestMethod -Method Post -Uri http://127.0.0.1:17777/quickstart -ContentType 'application/json' -Body '{"sub":"Dugong","fixedSeed":true,"difficulty":50}' -TimeoutSec 20 | ConvertTo-Json'''
+
+[tasks."game:tests"]
+description = "Run in-game scenarios via DebugBridge, long-polling until done"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-n --name <name>" help="Comma-separated exact scenario names" env="NAMES"
+flag "-p --prefix <prefix>" help="Comma-separated scenario name prefixes" env="PREFIX"
+'''
+run = '''
+$scriptArgs = @()
+if ($env:usage_name) { $scriptArgs += @('-Name', $env:usage_name) }
+if ($env:usage_prefix) { $scriptArgs += @('-Prefix', $env:usage_prefix) }
+& ./Scripts/run_game_tests.ps1 @scriptArgs
+'''
+
+[tasks."game:tests:list"]
+description = "List registered in-game scenarios (names and descriptions)"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+run = './Scripts/run_game_tests.ps1 -List'
+
+[tasks.clean]
+description = "Clean dotnet build outputs and bin/TempDeploy"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "-c --config <config>" help="Build configuration" default="Debug" env="CONFIG" {
+  choices "Debug" "Release"
+}
+'''
+run = '''
+dotnet clean WindowsSolution.sln -c $env:usage_config --nologo -v quiet -clp:NoSummary
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if (Test-Path bin/TempDeploy) { Remove-Item -Recurse -Force bin/TempDeploy }
+'''
+
+[tasks.release]
+description = "Tag current main with the next (or specified) version, push, and trigger a GitHub Release"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "--version <version>" help="Explicit SemVer version (e.g. 0.2.0 or 0.2.0-pre.1); must be greater than the latest GitHub tag" env="RELEASE_VERSION"
+flag "--pre-release" help="Create a SemVer pre-release (e.g. 0.1.0-pre.1) and mark the GitHub Release as pre-release"
+flag "--dry-run" help="Validate and print the planned release version without tagging or pushing"
+flag "--no-watch" help="Push the release tag without waiting for the GitHub Actions Release workflow"
+'''
+run = '''
+$scriptArgs = @{}
+if ($env:usage_version) { $scriptArgs['Version'] = $env:usage_version }
+if ($env:usage_pre_release -eq "true") { $scriptArgs['PreRelease'] = $true }
+if ($env:usage_dry_run -eq "true") { $scriptArgs['DryRun'] = $true }
+if ($env:usage_no_watch -eq "true") { $scriptArgs['NoWatch'] = $true }
+& ./Scripts/release.ps1 @scriptArgs
+'''
+
+[tasks.publish]
+description = "Publish a GitHub Release to Steam Workshop via GitHub Actions"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "--tag <tag>" help="GitHub Release tag to publish (defaults to latest stable release)" env="PUBLISH_TAG"
+flag "--allow-prerelease" help="Allow publishing a pre-release to Steam Workshop"
+flag "--changenote <note>" help="Custom Steam Workshop change note (defaults to GitHub Release notes)"
+flag "--visibility <visibility>" help="Override Steam Workshop visibility (omit to keep current)" {
+  choices "public" "friends" "hidden" "unlisted"
+}
+flag "--dry-run" help="Validate the target release and print the planned publish command without triggering the workflow"
+flag "--no-watch" help="Trigger the publish workflow without waiting for it to finish"
+'''
+run = '''
+$scriptArgs = @{}
+if ($env:usage_tag) { $scriptArgs['Tag'] = $env:usage_tag }
+if ($env:usage_allow_prerelease -eq "true") { $scriptArgs['AllowPreRelease'] = $true }
+if ($env:usage_changenote) { $scriptArgs['ChangeNote'] = $env:usage_changenote }
+if ($env:usage_visibility) { $scriptArgs['Visibility'] = $env:usage_visibility }
+if ($env:usage_dry_run -eq "true") { $scriptArgs['DryRun'] = $true }
+if ($env:usage_no_watch -eq "true") { $scriptArgs['NoWatch'] = $true }
+& ./Scripts/publish.ps1 @scriptArgs
+'''

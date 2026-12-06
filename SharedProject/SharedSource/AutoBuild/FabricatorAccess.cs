@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Reflection;
+using Barotrauma;
+using Barotrauma.Items.Components;
+using HarmonyLib;
+
+namespace ImprovedBots.AutoBuild;
+
+/// <summary>
+/// Cached reflection wrapper for private <see cref="Fabricator"/> and <see cref="Turret"/> members.
+/// </summary>
+internal static class FabricatorAccess
+{
+    private static readonly FieldInfo? FabricationRecipesField = AccessTools.Field(typeof(Fabricator), "fabricationRecipes");
+    private static readonly FieldInfo? FabricatedItemField = AccessTools.Field(typeof(Fabricator), "fabricatedItem");
+    private static readonly FieldInfo? UserField = AccessTools.Field(typeof(Fabricator), "user");
+    private static readonly FieldInfo? StateField = AccessTools.Field(typeof(Fabricator), "state");
+    private static readonly FieldInfo? AmountRemainingField = AccessTools.Field(typeof(Fabricator), "amountRemaining");
+    private static readonly FieldInfo? FabricationLimitsField = AccessTools.Field(typeof(Fabricator), "fabricationLimits");
+
+    private static readonly MethodInfo? StartFabricatingMethod = AccessTools.Method(
+        typeof(Fabricator),
+        "StartFabricating",
+        new[] { typeof(FabricationRecipe), typeof(Character), typeof(bool) });
+
+    private static readonly MethodInfo? CancelFabricatingMethod = AccessTools.Method(
+        typeof(Fabricator),
+        "CancelFabricating",
+        new[] { typeof(Character) });
+
+    private static readonly MethodInfo? GetRequiredTimeMethod = AccessTools.Method(
+        typeof(Fabricator),
+        "GetRequiredTime",
+        new[] { typeof(FabricationRecipe), typeof(Character) });
+
+    private static readonly FieldInfo? TurretCurrentTargetField = AccessTools.Field(typeof(Turret), "currentTarget");
+    private static readonly FieldInfo? TurretCurrentChargeTimeField = AccessTools.Field(typeof(Turret), "currentChargeTime");
+
+    public static IReadOnlyDictionary<uint, FabricationRecipe> GetRecipes(Fabricator fabricator)
+    {
+        if (fabricator == null || FabricationRecipesField == null)
+        {
+            return ImmutableDictionary<uint, FabricationRecipe>.Empty;
+        }
+        return FabricationRecipesField.GetValue(fabricator) as IReadOnlyDictionary<uint, FabricationRecipe>
+            ?? ImmutableDictionary<uint, FabricationRecipe>.Empty;
+    }
+
+    public static FabricationRecipe? GetFabricatedItem(Fabricator fabricator) =>
+        fabricator == null || FabricatedItemField == null
+            ? null
+            : FabricatedItemField.GetValue(fabricator) as FabricationRecipe;
+
+    public static Character? GetUser(Fabricator fabricator) =>
+        fabricator == null || UserField == null
+            ? null
+            : UserField.GetValue(fabricator) as Character;
+
+    public static bool IsPaused(Fabricator fabricator)
+    {
+        if (fabricator == null || StateField == null) { return false; }
+        object? val = StateField.GetValue(fabricator);
+        return val != null && Convert.ToInt32(val, CultureInfo.InvariantCulture) == 2; // FabricatorState.Paused == 2
+    }
+
+    public static bool IsLimitExhausted(Fabricator fabricator, uint recipeHash)
+    {
+        if (fabricator == null || FabricationLimitsField == null) { return false; }
+        if (FabricationLimitsField.GetValue(fabricator) is Dictionary<uint, int> limits &&
+            limits.TryGetValue(recipeHash, out int remaining))
+        {
+            return remaining <= 0;
+        }
+        return false;
+    }
+
+    public static float GetRequiredTime(Fabricator fabricator, FabricationRecipe recipe, Character user)
+    {
+        if (fabricator == null || recipe == null || user == null || GetRequiredTimeMethod == null)
+        {
+            return recipe?.RequiredTime ?? 10f;
+        }
+
+        try
+        {
+            object? res = GetRequiredTimeMethod.Invoke(fabricator, new object[] { recipe, user });
+            return res is float f && float.IsFinite(f) ? f : recipe.RequiredTime;
+        }
+        catch
+        {
+            return recipe.RequiredTime;
+        }
+    }
+
+    public static void StartFabricating(Fabricator fabricator, FabricationRecipe recipe, Character user)
+    {
+        if (fabricator == null || recipe == null || user == null || StartFabricatingMethod == null) { return; }
+        fabricator.AmountToFabricate = 1;
+        AmountRemainingField?.SetValue(fabricator, 1);
+        StartFabricatingMethod.Invoke(fabricator, new object[] { recipe, user, true });
+    }
+
+    public static void CancelFabricating(Fabricator fabricator, Character? user = null)
+    {
+        if (fabricator == null || CancelFabricatingMethod == null) { return; }
+        CancelFabricatingMethod.Invoke(fabricator, new object?[] { user });
+    }
+
+    public static bool HasCurrentTarget(Turret turret)
+    {
+        if (turret == null || TurretCurrentTargetField == null) { return false; }
+        object? target = TurretCurrentTargetField.GetValue(turret);
+        if (target == null) { return false; }
+        if (target is Entity entity) { return !entity.Removed; }
+        return true;
+    }
+
+    public static bool IsTurretCharging(Turret turret)
+    {
+        if (turret == null || TurretCurrentChargeTimeField == null) { return false; }
+        return TurretCurrentChargeTimeField.GetValue(turret) is float f && f > 0f;
+    }
+}

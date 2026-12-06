@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Launch Barotrauma": {
+      "commandName": "Executable",
+      "executablePath": "$(ModDeployDir)/../Barotrauma.exe",
+      "commandLineArgs": "-skipintro"
+    },
+    "Build Release": {
+      "commandName": "Project",
+      "commandLineArgs": "--build"
+    }
+  }
+}

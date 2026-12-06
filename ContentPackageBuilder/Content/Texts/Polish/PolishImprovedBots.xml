@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Polish" nowhitespace="false" translatedname="Polski">
+  <improvedbots.modname>Improved Bots</improvedbots.modname>
+  <improvedbots.loaded>Improved Bots uruchomiony.</improvedbots.loaded>
+  <improvedbots.commandmenu.title>Rozszerzone rozkazy</improvedbots.commandmenu.title>
+  <improvedbots.commandmenu.description>Dodatkowe rozkazy Improved Bots dla tego bota.</improvedbots.commandmenu.description>
+  <improvedbots.command.sayhello>Przywitaj się</improvedbots.command.sayhello>
+  <improvedbots.command.sayhello.description>Poproś tego bota o przywitanie się.</improvedbots.command.sayhello.description>
+  <improvedbots.command.sayhello.message>Cześć!</improvedbots.command.sayhello.message>
+  <improvedbots.command.loadouts>Zestawy</improvedbots.command.loadouts>
+  <improvedbots.command.loadouts.description>Przypisz lub edytuj zestawy ekwipunku dla tego bota.</improvedbots.command.loadouts.description>
+  <improvedbots.command.loadouts.assign.description>Przełącz ten zestaw dla bota.</improvedbots.command.loadouts.assign.description>
+  <improvedbots.command.loadouts.edit>Edytuj zestawy...</improvedbots.command.loadouts.edit>
+  <improvedbots.command.loadouts.edit.description>Otwórz edytor zestawów.</improvedbots.command.loadouts.edit.description>
+  <improvedbots.command.gearup>Uzbrój się</improvedbots.command.gearup>
+  <improvedbots.command.gearup.description>Rozkaż botowi natychmiast zebrać przedmioty z przypisanych zestawów.</improvedbots.command.gearup.description>
+  <improvedbots.loadout.command.gearup.noloadout>Temu botowi nie przypisano żadnego zestawu.</improvedbots.loadout.command.gearup.noloadout>
+  <improvedbots.loadout.editor.title>Zestawy botów</improvedbots.loadout.editor.title>
+  <improvedbots.loadout.editor.new>Nowy</improvedbots.loadout.editor.new>
+  <improvedbots.loadout.editor.duplicate>Duplikuj</improvedbots.loadout.editor.duplicate>
+  <improvedbots.loadout.editor.delete>Usuń</improvedbots.loadout.editor.delete>
+  <improvedbots.loadout.editor.resettodefault>Przywróć domyślne</improvedbots.loadout.editor.resettodefault>
+  <improvedbots.loadout.editor.resetconfirm.title>Zresetować zestawy?</improvedbots.loadout.editor.resetconfirm.title>
+  <improvedbots.loadout.editor.resetconfirm.body>Przywrócić pięć domyślnych zestawów? Własne zestawy zostaną zastąpione.</improvedbots.loadout.editor.resetconfirm.body>
+  <improvedbots.loadout.editor.name>Nazwa</improvedbots.loadout.editor.name>
+  <improvedbots.loadout.editor.wearableslots>Miejsca na strój</improvedbots.loadout.editor.wearableslots>
+  <improvedbots.loadout.editor.generalitems>Przedmioty ogólne</improvedbots.loadout.editor.generalitems>
+  <improvedbots.loadout.editor.additem>Dodaj przedmiot</improvedbots.loadout.editor.additem>
+  <improvedbots.loadout.editor.search>Szukaj przedmiotów...</improvedbots.loadout.editor.search>
+  <improvedbots.loadout.editor.empty>Puste</improvedbots.loadout.editor.empty>
+  <improvedbots.loadout.editor.clear>Wyczyść</improvedbots.loadout.editor.clear>
+  <improvedbots.loadout.editor.save>Zapisz</improvedbots.loadout.editor.save>
+  <improvedbots.loadout.editor.close>Zamknij</improvedbots.loadout.editor.close>
+  <improvedbots.loadout.editor.newname>Nowy zestaw</improvedbots.loadout.editor.newname>
+  <improvedbots.loadout.slot.headgear>Nakrycie głowy</improvedbots.loadout.slot.headgear>
+  <improvedbots.loadout.slot.outer>Odzież wierzchnia</improvedbots.loadout.slot.outer>
+  <improvedbots.loadout.slot.inner>Odzież spodnia</improvedbots.loadout.slot.inner>
+  <improvedbots.loadout.slot.headset>Słuchawki</improvedbots.loadout.slot.headset>
+  <improvedbots.loadout.slot.backpack>Plecak / Pas narzędziowy</improvedbots.loadout.slot.backpack>
+  <improvedbots.loadout.chat.missing>Nie znaleziono: [items]</improvedbots.loadout.chat.missing>
+  <improvedbots.loadout.chat.upgrade>Wymieniam na lepszy przedmiot: [itemname].</improvedbots.loadout.chat.upgrade>
+  <improvedbots.loadout.chat.gearup>Zbieram ekwipunek!</improvedbots.loadout.chat.gearup>
+  <improvedbots.loadout.tooltip.loadouts>Zestawy: [loadouts]</improvedbots.loadout.tooltip.loadouts>
+  <improvedbots.loadout.tooltip.willpickup>Podniesie:</improvedbots.loadout.tooltip.willpickup>
+  <improvedbots.loadout.tooltip.complete>Wszystkie przedmioty z zestawu są już w ekwipunku.</improvedbots.loadout.tooltip.complete>
+  <improvedbots.loadout.tooltip.more>...oraz [count] więcej</improvedbots.loadout.tooltip.more>
+  <improvedbots.autobuild.chat.building>Wytwarzam [itemname].</improvedbots.autobuild.chat.building>
+  <improvedbots.autobuild.chat.finished>Ukończono wytwarzanie [itemname].</improvedbots.autobuild.chat.finished>
+  <improvedbots.autobuild.chat.upgrading>Wytwarzam lepszy [itemname].</improvedbots.autobuild.chat.upgrading>
+  <improvedbots.autobuild.col.bot>Najlepszy Bot</improvedbots.autobuild.col.bot>
+  <improvedbots.autobuild.col.counts>Mag / Wypos.</improvedbots.autobuild.col.counts>
+  <improvedbots.autobuild.col.equipped>Wyp.</improvedbots.autobuild.col.equipped>
+  <improvedbots.autobuild.col.item>Przedmiot</improvedbots.autobuild.col.item>
+  <improvedbots.autobuild.col.max>Maks</improvedbots.autobuild.col.max>
+  <improvedbots.autobuild.col.min>Min</improvedbots.autobuild.col.min>
+  <improvedbots.autobuild.col.quality>J+</improvedbots.autobuild.col.quality>
+  <improvedbots.autobuild.col.status>Status</improvedbots.autobuild.col.status>
+  <improvedbots.autobuild.editor.additem>Dodaj przedmiot...</improvedbots.autobuild.editor.additem>
+  <improvedbots.autobuild.editor.close>Zamknij</improvedbots.autobuild.editor.close>
+  <improvedbots.autobuild.editor.deletepreset>Usuń</improvedbots.autobuild.editor.deletepreset>
+  <improvedbots.autobuild.editor.empty>Brak skonfigurowanych przedmiotów. Kliknij 'Dodaj przedmiot...'.</improvedbots.autobuild.editor.empty>
+  <improvedbots.autobuild.editor.enabled>Stan: Włączona</improvedbots.autobuild.editor.enabled>
+  <improvedbots.autobuild.editor.loadpreset>Wczytaj</improvedbots.autobuild.editor.loadpreset>
+  <improvedbots.autobuild.editor.newpresetname>Nowy szablon</improvedbots.autobuild.editor.newpresetname>
+  <improvedbots.autobuild.editor.nopresets>(Brak szablonów)</improvedbots.autobuild.editor.nopresets>
+  <improvedbots.autobuild.editor.paused>Stan: Wstrzymana</improvedbots.autobuild.editor.paused>
+  <improvedbots.autobuild.editor.presets>Szablony:</improvedbots.autobuild.editor.presets>
+  <improvedbots.autobuild.editor.savepreset>Zapisz jako...</improvedbots.autobuild.editor.savepreset>
+  <improvedbots.autobuild.editor.savepreset.title>Zapisz szablon</improvedbots.autobuild.editor.savepreset.title>
+  <improvedbots.autobuild.editor.search>Szukaj...</improvedbots.autobuild.editor.search>
+  <improvedbots.autobuild.editor.threshold>Próg poprawy jakości:</improvedbots.autobuild.editor.threshold>
+  <improvedbots.autobuild.editor.threshold.tooltip>Minimalne prawdopodobieństwo (%), że najlepszy bot wytworzy przedmiot wyższej jakości niż w magazynie.</improvedbots.autobuild.editor.threshold.tooltip>
+  <improvedbots.autobuild.editor.title>Auto-produkcja</improvedbots.autobuild.editor.title>
+  <improvedbots.autobuild.editor.unlimited>∞</improvedbots.autobuild.editor.unlimited>
+  <improvedbots.autobuild.picker.decononly>[Tylko dekonstrukcja]</improvedbots.autobuild.picker.decononly>
+  <improvedbots.autobuild.quality.excellent>Doskonała</improvedbots.autobuild.quality.excellent>
+  <improvedbots.autobuild.quality.good>Dobra</improvedbots.autobuild.quality.good>
+  <improvedbots.autobuild.quality.masterwork>Mistrzowska</improvedbots.autobuild.quality.masterwork>
+  <improvedbots.autobuild.quality.normal>Zwykła</improvedbots.autobuild.quality.normal>
+  <improvedbots.autobuild.status.building>Tworzy ([bot])</improvedbots.autobuild.status.building>
+  <improvedbots.autobuild.status.deconstructing>Rozbiera ([bot])</improvedbots.autobuild.status.deconstructing>
+  <improvedbots.autobuild.status.enemiesaboard>Wrogowie na pokładzie</improvedbots.autobuild.status.enemiesaboard>
+  <improvedbots.autobuild.status.missing>Brak: [items]</improvedbots.autobuild.status.missing>
+  <improvedbots.autobuild.status.nodeconstructor>Brak dekonstruktora</improvedbots.autobuild.status.nodeconstructor>
+  <improvedbots.autobuild.status.nofabricator>Brak fabrykatora</improvedbots.autobuild.status.nofabricator>
+  <improvedbots.autobuild.status.paused>Wstrzymano</improvedbots.autobuild.status.paused>
+  <improvedbots.autobuild.status.recipelocked>Przepis zablokowany</improvedbots.autobuild.status.recipelocked>
+  <improvedbots.autobuild.status.retrycooldown>Odnowienie ([seconds]s)</improvedbots.autobuild.status.retrycooldown>
+  <improvedbots.autobuild.status.stocked>W zapasie</improvedbots.autobuild.status.stocked>
+  <improvedbots.autobuild.status.waitingforbot>Czeka na [bot]</improvedbots.autobuild.status.waitingforbot>
+  <improvedbots.autobuild.tooltip.batchwarning>Przepis tworzy [batch] na partię; Maks jest blisko Min.</improvedbots.autobuild.tooltip.batchwarning>
+  <improvedbots.autobuild.tooltip.bestdecon>Najlepszy dekonstruktor: [bot]</improvedbots.autobuild.tooltip.bestdecon>
+  <improvedbots.autobuild.tooltip.includeequipped>Wliczaj przedmioty noszone przez żywą załogę do Min.</improvedbots.autobuild.tooltip.includeequipped>
+  <improvedbots.autobuild.tooltip.nodeconstruct>Tego przedmiotu nie można zdekonstruować.</improvedbots.autobuild.tooltip.nodeconstruct>
+  <improvedbots.autobuild.tooltip.noquality>Wymaga przedmiotu do wytworzenia i dekonstrukcji z poziomami jakości.</improvedbots.autobuild.tooltip.noquality>
+  <improvedbots.autobuild.tooltip.notcraftable>Przedmiot nie do wytworzenia (tylko dekonstrukcja).</improvedbots.autobuild.tooltip.notcraftable>
+  <improvedbots.autobuild.tooltip.replacequality>Wytwarzaj ponownie przedmioty niższej jakości w magazynie, gdy szansa jest wystarczająca.</improvedbots.autobuild.tooltip.replacequality>
+  <improvedbots.command.autobuild>Auto-produkcja...</improvedbots.command.autobuild>
+  <improvedbots.command.autobuild.description>Otwórz konfigurację automatycznego uzupełniania zapasów łodzi.</improvedbots.command.autobuild.description>
+</infotexts>

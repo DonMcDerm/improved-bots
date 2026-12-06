@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Japanese" nowhitespace="true" translatedname="日本語">
+  <improvedbots.modname>Improved Bots</improvedbots.modname>
+  <improvedbots.loaded>Improved Bots を初期化しました。</improvedbots.loaded>
+  <improvedbots.commandmenu.title>拡張コマンド</improvedbots.commandmenu.title>
+  <improvedbots.commandmenu.description>このボット用の追加 Improved Bots コマンド。</improvedbots.commandmenu.description>
+  <improvedbots.command.sayhello>挨拶する</improvedbots.command.sayhello>
+  <improvedbots.command.sayhello.description>このボットに挨拶させます。</improvedbots.command.sayhello.description>
+  <improvedbots.command.sayhello.message>こんにちは！</improvedbots.command.sayhello.message>
+  <improvedbots.command.loadouts>ロードアウト</improvedbots.command.loadouts>
+  <improvedbots.command.loadouts.description>このボットの装備ロードアウトを割り当てまたは編集します。</improvedbots.command.loadouts.description>
+  <improvedbots.command.loadouts.assign.description>このボットへのロードアウト割り当てを切り替えます。</improvedbots.command.loadouts.assign.description>
+  <improvedbots.command.loadouts.edit>ロードアウトを編集...</improvedbots.command.loadouts.edit>
+  <improvedbots.command.loadouts.edit.description>ロードアウトエディターを開きます。</improvedbots.command.loadouts.edit.description>
+  <improvedbots.command.gearup>装備を整える</improvedbots.command.gearup>
+  <improvedbots.command.gearup.description>割り当てられたロードアウトのアイテムを直ちに集めるよう命令します。</improvedbots.command.gearup.description>
+  <improvedbots.loadout.command.gearup.noloadout>このボットにはロードアウトが割り当てられていません。</improvedbots.loadout.command.gearup.noloadout>
+  <improvedbots.loadout.editor.title>ボット・ロードアウト</improvedbots.loadout.editor.title>
+  <improvedbots.loadout.editor.new>新規</improvedbots.loadout.editor.new>
+  <improvedbots.loadout.editor.duplicate>複製</improvedbots.loadout.editor.duplicate>
+  <improvedbots.loadout.editor.delete>削除</improvedbots.loadout.editor.delete>
+  <improvedbots.loadout.editor.resettodefault>初期設定に戻す</improvedbots.loadout.editor.resettodefault>
+  <improvedbots.loadout.editor.resetconfirm.title>ロードアウトをリセットしますか？</improvedbots.loadout.editor.resetconfirm.title>
+  <improvedbots.loadout.editor.resetconfirm.body>5つのデフォルトロードアウトを復元しますか？カスタム設定は置き換えられます。</improvedbots.loadout.editor.resetconfirm.body>
+  <improvedbots.loadout.editor.name>名前</improvedbots.loadout.editor.name>
+  <improvedbots.loadout.editor.wearableslots>装備スロット</improvedbots.loadout.editor.wearableslots>
+  <improvedbots.loadout.editor.generalitems>一般アイテム</improvedbots.loadout.editor.generalitems>
+  <improvedbots.loadout.editor.additem>アイテムを追加</improvedbots.loadout.editor.additem>
+  <improvedbots.loadout.editor.search>アイテムを検索...</improvedbots.loadout.editor.search>
+  <improvedbots.loadout.editor.empty>空</improvedbots.loadout.editor.empty>
+  <improvedbots.loadout.editor.clear>クリア</improvedbots.loadout.editor.clear>
+  <improvedbots.loadout.editor.save>保存</improvedbots.loadout.editor.save>
+  <improvedbots.loadout.editor.close>閉じる</improvedbots.loadout.editor.close>
+  <improvedbots.loadout.editor.newname>新しいロードアウト</improvedbots.loadout.editor.newname>
+  <improvedbots.loadout.slot.headgear>頭部装備</improvedbots.loadout.slot.headgear>
+  <improvedbots.loadout.slot.outer>アウター</improvedbots.loadout.slot.outer>
+  <improvedbots.loadout.slot.inner>インナー</improvedbots.loadout.slot.inner>
+  <improvedbots.loadout.slot.headset>ヘッドセット</improvedbots.loadout.slot.headset>
+  <improvedbots.loadout.slot.backpack>バックパック / ツールベルト</improvedbots.loadout.slot.backpack>
+  <improvedbots.loadout.chat.missing>見つかりませんでした: [items]</improvedbots.loadout.chat.missing>
+  <improvedbots.loadout.chat.upgrade>より高品質な [itemname] に交換します。</improvedbots.loadout.chat.upgrade>
+  <improvedbots.loadout.chat.gearup>装備を集めます！</improvedbots.loadout.chat.gearup>
+  <improvedbots.loadout.tooltip.loadouts>ロードアウト: [loadouts]</improvedbots.loadout.tooltip.loadouts>
+  <improvedbots.loadout.tooltip.willpickup>回収予定:</improvedbots.loadout.tooltip.willpickup>
+  <improvedbots.loadout.tooltip.complete>ロードアウトのアイテムはすべて所持しています。</improvedbots.loadout.tooltip.complete>
+  <improvedbots.loadout.tooltip.more>...他 [count] 件</improvedbots.loadout.tooltip.more>
+  <improvedbots.autobuild.chat.building>[itemname]を作成します。</improvedbots.autobuild.chat.building>
+  <improvedbots.autobuild.chat.finished>[itemname]の作成が完了しました。</improvedbots.autobuild.chat.finished>
+  <improvedbots.autobuild.chat.upgrading>より高品質な[itemname]を作成します。</improvedbots.autobuild.chat.upgrading>
+  <improvedbots.autobuild.col.bot>最適ボット</improvedbots.autobuild.col.bot>
+  <improvedbots.autobuild.col.counts>艦内 / 装備</improvedbots.autobuild.col.counts>
+  <improvedbots.autobuild.col.equipped>装備</improvedbots.autobuild.col.equipped>
+  <improvedbots.autobuild.col.item>アイテム</improvedbots.autobuild.col.item>
+  <improvedbots.autobuild.col.max>最大</improvedbots.autobuild.col.max>
+  <improvedbots.autobuild.col.min>最小</improvedbots.autobuild.col.min>
+  <improvedbots.autobuild.col.quality>品質+</improvedbots.autobuild.col.quality>
+  <improvedbots.autobuild.col.status>状態</improvedbots.autobuild.col.status>
+  <improvedbots.autobuild.editor.additem>アイテム追加...</improvedbots.autobuild.editor.additem>
+  <improvedbots.autobuild.editor.close>閉じる</improvedbots.autobuild.editor.close>
+  <improvedbots.autobuild.editor.deletepreset>削除</improvedbots.autobuild.editor.deletepreset>
+  <improvedbots.autobuild.editor.empty>アイテムが未設定です。「アイテム追加...」をクリックしてください。</improvedbots.autobuild.editor.empty>
+  <improvedbots.autobuild.editor.enabled>状態: 有効</improvedbots.autobuild.editor.enabled>
+  <improvedbots.autobuild.editor.loadpreset>読込</improvedbots.autobuild.editor.loadpreset>
+  <improvedbots.autobuild.editor.newpresetname>新規プリセット</improvedbots.autobuild.editor.newpresetname>
+  <improvedbots.autobuild.editor.nopresets>(プリセットなし)</improvedbots.autobuild.editor.nopresets>
+  <improvedbots.autobuild.editor.paused>状態: 一時停止</improvedbots.autobuild.editor.paused>
+  <improvedbots.autobuild.editor.presets>プリセット:</improvedbots.autobuild.editor.presets>
+  <improvedbots.autobuild.editor.savepreset>別名保存...</improvedbots.autobuild.editor.savepreset>
+  <improvedbots.autobuild.editor.savepreset.title>プリセットを保存</improvedbots.autobuild.editor.savepreset.title>
+  <improvedbots.autobuild.editor.search>アイテム検索...</improvedbots.autobuild.editor.search>
+  <improvedbots.autobuild.editor.threshold>品質アップグレード閾値:</improvedbots.autobuild.editor.threshold>
+  <improvedbots.autobuild.editor.threshold.tooltip>最良のボットが保管中のアイテムより高い品質を作る最小確率(%)。</improvedbots.autobuild.editor.threshold.tooltip>
+  <improvedbots.autobuild.editor.title>自動クラフト</improvedbots.autobuild.editor.title>
+  <improvedbots.autobuild.editor.unlimited>∞</improvedbots.autobuild.editor.unlimited>
+  <improvedbots.autobuild.picker.decononly>[分解のみ]</improvedbots.autobuild.picker.decononly>
+  <improvedbots.autobuild.quality.excellent>高品質</improvedbots.autobuild.quality.excellent>
+  <improvedbots.autobuild.quality.good>良質</improvedbots.autobuild.quality.good>
+  <improvedbots.autobuild.quality.masterwork>最高傑作</improvedbots.autobuild.quality.masterwork>
+  <improvedbots.autobuild.quality.normal>通常</improvedbots.autobuild.quality.normal>
+  <improvedbots.autobuild.status.building>作成中 ([bot])</improvedbots.autobuild.status.building>
+  <improvedbots.autobuild.status.deconstructing>分解中 ([bot])</improvedbots.autobuild.status.deconstructing>
+  <improvedbots.autobuild.status.enemiesaboard>艦内に敵</improvedbots.autobuild.status.enemiesaboard>
+  <improvedbots.autobuild.status.missing>不足: [items]</improvedbots.autobuild.status.missing>
+  <improvedbots.autobuild.status.nodeconstructor>デコンストラクターなし</improvedbots.autobuild.status.nodeconstructor>
+  <improvedbots.autobuild.status.nofabricator>ファブリケーターなし</improvedbots.autobuild.status.nofabricator>
+  <improvedbots.autobuild.status.paused>一時停止</improvedbots.autobuild.status.paused>
+  <improvedbots.autobuild.status.recipelocked>レシピ未解放</improvedbots.autobuild.status.recipelocked>
+  <improvedbots.autobuild.status.retrycooldown>再試行待機 ([seconds]秒)</improvedbots.autobuild.status.retrycooldown>
+  <improvedbots.autobuild.status.stocked>在庫十分</improvedbots.autobuild.status.stocked>
+  <improvedbots.autobuild.status.waitingforbot>[bot]待機中</improvedbots.autobuild.status.waitingforbot>
+  <improvedbots.autobuild.tooltip.batchwarning>1回で[batch]個作成されます。最大値が最小値に近いです。</improvedbots.autobuild.tooltip.batchwarning>
+  <improvedbots.autobuild.tooltip.bestdecon>最適分解担当: [bot]</improvedbots.autobuild.tooltip.bestdecon>
+  <improvedbots.autobuild.tooltip.includeequipped>生存クルーが所持中のアイテムも最小数に含めます。</improvedbots.autobuild.tooltip.includeequipped>
+  <improvedbots.autobuild.tooltip.nodeconstruct>このアイテムは分解できません。</improvedbots.autobuild.tooltip.nodeconstruct>
+  <improvedbots.autobuild.tooltip.noquality>品質更新には作成・分解可能かつ品質があるアイテムが必要です。</improvedbots.autobuild.tooltip.noquality>
+  <improvedbots.autobuild.tooltip.notcraftable>このアイテムは作成できません(分解のみ)。</improvedbots.autobuild.tooltip.notcraftable>
+  <improvedbots.autobuild.tooltip.replacequality>確率が十分な場合、保管中の低品質アイテムを作り直します。</improvedbots.autobuild.tooltip.replacequality>
+  <improvedbots.command.autobuild>自動クラフト...</improvedbots.command.autobuild>
+  <improvedbots.command.autobuild.description>潜水艦全体の自動クラフト在庫設定を開きます。</improvedbots.command.autobuild.description>
+</infotexts>

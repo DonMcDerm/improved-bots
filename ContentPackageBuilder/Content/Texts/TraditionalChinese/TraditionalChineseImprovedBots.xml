@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Traditional Chinese" nowhitespace="true" translatedname="中文(繁體)">
+  <improvedbots.modname>Improved Bots</improvedbots.modname>
+  <improvedbots.loaded>Improved Bots 已初始化。</improvedbots.loaded>
+  <improvedbots.commandmenu.title>擴充指令</improvedbots.commandmenu.title>
+  <improvedbots.commandmenu.description>適用於此機器人的額外 Improved Bots 指令。</improvedbots.commandmenu.description>
+  <improvedbots.command.sayhello>打招呼</improvedbots.command.sayhello>
+  <improvedbots.command.sayhello.description>讓這個機器人打個招呼。</improvedbots.command.sayhello.description>
+  <improvedbots.command.sayhello.message>你好！</improvedbots.command.sayhello.message>
+  <improvedbots.command.loadouts>配裝</improvedbots.command.loadouts>
+  <improvedbots.command.loadouts.description>為此機器人指派或編輯物品配裝。</improvedbots.command.loadouts.description>
+  <improvedbots.command.loadouts.assign.description>切換此機器人的配裝指派。</improvedbots.command.loadouts.assign.description>
+  <improvedbots.command.loadouts.edit>編輯配裝...</improvedbots.command.loadouts.edit>
+  <improvedbots.command.loadouts.edit.description>開啟配裝編輯器。</improvedbots.command.loadouts.edit.description>
+  <improvedbots.command.gearup>整裝</improvedbots.command.gearup>
+  <improvedbots.command.gearup.description>命令此機器人立即收集指派的配裝物品。</improvedbots.command.gearup.description>
+  <improvedbots.loadout.command.gearup.noloadout>此機器人尚未指派任何配裝。</improvedbots.loadout.command.gearup.noloadout>
+  <improvedbots.loadout.editor.title>機器人配裝</improvedbots.loadout.editor.title>
+  <improvedbots.loadout.editor.new>新增</improvedbots.loadout.editor.new>
+  <improvedbots.loadout.editor.duplicate>複製</improvedbots.loadout.editor.duplicate>
+  <improvedbots.loadout.editor.delete>刪除</improvedbots.loadout.editor.delete>
+  <improvedbots.loadout.editor.resettodefault>重設預設</improvedbots.loadout.editor.resettodefault>
+  <improvedbots.loadout.editor.resetconfirm.title>重設配裝？</improvedbots.loadout.editor.resetconfirm.title>
+  <improvedbots.loadout.editor.resetconfirm.body>確定要恢復五個預設配裝嗎？自訂配裝將被取代。</improvedbots.loadout.editor.resetconfirm.body>
+  <improvedbots.loadout.editor.name>名稱</improvedbots.loadout.editor.name>
+  <improvedbots.loadout.editor.wearableslots>穿戴欄位</improvedbots.loadout.editor.wearableslots>
+  <improvedbots.loadout.editor.generalitems>一般物品</improvedbots.loadout.editor.generalitems>
+  <improvedbots.loadout.editor.additem>新增物品</improvedbots.loadout.editor.additem>
+  <improvedbots.loadout.editor.search>搜尋物品...</improvedbots.loadout.editor.search>
+  <improvedbots.loadout.editor.empty>空</improvedbots.loadout.editor.empty>
+  <improvedbots.loadout.editor.clear>清除</improvedbots.loadout.editor.clear>
+  <improvedbots.loadout.editor.save>儲存</improvedbots.loadout.editor.save>
+  <improvedbots.loadout.editor.close>關閉</improvedbots.loadout.editor.close>
+  <improvedbots.loadout.editor.newname>新配裝</improvedbots.loadout.editor.newname>
+  <improvedbots.loadout.slot.headgear>頭部裝備</improvedbots.loadout.slot.headgear>
+  <improvedbots.loadout.slot.outer>外層服裝</improvedbots.loadout.slot.outer>
+  <improvedbots.loadout.slot.inner>內層服裝</improvedbots.loadout.slot.inner>
+  <improvedbots.loadout.slot.headset>耳機</improvedbots.loadout.slot.headset>
+  <improvedbots.loadout.slot.backpack>背包 / 工具腰帶</improvedbots.loadout.slot.backpack>
+  <improvedbots.loadout.chat.missing>找不到：[items]</improvedbots.loadout.chat.missing>
+  <improvedbots.loadout.chat.upgrade>正在更換品質更好的[itemname]。</improvedbots.loadout.chat.upgrade>
+  <improvedbots.loadout.chat.gearup>正在整裝！</improvedbots.loadout.chat.gearup>
+  <improvedbots.loadout.tooltip.loadouts>配裝：[loadouts]</improvedbots.loadout.tooltip.loadouts>
+  <improvedbots.loadout.tooltip.willpickup>將拾取：</improvedbots.loadout.tooltip.willpickup>
+  <improvedbots.loadout.tooltip.complete>已攜帶全部配裝物品。</improvedbots.loadout.tooltip.complete>
+  <improvedbots.loadout.tooltip.more>...還有 [count] 項</improvedbots.loadout.tooltip.more>
+  <improvedbots.autobuild.chat.building>正在製造 [itemname]。</improvedbots.autobuild.chat.building>
+  <improvedbots.autobuild.chat.finished>[itemname] 製造完成。</improvedbots.autobuild.chat.finished>
+  <improvedbots.autobuild.chat.upgrading>正在製造更高品質的 [itemname]。</improvedbots.autobuild.chat.upgrading>
+  <improvedbots.autobuild.col.bot>最佳AI</improvedbots.autobuild.col.bot>
+  <improvedbots.autobuild.col.counts>庫存 / 攜帶</improvedbots.autobuild.col.counts>
+  <improvedbots.autobuild.col.equipped>攜帶</improvedbots.autobuild.col.equipped>
+  <improvedbots.autobuild.col.item>物品</improvedbots.autobuild.col.item>
+  <improvedbots.autobuild.col.max>上限</improvedbots.autobuild.col.max>
+  <improvedbots.autobuild.col.min>下限</improvedbots.autobuild.col.min>
+  <improvedbots.autobuild.col.quality>品質+</improvedbots.autobuild.col.quality>
+  <improvedbots.autobuild.col.status>狀態</improvedbots.autobuild.col.status>
+  <improvedbots.autobuild.editor.additem>新增物品...</improvedbots.autobuild.editor.additem>
+  <improvedbots.autobuild.editor.close>關閉</improvedbots.autobuild.editor.close>
+  <improvedbots.autobuild.editor.deletepreset>刪除</improvedbots.autobuild.editor.deletepreset>
+  <improvedbots.autobuild.editor.empty>尚未設定物品。點擊「新增物品...」開始。</improvedbots.autobuild.editor.empty>
+  <improvedbots.autobuild.editor.enabled>狀態：已啟用</improvedbots.autobuild.editor.enabled>
+  <improvedbots.autobuild.editor.loadpreset>載入</improvedbots.autobuild.editor.loadpreset>
+  <improvedbots.autobuild.editor.newpresetname>新預設</improvedbots.autobuild.editor.newpresetname>
+  <improvedbots.autobuild.editor.nopresets>(無已儲存預設)</improvedbots.autobuild.editor.nopresets>
+  <improvedbots.autobuild.editor.paused>狀態：已暫停</improvedbots.autobuild.editor.paused>
+  <improvedbots.autobuild.editor.presets>預設：</improvedbots.autobuild.editor.presets>
+  <improvedbots.autobuild.editor.savepreset>另存新檔...</improvedbots.autobuild.editor.savepreset>
+  <improvedbots.autobuild.editor.savepreset.title>儲存自動製造預設</improvedbots.autobuild.editor.savepreset.title>
+  <improvedbots.autobuild.editor.search>搜尋物品...</improvedbots.autobuild.editor.search>
+  <improvedbots.autobuild.editor.threshold>品質升級閾值：</improvedbots.autobuild.editor.threshold>
+  <improvedbots.autobuild.editor.threshold.tooltip>最佳製造AI造出嚴格高於庫存物品品質的最小機率(%)。</improvedbots.autobuild.editor.threshold.tooltip>
+  <improvedbots.autobuild.editor.title>自動製造</improvedbots.autobuild.editor.title>
+  <improvedbots.autobuild.editor.unlimited>∞</improvedbots.autobuild.editor.unlimited>
+  <improvedbots.autobuild.picker.decononly>[僅拆解]</improvedbots.autobuild.picker.decononly>
+  <improvedbots.autobuild.quality.excellent>精良</improvedbots.autobuild.quality.excellent>
+  <improvedbots.autobuild.quality.good>優良</improvedbots.autobuild.quality.good>
+  <improvedbots.autobuild.quality.masterwork>大師</improvedbots.autobuild.quality.masterwork>
+  <improvedbots.autobuild.quality.normal>普通</improvedbots.autobuild.quality.normal>
+  <improvedbots.autobuild.status.building>製造中 ([bot])</improvedbots.autobuild.status.building>
+  <improvedbots.autobuild.status.deconstructing>拆解中 ([bot])</improvedbots.autobuild.status.deconstructing>
+  <improvedbots.autobuild.status.enemiesaboard>船上有敵人</improvedbots.autobuild.status.enemiesaboard>
+  <improvedbots.autobuild.status.missing>缺少：[items]</improvedbots.autobuild.status.missing>
+  <improvedbots.autobuild.status.nodeconstructor>無拆解機</improvedbots.autobuild.status.nodeconstructor>
+  <improvedbots.autobuild.status.nofabricator>無製造機</improvedbots.autobuild.status.nofabricator>
+  <improvedbots.autobuild.status.paused>已暫停</improvedbots.autobuild.status.paused>
+  <improvedbots.autobuild.status.recipelocked>配方未解鎖</improvedbots.autobuild.status.recipelocked>
+  <improvedbots.autobuild.status.retrycooldown>重試冷卻 ([seconds]秒)</improvedbots.autobuild.status.retrycooldown>
+  <improvedbots.autobuild.status.stocked>庫存充足</improvedbots.autobuild.status.stocked>
+  <improvedbots.autobuild.status.waitingforbot>等待 [bot]</improvedbots.autobuild.status.waitingforbot>
+  <improvedbots.autobuild.tooltip.batchwarning>每次製造產出 [batch] 個；上限接近下限。</improvedbots.autobuild.tooltip.batchwarning>
+  <improvedbots.autobuild.tooltip.bestdecon>最佳拆解AI：[bot]</improvedbots.autobuild.tooltip.bestdecon>
+  <improvedbots.autobuild.tooltip.includeequipped>將存活船員攜帶的物品計入下限。</improvedbots.autobuild.tooltip.includeequipped>
+  <improvedbots.autobuild.tooltip.nodeconstruct>此物品無法拆解。</improvedbots.autobuild.tooltip.nodeconstruct>
+  <improvedbots.autobuild.tooltip.noquality>品質替換需要可製造、可拆解且具品質等級的物品。</improvedbots.autobuild.tooltip.noquality>
+  <improvedbots.autobuild.tooltip.notcraftable>此物品無法製造（僅拆解）。</improvedbots.autobuild.tooltip.notcraftable>
+  <improvedbots.autobuild.tooltip.replacequality>當有足夠機率造出更高品質時，重造庫存中的低品質物品。</improvedbots.autobuild.tooltip.replacequality>
+  <improvedbots.command.autobuild>自動製造...</improvedbots.command.autobuild>
+  <improvedbots.command.autobuild.description>開啟潛艇自動製造庫存設定。</improvedbots.command.autobuild.description>
+</infotexts>
