@@ -293,7 +293,7 @@ function Invoke-Release {
             }
         }
 
-        Write-Host "Release URL: https://github.com/cuisinart-one/improved-bots/releases/tag/$nextVersion"
+        Write-Host "Release URL: https://github.com/cuisinart0/improved-bots/releases/tag/$nextVersion"
     } finally {
         Pop-Location
     }

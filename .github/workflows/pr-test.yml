@@ -13,10 +13,10 @@ concurrency:
 jobs:
   gate:
     if: >-
-      github.repository == 'cuisinart-one/improved-bots' &&
+      github.repository == 'cuisinart0/improved-bots' &&
       github.event.issue.pull_request != null &&
       github.event.comment.author_association == 'OWNER' &&
-      github.actor == 'cuisinart-one' &&
+      github.actor == 'cuisinart0' &&
       contains(github.event.comment.body, '!test')
     runs-on: ubuntu-slim
     timeout-minutes: 5

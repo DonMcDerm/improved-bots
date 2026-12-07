@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    if: github.repository == 'cuisinart-one/improved-bots' && github.actor == 'cuisinart-one'
+    if: github.repository == 'cuisinart0/improved-bots' && github.actor == 'cuisinart0'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     permissions:

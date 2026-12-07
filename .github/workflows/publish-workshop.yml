@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'cuisinart-one/improved-bots' && github.actor == 'cuisinart-one'
+    if: github.repository == 'cuisinart0/improved-bots' && github.actor == 'cuisinart0'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
