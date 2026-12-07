@@ -28,7 +28,11 @@ Order a bot from the Extended Commands radial menu (**Loot corpses**) to suit up
 
 ### Diving Scooter Safety
 
-An independent setting (**Restrict Bot Scooters Near Sub**, enabled by default, with a `10–100 m` **Bot Scooter Min Distance** slider defaulting to `10 m` under **Settings → Mod Settings → ImprovedBots**) prevents bots from using diving scooters near the submarine so vanilla scooter steering does not drive them into the hull.
+An independent setting (**Restrict Bot Scooters Near Sub**, enabled by default, with a `1–100 m` **Bot Scooter Min Distance** slider defaulting to `10 m` under **Settings → Mod Settings → ImprovedBots**) prevents bots from using diving scooters near the submarine so vanilla scooter steering does not drive them into the hull.
+
+### Auto-Deconstruct Empty Ammo Boxes & Delivery Crates
+
+Two optional checkboxes under **Settings → Mod Settings → ImprovedBots** (**Auto-Deconstruct Empty Ammo Boxes** and **Auto-Deconstruct Delivery Crates**) let idle bots automatically move empty turret ammo boxes and empty item delivery crates to an available Deconstructor and break them down. Cargo mission crates and non-empty crates are always left untouched.
 
 ![Config Screen](docs/images/config-screen.png)
 

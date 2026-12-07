@@ -8,7 +8,7 @@ namespace ImprovedBots.DivingScooter;
 
 /// <summary>
 /// Independent mod settings controlling whether bots are restricted from using diving scooters
-/// near the submarine and at what clearance distance (10-100 m, default 10 m).
+/// near the submarine and at what clearance distance (1-100 m, default 10 m).
 /// </summary>
 public static class DivingScooterSettings
 {

@@ -116,4 +116,8 @@
   <improvedbots.scooter.settings.restrictnearsub.tooltip>防止機器人在距離潛艇設定範圍內使用水下推進器，以免卡在船體上。</improvedbots.scooter.settings.restrictnearsub.tooltip>
   <improvedbots.scooter.settings.mindistance>機器人推進器最小距離</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>允許機器人使用水下推進器前距離潛艇的最小距離（公尺）。</improvedbots.scooter.settings.mindistance.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes>自動拆解空彈藥箱</improvedbots.autodeconstruct.settings.emptyammoboxes>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>啟用後，空閒的AI船員會自動將空的砲塔彈藥箱搬運到可用的拆解機中並進行拆解。</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates>自動拆解空送貨箱</improvedbots.autodeconstruct.settings.deliverycrates>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>啟用後，空閒的AI船員會自動將空的物品送貨箱搬運到可用的拆解機中並進行拆解。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

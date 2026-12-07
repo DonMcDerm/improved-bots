@@ -9,9 +9,9 @@ public static class DivingScooterConfig
 {
     public const bool DefaultRestrictNearSub = true;
     public const float DefaultMinSubClearanceMeters = 10f;
-    public const float MinSubClearanceSliderMeters = 10f;
+    public const float MinSubClearanceSliderMeters = 1f;
     public const float MaxSubClearanceSliderMeters = 100f;
-    public const float SubClearanceStepMeters = 5f;
+    public const float SubClearanceStepMeters = 1f;
     public const float MinSubClearanceMeters = DefaultMinSubClearanceMeters;
     public const float DisplayUnitsPerMeter = 100f;
     public const float MinSubClearanceDisplayUnits = DefaultMinSubClearanceMeters * DisplayUnitsPerMeter;

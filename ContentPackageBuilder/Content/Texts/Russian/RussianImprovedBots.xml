@@ -116,4 +116,8 @@
   <improvedbots.scooter.settings.restrictnearsub.tooltip>Запрещает ботам использовать подводные скутеры в пределах заданной дистанции от подлодки, чтобы они не застревали у корпуса.</improvedbots.scooter.settings.restrictnearsub.tooltip>
   <improvedbots.scooter.settings.mindistance>Мин. дистанция скутера ботов</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>Минимальная дистанция от подлодки (в метрах), с которой ботам разрешено использовать подводные скутеры.</improvedbots.scooter.settings.mindistance.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes>Автоматически разбирать пустые ящики для боеприпасов</improvedbots.autodeconstruct.settings.emptyammoboxes>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Если включено, свободные боты автоматически переносят пустые ящики с боеприпасами турелей в доступный деконструктор и разбирают их.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates>Автоматически разбирать пустые грузовые ящики</improvedbots.autodeconstruct.settings.deliverycrates>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Если включено, свободные боты автоматически переносят пустые ящики доставки предметов в доступный деконструктор и разбирают их.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

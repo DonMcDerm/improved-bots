@@ -116,4 +116,8 @@
   <improvedbots.scooter.settings.restrictnearsub.tooltip>Impede que os bots usem scooters de mergulho dentro da distância configurada do submarino para evitar que fiquem presos no casco.</improvedbots.scooter.settings.restrictnearsub.tooltip>
   <improvedbots.scooter.settings.mindistance>Distância mínima do scooter de bot</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>Distância mínima do submarino (em metros) antes que os bots possam usar scooters de mergulho.</improvedbots.scooter.settings.mindistance.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes>Desconstruir caixas de munição vazias</improvedbots.autodeconstruct.settings.emptyammoboxes>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Quando ativado, bots ociosos movem automaticamente caixas de munição de torre vazias para um desconstruidor disponível e as desconstroem.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates>Desconstruir caixas de entrega vazias</improvedbots.autodeconstruct.settings.deliverycrates>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Quando ativado, bots ociosos movem automaticamente caixas de entrega de itens vazias para um desconstruidor disponível e as desconstroem.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

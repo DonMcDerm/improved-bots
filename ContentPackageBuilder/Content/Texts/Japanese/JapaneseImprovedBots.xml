@@ -116,4 +116,8 @@
   <improvedbots.scooter.settings.restrictnearsub.tooltip>船体に引っかかるのを防ぐため、設定された距離以内にいる間はボットが水中スクーターを使用しないようにします。</improvedbots.scooter.settings.restrictnearsub.tooltip>
   <improvedbots.scooter.settings.mindistance>ボットのスクーター最小距離</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>ボットが水中スクーターの使用を許可されるまでの潜水艦からの最小距離（メートル単位）。</improvedbots.scooter.settings.mindistance.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes>空の弾薬箱を自動分解</improvedbots.autodeconstruct.settings.emptyammoboxes>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>有効にすると、待機中のボットが空のタレット弾薬箱を自動的に利用可能な分解機へ運び、分解します。</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates>空の配送クレートを自動分解</improvedbots.autodeconstruct.settings.deliverycrates>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>有効にすると、待機中のボットが空のアイテム配送クレートを自動的に利用可能な分解機へ運び、分解します。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

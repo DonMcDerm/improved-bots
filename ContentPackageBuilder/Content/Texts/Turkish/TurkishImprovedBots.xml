@@ -116,4 +116,8 @@
   <improvedbots.scooter.settings.restrictnearsub.tooltip>Botların gövdeye takılmaması için denizaltının ayarlanan mesafesi içindeyken dalış scooter'ı kullanmasını engeller.</improvedbots.scooter.settings.restrictnearsub.tooltip>
   <improvedbots.scooter.settings.mindistance>Bot Scooter Min Mesafe</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>Botların dalış scooter'ı kullanmasına izin verilmeden önce denizaltından olması gereken minimum mesafe (metre).</improvedbots.scooter.settings.mindistance.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes>Boş Mühimmat Kutularını Otomatik Parçala</improvedbots.autodeconstruct.settings.emptyammoboxes>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Etkinleştirildiğinde, boşta duran botlar boş taret mühimmat kutularını otomatik olarak uygun bir parçalayıcıya taşır ve parçalar.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates>Boş Teslimat Kasalarını Otomatik Parçala</improvedbots.autodeconstruct.settings.deliverycrates>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Etkinleştirildiğinde, boşta duran botlar boş eşya teslimat kasalarını otomatik olarak uygun bir parçalayıcıya taşır ve parçalar.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

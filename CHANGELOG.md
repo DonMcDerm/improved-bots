@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-06
+
+### Added
+- **Auto-Deconstruct Empty Ammo Boxes & Delivery Crates**: Two independent Mod Settings checkboxes (**Auto-Deconstruct Empty Ammo Boxes** and **Auto-Deconstruct Delivery Crates**) that let idle bots automatically move empty turret ammo boxes and empty item delivery crates to an available Deconstructor and break them down, while leaving cargo mission crates and non-empty crates untouched.
+
+### Changed
+- **Diving Scooter Safety**: Lowered the minimum **Bot Scooter Min Distance** slider bound from `10 m` to `1 m` (in `1 m` steps), keeping `10 m` as the default.
+
 ## [0.2.2] - 2026-12-06
 
 ### Added

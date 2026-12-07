@@ -36,9 +36,10 @@ public sealed class DivingScooterConfigTests
     }
 
     [Fact]
-    public void ClampClearanceMeters_Enforces10To100RangeAndHandlesNaN()
+    public void ClampClearanceMeters_Enforces1To100RangeAndHandlesNaN()
     {
-        DivingScooterConfig.ClampClearanceMeters(1f).Should().Be(10f);
+        DivingScooterConfig.ClampClearanceMeters(0f).Should().Be(1f);
+        DivingScooterConfig.ClampClearanceMeters(1f).Should().Be(1f);
         DivingScooterConfig.ClampClearanceMeters(250f).Should().Be(100f);
         DivingScooterConfig.ClampClearanceMeters(45f).Should().Be(45f);
         DivingScooterConfig.ClampClearanceMeters(float.NaN).Should().Be(10f);

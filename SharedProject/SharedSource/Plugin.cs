@@ -1,4 +1,5 @@
 using ImprovedBots.AutoBuild;
+using ImprovedBots.AutoDeconstruct;
 using ImprovedBots.Commands;
 using ImprovedBots.DivingScooter;
 using ImprovedBots.Loadout;
@@ -39,6 +40,8 @@ public partial class Plugin : IBarotraumaPlugin
         LootCorpsesCoordinator.Init();
         DivingScooterSettings.Init();
         DivingScooterVanillaPatches.Apply();
+        AutoDeconstructSettings.Init();
+        AutoDeconstructCoordinator.Init();
 
 #if DEBUG
         _debugBridge = new DebugBridge();
@@ -54,6 +57,8 @@ public partial class Plugin : IBarotraumaPlugin
     public void Dispose()
     {
         DisposeProjectSpecific();
+        AutoDeconstructCoordinator.Dispose();
+        AutoDeconstructSettings.Dispose();
         DivingScooterVanillaPatches.Remove();
         DivingScooterSettings.Dispose();
         LootCorpsesCoordinator.Dispose();

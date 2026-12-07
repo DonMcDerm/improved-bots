@@ -116,4 +116,8 @@
   <improvedbots.scooter.settings.restrictnearsub.tooltip>Prevents bots from using diving scooters while within the configured distance of the submarine so they don't get stuck against the hull.</improvedbots.scooter.settings.restrictnearsub.tooltip>
   <improvedbots.scooter.settings.mindistance>Bot Scooter Min Distance</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>Minimum distance from the submarine (in meters) before bots are allowed to use diving scooters.</improvedbots.scooter.settings.mindistance.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes>Auto-Deconstruct Empty Ammo Boxes</improvedbots.autodeconstruct.settings.emptyammoboxes>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>When enabled, idle bots automatically move empty turret ammo boxes to an available deconstructor and deconstruct them.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates>Auto-Deconstruct Delivery Crates</improvedbots.autodeconstruct.settings.deliverycrates>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>When enabled, idle bots automatically move empty item delivery crates to an available deconstructor and deconstruct them.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

@@ -1,5 +1,13 @@
 A Barotrauma C# plugin that expands crew bot commands, automated gear management, submarine crafting logistics, and outside corpse looting.
 
+This is mostly a collection of missing features in the game that I always wanted, especially before playing through the expansion. Multiplayer support _should_ work, but unfortunately I have not tested it as extensively as singleplayer.
+
+Performance should be quite good (usually play with a Debug build) but let me know if you encounter anything. 
+
+Source code is available on GitHub at the link below, so feel free to check it out or suggest improvements.
+
+
+
 [h1]Requirements & Setup[/h1]
 [b]Important:[/b] Requires [b]LuaCsForBarotrauma[/b] with [b]Enable CSharp[/b] turned on.
 [olist]
@@ -22,7 +30,10 @@ Configure submarine-wide [b]Min[/b] and [b]Max[/b] stock targets for craftable o
 Order a bot from the Extended Commands radial menu ([b]Loot corpses[/b]) to suit up, optionally grab an available charged diving scooter (returning it when done), swim outside, and loot dead monsters and non-friendly humans within a configurable radius of the submarine (default [b]100 m[/b], adjustable from [b]10–300 m[/b] under [b]Settings → Mod Settings → ImprovedBots[/b]). Bots visit nearby corpses nearest-first, prefer stackable items already carried in their inventory, pack items into backpacks/toolbelts and pockets, abort early if space, oxygen, or health runs low, and return inside to stow their diving suit before dropping the loot on the floor. Clicking [b]Loot corpses[/b] again recalls the bot early.
 
 [h2]Diving Scooter Safety[/h2]
-A setting ([b]Restrict Bot Scooters Near Sub[/b], enabled by default, with a [b]10–100 m[/b] distance slider defaulting to [b]10 m[/b] under [b]Settings → Mod Settings → ImprovedBots[/b]) prevents bots from using diving scooters near the submarine so they don't get stuck against the hull.
+A setting ([b]Restrict Bot Scooters Near Sub[/b], enabled by default, with a [b]1–100 m[/b] distance slider defaulting to [b]10 m[/b] under [b]Settings → Mod Settings → ImprovedBots[/b]) prevents bots from using diving scooters near the submarine so they don't get stuck against the hull.
+
+[h2]Auto-Deconstruct Empty Ammo Boxes & Delivery Crates[/h2]
+Two optional checkboxes under [b]Settings → Mod Settings → ImprovedBots[/b] ([b]Auto-Deconstruct Empty Ammo Boxes[/b] and [b]Auto-Deconstruct Delivery Crates[/b]) let idle bots automatically carry empty turret ammo boxes and empty item delivery crates to an available Deconstructor and break them down. Cargo mission crates and non-empty crates are always left untouched.
 
 [h1]Compatibility & Multiplayer[/h1]
 [list]
