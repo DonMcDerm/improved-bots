@@ -222,7 +222,9 @@ stateDiagram-v2
 | `improvedbots.lootcorpses.settings.range.tooltip` | `Maximum distance from the submarine (in meters) that bots will swim to loot corpses.` |
 | `improvedbots.lootcorpses.settings.usescooter` | `Grab Diving Scooter` |
 | `improvedbots.lootcorpses.settings.usescooter.tooltip` | `If enabled, bots will grab an available charged diving scooter before swimming out to loot corpses (if they do not already carry one) and return it to its original location when done.` |
+| `improvedbots.lootcorpses.chat.order` | `[bot], go loot those corpses!` |
 | `improvedbots.lootcorpses.chat.starting` | `Heading out to loot nearby corpses.` |
+| `improvedbots.lootcorpses.chat.startingscooter` | `Heading out to loot nearby corpses, grabbing a scooter.` |
 | `improvedbots.lootcorpses.chat.nocorpses` | `No corpses to loot within [range] m of the sub.` |
 | `improvedbots.lootcorpses.chat.inventoryfullstart` | `My inventory is full, can't go loot.` |
 | `improvedbots.lootcorpses.chat.inventoryfull` | `Inventory full, returning to the sub.` |

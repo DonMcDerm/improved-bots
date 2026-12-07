@@ -102,7 +102,9 @@
   <improvedbots.command.lootcorpses.active.description>Şu anda cesetleri yağmalıyor. Bu botu denizaltıya geri çağırmak için tıkla.</improvedbots.command.lootcorpses.active.description>
   <improvedbots.lootcorpses.settings.range>Ceset Yağmalama Menzili</improvedbots.lootcorpses.settings.range>
   <improvedbots.lootcorpses.settings.range.tooltip>Botların cesetleri yağmalamak için denizaltından yüzebileceği maksimum mesafe (metre cinsinden).</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.order>[bot], git şu cesetleri yağmala!</improvedbots.lootcorpses.chat.order>
   <improvedbots.lootcorpses.chat.starting>Yakındaki cesetleri yağmalamak için dışarı çıkıyorum.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.startingscooter>Yakındaki cesetleri yağmalamak için dışarı çıkıyorum, bir scooter alıyorum.</improvedbots.lootcorpses.chat.startingscooter>
   <improvedbots.lootcorpses.chat.nocorpses>Denizaltının [range] m yakınında yağmalanacak ceset yok.</improvedbots.lootcorpses.chat.nocorpses>
   <improvedbots.lootcorpses.chat.inventoryfullstart>Envanterim dolu, yağmalamaya çıkamam.</improvedbots.lootcorpses.chat.inventoryfullstart>
   <improvedbots.lootcorpses.chat.inventoryfull>Envanter dolu, denizaltıya dönüyorum.</improvedbots.lootcorpses.chat.inventoryfull>
@@ -119,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Boş Mühimmat Kutularını Otomatik Parçala</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Etkinleştirildiğinde, boşta duran botlar boş taret mühimmat kutularını otomatik olarak uygun bir parçalayıcıya taşır ve parçalar.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Boş Teslimat Kasalarını Otomatik Parçala</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Etkinleştirildiğinde, boşta duran botlar boş eşya teslimat kasalarını otomatik olarak uygun bir parçalayıcıya taşır ve parçalar.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Etkinleştirildiğinde, boş eşya teslimat kasaları otomatik olarak parçalanmak üzere işaretlenir; böylece temizlik/parçalama emri olan botlar onları parçalar.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

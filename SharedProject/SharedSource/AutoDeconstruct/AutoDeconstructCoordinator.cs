@@ -159,7 +159,7 @@ public static class AutoDeconstructCoordinator
 
             if (candidates.Count == 0) { return; }
 
-            // Mark eligible items so vanilla AIObjectiveCleanupItems won't put them back on shelves.
+            // Mark eligible items so vanilla cleanup/deconstruct orders handle them (and won't put them back on shelves).
             for (int i = 0; i < candidates.Count; i++)
             {
                 var item = candidates[i];
@@ -169,6 +169,9 @@ public static class AutoDeconstructCoordinator
                 }
             }
 
+            // Delivery crates are only auto-marked for vanilla cleanup/deconstruct orders to handle.
+            if (!deconstructAmmo) { return; }
+
             var deconstructors = FindOnboardDeconstructors(allowedSubs);
             if (deconstructors.Count == 0) { return; }
 
@@ -177,6 +180,7 @@ public static class AutoDeconstructCoordinator
             for (int i = 0; i < candidates.Count; i++)
             {
                 var item = candidates[i];
+                if (!IsEmptyAmmoBox(item)) { continue; }
                 if (ClaimedItemToBot.ContainsKey(item.ID)) { continue; }
                 if (CooldownUntilByItemId.TryGetValue(item.ID, out double until) && now < until) { continue; }
                 if (IsClaimedByOtherDeconstructObjective(item)) { continue; }

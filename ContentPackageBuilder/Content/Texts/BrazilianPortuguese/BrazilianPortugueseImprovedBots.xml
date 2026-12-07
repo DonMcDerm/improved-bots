@@ -102,7 +102,9 @@
   <improvedbots.command.lootcorpses.active.description>Saqueando corpos no momento. Clique para chamar este bot de volta ao submarino.</improvedbots.command.lootcorpses.active.description>
   <improvedbots.lootcorpses.settings.range>Alcance de Saque de Corpos</improvedbots.lootcorpses.settings.range>
   <improvedbots.lootcorpses.settings.range.tooltip>Distância máxima do submarino (em metros) que os bots nadarão para saquear corpos.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.order>[bot], vá saquear aqueles corpos!</improvedbots.lootcorpses.chat.order>
   <improvedbots.lootcorpses.chat.starting>Saindo para saquear corpos próximos.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.startingscooter>Saindo para saquear corpos próximos, pegando um scooter.</improvedbots.lootcorpses.chat.startingscooter>
   <improvedbots.lootcorpses.chat.nocorpses>Nenhum corpo para saquear a até [range] m do submarino.</improvedbots.lootcorpses.chat.nocorpses>
   <improvedbots.lootcorpses.chat.inventoryfullstart>Meu inventário está cheio, não posso ir saquear.</improvedbots.lootcorpses.chat.inventoryfullstart>
   <improvedbots.lootcorpses.chat.inventoryfull>Inventário cheio, voltando ao submarino.</improvedbots.lootcorpses.chat.inventoryfull>
@@ -119,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Desconstruir caixas de munição vazias</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Quando ativado, bots ociosos movem automaticamente caixas de munição de torre vazias para um desconstruidor disponível e as desconstroem.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Desconstruir caixas de entrega vazias</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Quando ativado, bots ociosos movem automaticamente caixas de entrega de itens vazias para um desconstruidor disponível e as desconstroem.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Quando ativado, caixas de entrega de itens vazias são marcadas automaticamente para desconstrução para que bots com a ordem de limpeza/desconstrução as desconstruam.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

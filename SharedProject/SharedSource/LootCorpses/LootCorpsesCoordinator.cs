@@ -140,6 +140,18 @@ public static class LootCorpsesCoordinator
 
         if (forceCancel) { return; }
 
+        if (issuer != null && !issuer.Removed && !issuer.IsDead)
+        {
+            string orderMsg = Localization.GetFormatted(
+                "improvedbots.lootcorpses.chat.order",
+                ("[bot]", bot.Name)).Value;
+            if (string.IsNullOrEmpty(orderMsg))
+            {
+                orderMsg = $"{bot.Name}, go loot those corpses!";
+            }
+            issuer.Speak(orderMsg, identifier: "improvedbots.lootcorpses.order".ToIdentifier(), minDurationBetweenSimilar: 5f);
+        }
+
         Submarine? homeSub = LootCorpsesHelpers.ResolveHomeSub(bot, out var allowedSubs);
         float rangeMeters = LootCorpsesSettings.RangeMeters;
         float rangeDisplay = LootCorpsesSettings.RangeDisplayUnits;
@@ -200,8 +212,12 @@ public static class LootCorpsesCoordinator
             }
         }
 
+        bool grabbingScooter = LootCorpsesHelpers.FindScooterToGrab(bot, homeSub, allowedSubs, bounds, now) != null;
+        string startMessage = grabbingScooter
+            ? Localization.Get("improvedbots.lootcorpses.chat.startingscooter", "Heading out to loot nearby corpses, grabbing a scooter.")
+            : Localization.Get("improvedbots.lootcorpses.chat.starting", "Heading out to loot nearby corpses.");
         bot.Speak(
-            Localization.Get("improvedbots.lootcorpses.chat.starting", "Heading out to loot nearby corpses."),
+            startMessage,
             identifier: "improvedbots.lootcorpses.starting".ToIdentifier(),
             minDurationBetweenSimilar: 5f);
 

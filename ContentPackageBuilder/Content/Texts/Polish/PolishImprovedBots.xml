@@ -102,7 +102,9 @@
   <improvedbots.command.lootcorpses.active.description>Obecnie plądruje zwłoki. Kliknij, aby odwołać bota na łódź.</improvedbots.command.lootcorpses.active.description>
   <improvedbots.lootcorpses.settings.range>Zasięg plądrowania zwłok</improvedbots.lootcorpses.settings.range>
   <improvedbots.lootcorpses.settings.range.tooltip>Maksymalna odległość od łodzi podwodnej (w metrach), na jaką boty wypłyną po łupy ze zwłok.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.order>[bot], idź splądrować tamte zwłoki!</improvedbots.lootcorpses.chat.order>
   <improvedbots.lootcorpses.chat.starting>Wypływam splądrować pobliskie zwłoki.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.startingscooter>Wypływam splądrować pobliskie zwłoki, zabieram skuter.</improvedbots.lootcorpses.chat.startingscooter>
   <improvedbots.lootcorpses.chat.nocorpses>Brak zwłok do splądrowania w promieniu [range] m od łodzi.</improvedbots.lootcorpses.chat.nocorpses>
   <improvedbots.lootcorpses.chat.inventoryfullstart>Mam pełny ekwipunek, nie mogę iść plądrować.</improvedbots.lootcorpses.chat.inventoryfullstart>
   <improvedbots.lootcorpses.chat.inventoryfull>Pełny ekwipunek, wracam na łódź.</improvedbots.lootcorpses.chat.inventoryfull>
@@ -119,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Automatycznie dekonstruuj puste skrzynki z amunicją</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Po włączeniu bezczynne boty automatycznie przenoszą puste skrzynki z amunicją wieżyczek do dostępnego dekonstruktora i je dekonstruują.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Automatycznie dekonstruuj puste skrzynie dostawcze</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Po włączeniu bezczynne boty automatycznie przenoszą puste skrzynie dostawcze przedmiotów do dostępnego dekonstruktora i je dekonstruują.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Po włączeniu puste skrzynie dostawcze przedmiotów są automatycznie oznaczane do dekonstrukcji, aby boty z rozkazem sprzątania/dekonstrukcji mogły je zdekontruować.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

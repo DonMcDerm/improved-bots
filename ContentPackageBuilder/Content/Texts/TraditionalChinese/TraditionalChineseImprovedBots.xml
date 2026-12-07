@@ -102,7 +102,9 @@
   <improvedbots.command.lootcorpses.active.description>正在搜刮屍體。點擊召回此機器人返回潛艇。</improvedbots.command.lootcorpses.active.description>
   <improvedbots.lootcorpses.settings.range>搜刮屍體範圍</improvedbots.lootcorpses.settings.range>
   <improvedbots.lootcorpses.settings.range.tooltip>機器人出艙搜刮屍體時距離潛艇的最大游動距離（公尺）。</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.order>[bot]，去把那些屍體搜刮了！</improvedbots.lootcorpses.chat.order>
   <improvedbots.lootcorpses.chat.starting>正在出艙搜刮附近的屍體。</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.startingscooter>正在出艙搜刮附近的屍體，順便拿個水下推進器。</improvedbots.lootcorpses.chat.startingscooter>
   <improvedbots.lootcorpses.chat.nocorpses>潛艇周圍 [range] 公尺內沒有可搜刮的屍體。</improvedbots.lootcorpses.chat.nocorpses>
   <improvedbots.lootcorpses.chat.inventoryfullstart>我的背包已滿，無法出艙搜刮。</improvedbots.lootcorpses.chat.inventoryfullstart>
   <improvedbots.lootcorpses.chat.inventoryfull>背包已滿，正在返回潛艇。</improvedbots.lootcorpses.chat.inventoryfull>
@@ -119,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>自動拆解空彈藥箱</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>啟用後，空閒的AI船員會自動將空的砲塔彈藥箱搬運到可用的拆解機中並進行拆解。</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>自動拆解空送貨箱</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>啟用後，空閒的AI船員會自動將空的物品送貨箱搬運到可用的拆解機中並進行拆解。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>啟用後，空的物品送貨箱會自動標記為拆解，以便擁有清理/拆解指令的AI船員前去拆解。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

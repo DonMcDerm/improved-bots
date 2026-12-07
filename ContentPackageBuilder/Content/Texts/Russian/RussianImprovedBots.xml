@@ -102,7 +102,9 @@
   <improvedbots.command.lootcorpses.active.description>Бот сейчас обыскивает трупы. Нажмите, чтобы отозвать его на подлодку.</improvedbots.command.lootcorpses.active.description>
   <improvedbots.lootcorpses.settings.range>Радиус обыска трупов</improvedbots.lootcorpses.settings.range>
   <improvedbots.lootcorpses.settings.range.tooltip>Максимальное расстояние от подлодки (в метрах), на которое боты поплывут за добычей с трупов.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.order>[bot], иди обыщи те трупы!</improvedbots.lootcorpses.chat.order>
   <improvedbots.lootcorpses.chat.starting>Выхожу наружу обыскать ближайшие трупы.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.startingscooter>Выхожу наружу обыскать ближайшие трупы, беру скутер.</improvedbots.lootcorpses.chat.startingscooter>
   <improvedbots.lootcorpses.chat.nocorpses>Нет трупов для обыска в радиусе [range] м от подлодки.</improvedbots.lootcorpses.chat.nocorpses>
   <improvedbots.lootcorpses.chat.inventoryfullstart>Инвентарь полон, не могу идти за добычей.</improvedbots.lootcorpses.chat.inventoryfullstart>
   <improvedbots.lootcorpses.chat.inventoryfull>Инвентарь полон, возвращаюсь на подлодку.</improvedbots.lootcorpses.chat.inventoryfull>
@@ -119,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Автоматически разбирать пустые ящики для боеприпасов</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Если включено, свободные боты автоматически переносят пустые ящики с боеприпасами турелей в доступный деконструктор и разбирают их.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Автоматически разбирать пустые грузовые ящики</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Если включено, свободные боты автоматически переносят пустые ящики доставки предметов в доступный деконструктор и разбирают их.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Если включено, пустые ящики доставки предметов автоматически помечаются для разборки, чтобы боты с приказом уборки/разборки разобрали их.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

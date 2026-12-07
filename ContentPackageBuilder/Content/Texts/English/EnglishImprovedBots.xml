@@ -102,7 +102,9 @@
   <improvedbots.command.lootcorpses.active.description>Currently looting corpses. Click to recall this bot back to the sub.</improvedbots.command.lootcorpses.active.description>
   <improvedbots.lootcorpses.settings.range>Corpse Loot Range</improvedbots.lootcorpses.settings.range>
   <improvedbots.lootcorpses.settings.range.tooltip>Maximum distance from the submarine (in meters) that bots will swim to loot corpses.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.order>[bot], go loot those corpses!</improvedbots.lootcorpses.chat.order>
   <improvedbots.lootcorpses.chat.starting>Heading out to loot nearby corpses.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.startingscooter>Heading out to loot nearby corpses, grabbing a scooter.</improvedbots.lootcorpses.chat.startingscooter>
   <improvedbots.lootcorpses.chat.nocorpses>No corpses to loot within [range] m of the sub.</improvedbots.lootcorpses.chat.nocorpses>
   <improvedbots.lootcorpses.chat.inventoryfullstart>My inventory is full, can't go loot.</improvedbots.lootcorpses.chat.inventoryfullstart>
   <improvedbots.lootcorpses.chat.inventoryfull>Inventory full, returning to the sub.</improvedbots.lootcorpses.chat.inventoryfull>
@@ -119,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Auto-Deconstruct Empty Ammo Boxes</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>When enabled, idle bots automatically move empty turret ammo boxes to an available deconstructor and deconstruct them.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Auto-Deconstruct Delivery Crates</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>When enabled, idle bots automatically move empty item delivery crates to an available deconstructor and deconstruct them.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>When enabled, empty item delivery crates are automatically marked for deconstruction so bots with the cleanup/deconstruct order will deconstruct them.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

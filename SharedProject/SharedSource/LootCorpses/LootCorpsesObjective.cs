@@ -231,26 +231,11 @@ public sealed class LootCorpsesObjective : AIObjective
         }
 
         _homeSub = LootCorpsesHelpers.ResolveHomeSub(character, out var allowedSubs);
-        if (_homeSub == null || character.CurrentHull == null || character.Submarine == null || !allowedSubs.Contains(character.Submarine))
-        {
-            _scooterAttempted = true;
-            TransitionTo(LootCorpsesPhase.SelectingCorpse, "scooter_outside_sub");
-            return;
-        }
-
         if (_borrowedScooter == null)
         {
             double now = Timing.TotalTimeUnpaused;
-            var bounds = LootCorpsesHelpers.GetSubWorldBounds(_homeSub);
-            if (!LootCorpsesHelpers.HasAnyOutsideEligibleCorpse(character, allowedSubs, bounds, LootCorpsesSettings.RangeDisplayUnits, now))
-            {
-                _scooterAttempted = true;
-                TransitionTo(LootCorpsesPhase.SelectingCorpse, "no_outside_corpses_for_scooter");
-                return;
-            }
-
-            LoadoutCoordinator.Reservations.PruneExpired(now);
-            Item? scooter = LootCorpsesHelpers.FindBestAvailableScooter(character, allowedSubs, now);
+            var bounds = _homeSub != null ? LootCorpsesHelpers.GetSubWorldBounds(_homeSub) : default;
+            Item? scooter = LootCorpsesHelpers.FindScooterToGrab(character, _homeSub, allowedSubs, bounds, now);
             if (scooter == null || !LoadoutCoordinator.Reservations.TryReserve(scooter.ID, character.ID, now))
             {
                 _scooterAttempted = true;

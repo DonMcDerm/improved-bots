@@ -29,7 +29,7 @@ internal static class AutoDeconstructScenarios
         GameTestRegistry.Register(new GameTest
         {
             Name = "autodeconstruct.delivery_crate",
-            Description = "When enabled, an idle bot deconstructs an empty delivery crate while leaving non-empty and cargo mission crates untouched.",
+            Description = "When enabled, empty delivery crates are auto-marked for deconstruction (for vanilla cleanup/deconstruct bots) while non-empty and cargo mission crates remain unmarked.",
             TimeoutSeconds = 45f,
             RequiredSub = DeconstructorSub,
             Run = DeconstructDeliveryCrate
@@ -114,9 +114,22 @@ internal static class AutoDeconstructScenarios
         ItemIndex.Rebuild();
 
         yield return GameTestWait.Until(
+            () => Item.DeconstructItems.Contains(emptyCrate),
+            10f,
+            "empty delivery crate auto-marked for deconstruction");
+
+        ctx.Assert(!Item.DeconstructItems.Contains(filledCrate), "Non-empty crate must not be marked for deconstruction.");
+        ctx.Assert(!Item.DeconstructItems.Contains(missionCrate), "Cargo mission crate must not be marked for deconstruction.");
+
+        var bot = getBot()!;
+        var deconOrderPrefab = OrderPrefab.Prefabs["deconstructitems".ToIdentifier()];
+        ctx.Assert(deconOrderPrefab != null, "deconstructitems order prefab not found.");
+        bot.SetOrder(new Order(deconOrderPrefab!, Identifier.Empty, null, orderGiver: null).WithManualPriority(CharacterInfo.HighestManualOrderPriority), isNewOrder: true, speak: false);
+
+        yield return GameTestWait.Until(
             () => emptyCrate.Removed,
             35f,
-            "empty delivery crate deconstructed");
+            "empty delivery crate deconstructed by deconstructitems order");
 
         ctx.Assert(!filledCrate.Removed, "Non-empty crate must not be deconstructed.");
         ctx.Assert(!missionCrate.Removed, "Cargo mission crate must not be deconstructed.");

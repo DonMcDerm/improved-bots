@@ -102,7 +102,9 @@
   <improvedbots.command.lootcorpses.active.description>현재 시체를 노획 중입니다. 클릭하면 이 봇을 잠수함으로 복귀시킵니다.</improvedbots.command.lootcorpses.active.description>
   <improvedbots.lootcorpses.settings.range>시체 노획 거리</improvedbots.lootcorpses.settings.range>
   <improvedbots.lootcorpses.settings.range.tooltip>봇이 시체를 노획하기 위해 잠수함에서 헤엄쳐 나갈 최대 거리(미터)입니다.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.order>[bot], 저 시체들을 노획하고 와!</improvedbots.lootcorpses.chat.order>
   <improvedbots.lootcorpses.chat.starting>근처 시체를 노획하러 함외로 나갑니다.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.startingscooter>근처 시체를 노획하러 함외로 나갑니다. 스쿠터를 챙길게요.</improvedbots.lootcorpses.chat.startingscooter>
   <improvedbots.lootcorpses.chat.nocorpses>잠수함 [range] m 이내에 노획할 시체가 없습니다.</improvedbots.lootcorpses.chat.nocorpses>
   <improvedbots.lootcorpses.chat.inventoryfullstart>인벤토리가 가득 차서 노획하러 갈 수 없습니다.</improvedbots.lootcorpses.chat.inventoryfullstart>
   <improvedbots.lootcorpses.chat.inventoryfull>인벤토리가 가득 찼습니다. 잠수함으로 복귀합니다.</improvedbots.lootcorpses.chat.inventoryfull>
@@ -119,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>빈 탄약 상자 자동 분해</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>활성화하면 대기 중인 봇이 빈 포탑 탄약 상자를 사용 가능한 분해기로 자동 이동하여 분해합니다.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>빈 배송 상자 자동 분해</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>활성화하면 대기 중인 봇이 빈 아이템 배송 상자를 사용 가능한 분해기로 자동 이동하여 분해합니다.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>활성화하면 빈 아이템 배송 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

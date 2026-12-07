@@ -743,6 +743,32 @@ public static class LootCorpsesHelpers
         return false;
     }
 
+    public static Item? FindScooterToGrab(
+        Character bot,
+        Submarine? homeSub,
+        HashSet<Submarine> allowedSubs,
+        WorldBounds bounds,
+        double now)
+    {
+        if (!LootCorpsesSettings.UseDivingScooter || BotHasScooter(bot))
+        {
+            return null;
+        }
+
+        if (homeSub == null || bot.CurrentHull == null || bot.Submarine == null || !allowedSubs.Contains(bot.Submarine))
+        {
+            return null;
+        }
+
+        if (!HasAnyOutsideEligibleCorpse(bot, allowedSubs, bounds, LootCorpsesSettings.RangeDisplayUnits, now))
+        {
+            return null;
+        }
+
+        LoadoutCoordinator.Reservations.PruneExpired(now);
+        return FindBestAvailableScooter(bot, allowedSubs, now);
+    }
+
     public static Item? FindBestAvailableScooter(Character bot, HashSet<Submarine> allowedSubs, double now)
     {
         if (bot == null || bot.Removed || allowedSubs.Count == 0) { return null; }
