@@ -15,7 +15,7 @@ namespace ImprovedBots.Testing.Scenarios;
 /// </summary>
 internal static class LootCorpsesScenarios
 {
-    private const string SandboxSub = "Humpback";
+    private const string SandboxSub = "Dugong";
 
     public static void Register()
     {
@@ -80,6 +80,24 @@ internal static class LootCorpsesScenarios
             TimeoutSeconds = 150f,
             RequiredSub = SandboxSub,
             Run = DeadHumanFilters
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "lootcorpses.scooter_borrow_and_return",
+            Description = "When Grab Diving Scooter is enabled, bot borrows a charged scooter from a cabinet, loots outside, and returns the scooter to the same cabinet.",
+            TimeoutSeconds = 150f,
+            RequiredSub = SandboxSub,
+            Run = ScooterBorrowAndReturn
+        });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "lootcorpses.large_corpse_on_sub",
+            Description = "Bot loots a large hammerhead corpse resting right on top of the submarine hull.",
+            TimeoutSeconds = 150f,
+            RequiredSub = SandboxSub,
+            Run = LargeCorpseOnSub
         });
     }
 
@@ -469,13 +487,120 @@ internal static class LootCorpsesScenarios
             }
         });
 
-        ctx.OnCleanup(() =>
+            ctx.OnCleanup(() =>
         {
             if (spawned != null && !spawned.Removed)
             {
                 Entity.Spawner?.AddEntityToRemoveQueue(spawned);
             }
         });
+    }
+
+    private static IEnumerable<GameTestWait?> ScooterBorrowAndReturn(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        var sub = Submarine.MainSub!;
+        var spawnHull = FindDryInteriorHull(sub);
+        ctx.Assert(spawnHull != null, "No dry interior hull found.");
+
+        var getBot = ctx.SpawnCrewBot("LootTesterScooter", spawnHull!.WorldPosition);
+        yield return GameTestWait.Until(() => getBot() != null, 10f, "spawn crew bot");
+        var bot = getBot()!;
+
+        Item? cabinet = Item.ItemList.FirstOrDefault(it =>
+            it.Submarine == sub &&
+            it.CurrentHull != null &&
+            !it.HasTag(Tags.DontTakeItems) &&
+            !it.HasTag(Tags.DivingGear) &&
+            it.HasAccess(bot) &&
+            it.GetComponent<ItemContainer>() is { Inventory: not null } cont &&
+            !cont.Inventory.IsFull() &&
+            cont.DrawInventory);
+        ctx.Assert(cabinet != null, "No accessible cabinet with empty space found on sub.");
+
+        var cabinetInv = cabinet!.GetComponent<ItemContainer>()!.Inventory;
+        var scooter = ctx.SpawnItem("underwaterscooter", cabinetInv);
+        yield return GameTestWait.Until(() => scooter.IsSpawned, 10f, "spawn scooter");
+
+        var battery = ctx.SpawnItem("batterycell", scooter.Value!.OwnInventory!);
+        yield return GameTestWait.Until(() => battery.IsSpawned, 10f, "spawn scooter battery");
+
+        Vector2 outsidePos = GetOutsideAirlockPosition(sub);
+        Character? corpse = null;
+        var loot = new SpawnHandle<Item>();
+        SpawnDeadHuman(ctx, "PirateScooter", CharacterTeamType.Team2, outsidePos + new Vector2(80f, 0f), c =>
+        {
+            corpse = c;
+            loot = ctx.SpawnItem("steel", c.Inventory);
+        });
+        yield return GameTestWait.Until(() => corpse != null && loot.IsSpawned, 10f, "spawn outside corpse");
+
+        // Verify disabled setting skips borrowing scooter.
+        LootCorpsesSettings.SetUseScooterForTesting(false);
+        ctx.OnCleanup(() => LootCorpsesSettings.SetUseScooterForTesting(null));
+
+        LootCorpsesCoordinator.StartOrToggle(bot, null);
+        yield return GameTestWait.Frames(5);
+        ctx.Assert(!LootCorpsesHelpers.BotHasScooter(bot), "Bot must not grab scooter when setting is disabled.");
+        LootCorpsesCoordinator.StartOrToggle(bot, null, forceCancel: true);
+        yield return GameTestWait.Frames(2);
+
+        // Verify enabled setting borrows scooter, completes loot, and returns scooter to same cabinet.
+        LootCorpsesSettings.SetUseScooterForTesting(true);
+        LootCorpsesCoordinator.StartOrToggle(bot, null);
+        ctx.Assert(LootCorpsesCoordinator.IsBotLooting(bot), "Bot should begin looting with scooter enabled.");
+
+        yield return WaitForLootCompletion(ctx, bot, 140f, "bot finishes looting and returns scooter");
+
+        ctx.Assert(bot.CurrentHull != null && bot.Submarine == sub, "Bot should be back inside the submarine.");
+        ctx.Assert(loot.Value!.ParentInventory == null && loot.Value.Submarine == sub, "Loot should be dropped on the sub floor.");
+        ctx.Assert(!LootCorpsesHelpers.BotHasScooter(bot), "Bot should no longer carry the borrowed scooter.");
+        ctx.Assert(scooter.Value!.ParentInventory == cabinetInv, "Borrowed scooter should be returned to its original cabinet.");
+    }
+
+    private static IEnumerable<GameTestWait?> LargeCorpseOnSub(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        var sub = Submarine.MainSub!;
+        var spawnHull = FindDryInteriorHull(sub);
+        ctx.Assert(spawnHull != null, "No dry interior hull found.");
+
+        var getBot = ctx.SpawnCrewBot("LootTesterLarge", spawnHull!.WorldPosition);
+        yield return GameTestWait.Until(() => getBot() != null, 10f, "spawn crew bot");
+        var bot = getBot()!;
+
+        var bounds = LootCorpsesHelpers.GetSubWorldBounds(sub);
+        Vector2 outsidePos = GetOutsideAirlockPosition(sub);
+        Vector2 roofPos = new Vector2(outsidePos.X, bounds.MaxY + 40f);
+
+        Character? hammerhead = null;
+        var loot = new SpawnHandle<Item>();
+        Entity.Spawner!.AddCharacterToSpawnQueue("hammerhead".ToIdentifier(), roofPos, c =>
+        {
+            if (c != null && !c.Removed)
+            {
+                c.Kill(CauseOfDeathType.Unknown, null, log: false);
+                hammerhead = c;
+                loot = ctx.SpawnItem("titanium", c.Inventory);
+            }
+        });
+        ctx.OnCleanup(() =>
+        {
+            if (hammerhead != null && !hammerhead.Removed)
+            {
+                Entity.Spawner?.AddEntityToRemoveQueue(hammerhead);
+            }
+        });
+
+        yield return GameTestWait.Until(() => hammerhead != null && loot.IsSpawned, 10f, "spawn large hammerhead corpse on sub");
+
+        LootCorpsesCoordinator.StartOrToggle(bot, null);
+        ctx.Assert(LootCorpsesCoordinator.IsBotLooting(bot), "Bot should begin looting large corpse on sub.");
+
+        yield return WaitForLootCompletion(ctx, bot, 140f, "bot finishes looting large corpse on sub");
+
+        ctx.Assert(bot.CurrentHull != null && bot.Submarine == sub, "Bot should be back inside the submarine.");
+        ctx.Assert(loot.Value!.ParentInventory == null && loot.Value.Submarine == sub, "Loot from large corpse should be dropped on the sub floor.");
     }
 }
 #endif

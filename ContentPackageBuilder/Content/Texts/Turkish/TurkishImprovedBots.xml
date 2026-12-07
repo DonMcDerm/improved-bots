@@ -110,4 +110,10 @@
   <improvedbots.lootcorpses.chat.nodivinggear>Dalış kıyafeti ve oksijen olmadan dışarı yağmalamaya çıkamam.</improvedbots.lootcorpses.chat.nodivinggear>
   <improvedbots.lootcorpses.chat.recalled>Denizaltıya dönüyorum.</improvedbots.lootcorpses.chat.recalled>
   <improvedbots.permission.managebots.required>"Bot Yeteneklerini Yönet" izni gerektirir.</improvedbots.permission.managebots.required>
+  <improvedbots.lootcorpses.settings.usescooter>Dalış Scooter'ı Al</improvedbots.lootcorpses.settings.usescooter>
+  <improvedbots.lootcorpses.settings.usescooter.tooltip>Etkinleştirilirse botlar cesetleri yağmalamak için dışarı yüzmeden önce mevcut şarjlı bir dalış scooter'ı alır (zaten bir tane taşımıyorsa) ve işleri bittiğinde onu eski yerine geri koyar.</improvedbots.lootcorpses.settings.usescooter.tooltip>
+  <improvedbots.scooter.settings.restrictnearsub>Denizaltı Yakınında Bot Scooter'ını Kısıtla</improvedbots.scooter.settings.restrictnearsub>
+  <improvedbots.scooter.settings.restrictnearsub.tooltip>Botların gövdeye takılmaması için denizaltının ayarlanan mesafesi içindeyken dalış scooter'ı kullanmasını engeller.</improvedbots.scooter.settings.restrictnearsub.tooltip>
+  <improvedbots.scooter.settings.mindistance>Bot Scooter Min Mesafe</improvedbots.scooter.settings.mindistance>
+  <improvedbots.scooter.settings.mindistance.tooltip>Botların dalış scooter'ı kullanmasına izin verilmeden önce denizaltından olması gereken minimum mesafe (metre).</improvedbots.scooter.settings.mindistance.tooltip>
 </infotexts>

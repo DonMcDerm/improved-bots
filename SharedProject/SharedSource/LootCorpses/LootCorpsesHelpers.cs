@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using ImprovedBots.Core.LootCorpses;
 using ImprovedBots.Loadout;
+using ImprovedBots.Scheduling;
 using Barotrauma;
 using Barotrauma.Items.Components;
+using FarseerPhysics;
 using Microsoft.Xna.Framework;
 
 namespace ImprovedBots.LootCorpses;
@@ -60,8 +62,7 @@ public static class LootCorpsesHelpers
 
         if (corpse.CurrentHull != null && corpse.Submarine != null)
         {
-            if (allowedSubs.Contains(corpse.Submarine) ||
-                corpse.Submarine.Info.IsOutpost ||
+            if (corpse.Submarine.Info.IsOutpost ||
                 corpse.Submarine.TeamID == CharacterTeamType.FriendlyNPC)
             {
                 return false;
@@ -69,6 +70,126 @@ public static class LootCorpsesHelpers
         }
 
         return corpse.Inventory != null && corpse.IsInventoryAccessibleTo(bot);
+    }
+
+    public static float GetCorpseLootReach(Character corpse)
+    {
+        float colliderExtent = corpse?.AnimController?.Collider != null
+            ? ConvertUnits.ToDisplayUnits(corpse.AnimController.Collider.GetMaxExtent())
+            : 0f;
+        return Math.Max(Character.MaxCharacterInteractionDistance, colliderExtent + 60f);
+    }
+
+    public static bool IsWithinCorpseLootReach(Character bot, Character corpse, float reach)
+    {
+        if (bot == null || corpse == null || bot.Removed || corpse.Removed) { return false; }
+
+        // Prevent a bot inside a hull from trying to loot through a wall or window.
+        bool sameSide = (bot.CurrentHull == null && corpse.CurrentHull == null) ||
+                        (bot.CurrentHull != null && bot.CurrentHull == corpse.CurrentHull);
+        if (!sameSide) { return false; }
+
+        float reachSq = reach * reach;
+        if ((Vector2.DistanceSquared(bot.WorldPosition, corpse.WorldPosition) <= reachSq ||
+             Vector2.DistanceSquared(bot.WorldPosition, corpse.AnimController.MainLimb.WorldPosition) <= reachSq) &&
+            bot.CanSeeTarget(corpse))
+        {
+            return true;
+        }
+
+        var limbs = corpse.AnimController?.Limbs;
+        if (limbs == null) { return false; }
+
+        float limbReachSq = Character.MaxCharacterInteractionDistance * Character.MaxCharacterInteractionDistance;
+        for (int i = 0; i < limbs.Length; i++)
+        {
+            var limb = limbs[i];
+            if (limb == null || limb.IsSevered || limb.Hidden) { continue; }
+            if (Vector2.DistanceSquared(bot.WorldPosition, limb.WorldPosition) <= limbReachSq &&
+                (bot.CanSeeTarget(limb) || bot.CanSeeTarget(corpse)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static ISpatialEntity FindBestApproachEntity(Character bot, Character corpse)
+    {
+        var limbs = corpse?.AnimController?.Limbs;
+        if (bot == null || corpse == null || bot.CurrentHull != null || limbs == null || limbs.Length == 0)
+        {
+            return corpse!;
+        }
+
+        Limb? bestOpenWaterVisible = null;
+        float bestOpenWaterVisibleDistSq = float.MaxValue;
+        Limb? bestOpenWater = null;
+        float bestOpenWaterDistSq = float.MaxValue;
+        Limb? bestVisible = null;
+        float bestVisibleDistSq = float.MaxValue;
+        Limb? bestAny = null;
+        float bestAnyDistSq = float.MaxValue;
+
+        for (int i = 0; i < limbs.Length; i++)
+        {
+            var limb = limbs[i];
+            if (limb == null || limb.IsSevered || limb.Hidden) { continue; }
+
+            float distSq = Vector2.DistanceSquared(bot.WorldPosition, limb.WorldPosition);
+            bool inOpenWater = Hull.FindHull(limb.WorldPosition, useWorldCoordinates: true) == null;
+            bool visible = bot.CanSeeTarget(limb);
+
+            if (inOpenWater && visible && distSq < bestOpenWaterVisibleDistSq)
+            {
+                bestOpenWaterVisible = limb;
+                bestOpenWaterVisibleDistSq = distSq;
+            }
+            else if (inOpenWater && distSq < bestOpenWaterDistSq)
+            {
+                bestOpenWater = limb;
+                bestOpenWaterDistSq = distSq;
+            }
+            else if (visible && distSq < bestVisibleDistSq)
+            {
+                bestVisible = limb;
+                bestVisibleDistSq = distSq;
+            }
+            else if (distSq < bestAnyDistSq)
+            {
+                bestAny = limb;
+                bestAnyDistSq = distSq;
+            }
+        }
+
+        return (ISpatialEntity?)(bestOpenWaterVisible ?? bestOpenWater ?? bestVisible ?? bestAny) ?? corpse;
+    }
+
+    public static bool HasAnyOutsideEligibleCorpse(
+        Character bot,
+        HashSet<Submarine> allowedSubs,
+        WorldBounds subBounds,
+        float rangeDisplay,
+        double now)
+    {
+        var snapshots = GatherCorpseSnapshots(bot, allowedSubs, out var corpseById);
+        for (int i = 0; i < snapshots.Count; i++)
+        {
+            var s = snapshots[i];
+            if (!CorpseTargetSelector.IsEligible(in s, subBounds, rangeDisplay, bot.ID, LootCorpsesCoordinator.Reservations, skippedIds: null, now))
+            {
+                continue;
+            }
+
+            if (corpseById.TryGetValue(s.CharacterId, out var corpse) &&
+                (corpse.CurrentHull == null || corpse.Submarine == null || !allowedSubs.Contains(corpse.Submarine)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static bool IsUnstorableOrBulky(Item item)
@@ -490,8 +611,6 @@ public static class LootCorpsesHelpers
     {
         if (homeSub == null) { return null; }
 
-        Hull? bestDryWithLocker = null;
-        float bestDryWithLockerDistSq = float.MaxValue;
         Hull? bestDry = null;
         float bestDryDistSq = float.MaxValue;
         Hull? fallbackSafe = null;
@@ -506,12 +625,6 @@ public static class LootCorpsesHelpers
 
             if (IsDrySafeHull(hull, bot))
             {
-                bool hasLocker = HullHasAvailableSuitLocker(hull, bot);
-                if (hasLocker && distSq < bestDryWithLockerDistSq)
-                {
-                    bestDryWithLocker = hull;
-                    bestDryWithLockerDistSq = distSq;
-                }
                 if (distSq < bestDryDistSq)
                 {
                     bestDry = hull;
@@ -525,28 +638,26 @@ public static class LootCorpsesHelpers
             }
         }
 
-        return bestDryWithLocker ?? bestDry ?? fallbackSafe;
+        return bestDry ?? fallbackSafe;
     }
 
-    private static bool HullHasAvailableSuitLocker(Hull hull, Character bot)
+    public static bool IsSafeToStowSuitHull(Hull? hull, Character bot)
     {
-        foreach (Item item in Item.ItemList)
+        if (hull == null || hull.LethalPressure > 0f || hull.WaterPercentage >= 50f || hull.FireCount > 0)
         {
-            if (item.CurrentHull != hull || !item.HasAccess(bot)) { continue; }
-            var container = item.GetComponent<ItemContainer>();
-            if (container == null || !container.DrawInventory || container.Inventory == null) { continue; }
-            if (container.Inventory.EmptySlotCount > 0 && item.HasTag("diving".ToIdentifier()))
-            {
-                return true;
-            }
+            return false;
         }
-        return false;
+
+        if (bot.AIController is HumanAIController hai && hai.NeedsDivingGear(hull, out _))
+        {
+            return false;
+        }
+
+        return !LoadoutHelpers.HullHasEnemy(hull, bot);
     }
 
     public static Item? FindDivingSuitLocker(Character bot, Item divingSuit, HashSet<Submarine> allowedSubs)
     {
-        Item? bestDryDedicated = null;
-        float bestDryDedicatedDistSq = float.MaxValue;
         Item? bestDedicated = null;
         float bestDedicatedDistSq = float.MaxValue;
         Item? bestAny = null;
@@ -556,7 +667,7 @@ public static class LootCorpsesHelpers
         {
             if (item.Removed || item.Submarine == null || !allowedSubs.Contains(item.Submarine)) { continue; }
             if (!item.IsInteractable(bot) || !item.HasAccess(bot)) { continue; }
-            if (LoadoutHelpers.HullHasEnemy(item.CurrentHull, bot)) { continue; }
+            if (!IsSafeToStowSuitHull(item.CurrentHull, bot)) { continue; }
 
             var container = item.GetComponent<ItemContainer>();
             if (container == null || container.Inventory == null) { continue; }
@@ -564,18 +675,9 @@ public static class LootCorpsesHelpers
 
             bool isDedicated = item.HasTag("diving".ToIdentifier()) ||
                                item.Prefab.Identifier.Value.Contains("divingsuitlocker", StringComparison.OrdinalIgnoreCase);
-            bool isDryHull = IsDrySafeHull(item.CurrentHull, bot);
             float distSq = Vector2.DistanceSquared(bot.WorldPosition, item.WorldPosition);
 
-            if (isDedicated && isDryHull)
-            {
-                if (distSq < bestDryDedicatedDistSq)
-                {
-                    bestDryDedicated = item;
-                    bestDryDedicatedDistSq = distSq;
-                }
-            }
-            else if (isDedicated)
+            if (isDedicated)
             {
                 if (distSq < bestDedicatedDistSq)
                 {
@@ -590,6 +692,149 @@ public static class LootCorpsesHelpers
             }
         }
 
-        return bestDryDedicated ?? bestDedicated ?? bestAny;
+        return bestDedicated ?? bestAny;
+    }
+
+    public static bool BotHasScooter(Character? bot)
+    {
+        if (bot?.Inventory == null) { return false; }
+        return bot.Inventory.FindItem(static i => i != null && !i.Removed && i.HasTag(Tags.Scooter), recursive: true) != null;
+    }
+
+    public static float GetScooterBestBatteryPercent(Item? scooter)
+    {
+        if (scooter?.OwnInventory == null) { return 0f; }
+
+        float best = 0f;
+        foreach (Item contained in scooter.OwnInventory.AllItems)
+        {
+            if (contained != null &&
+                !contained.Removed &&
+                contained.HasTag(Tags.MobileBattery) &&
+                contained.Condition > 0f &&
+                contained.ConditionPercentage > best)
+            {
+                best = contained.ConditionPercentage;
+            }
+        }
+        return best;
+    }
+
+    public static bool ScooterProvidesCargoSlots(Item? scooter)
+    {
+        if (scooter == null || scooter.Removed) { return false; }
+        var container = scooter.GetComponent<ItemContainer>();
+        if (container == null || !container.DrawInventory || !container.AllowDragAndDrop || container.AutoInject)
+        {
+            return false;
+        }
+
+        int batterySubSlot = container.HasSubContainers
+            ? (container.FindSuitableSubContainerIndex(Tags.MobileBattery) ?? -1)
+            : -1;
+
+        for (int i = 0; i < container.Capacity; i++)
+        {
+            if (i != batterySubSlot && !IsBatteryOnlySlot(container, i))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static Item? FindBestAvailableScooter(Character bot, HashSet<Submarine> allowedSubs, double now)
+    {
+        if (bot == null || bot.Removed || allowedSubs.Count == 0) { return null; }
+
+        if (ItemIndex.Version == 0)
+        {
+            ItemIndex.Rebuild();
+        }
+
+        var indexed = ItemIndex.FindByTag(Tags.Scooter);
+        if (indexed.Count == 0)
+        {
+            ItemIndex.Rebuild();
+            indexed = ItemIndex.FindByTag(Tags.Scooter);
+        }
+
+        if (indexed.Count == 0) { return null; }
+
+        var botSlots = BuildBotSlotSnapshots(bot, Array.Empty<Item>(), out _);
+        int emptyLootSlots = 0;
+        for (int i = 0; i < botSlots.Count; i++)
+        {
+            if (botSlots[i].ExistingCount == 0)
+            {
+                emptyLootSlots++;
+            }
+        }
+
+        var snapshots = new List<ScooterCandidateSnapshot>(indexed.Count);
+        var byId = new Dictionary<ushort, Item>(indexed.Count);
+
+        for (int i = 0; i < indexed.Count; i++)
+        {
+            var entry = indexed[i];
+            var item = entry.Item;
+            if (!LoadoutHelpers.IsAllowedSource(item, bot, allowedSubs)) { continue; }
+            if (LoadoutHelpers.IsHullHazardous(entry.Hull, bot) || LoadoutHelpers.HullHasEnemy(entry.Hull, bot)) { continue; }
+
+            float batteryPercent = GetScooterBestBatteryPercent(item);
+            bool reservedByOther = LoadoutCoordinator.Reservations.IsReservedByOther(item.ID, bot.ID, now);
+
+            byId[item.ID] = item;
+            snapshots.Add(new ScooterCandidateSnapshot(
+                item.ID,
+                entry.WorldPosition.X,
+                entry.WorldPosition.Y,
+                batteryPercent,
+                entry.Quality,
+                FitsInAnySlot: !IsUnstorableOrBulky(item),
+                ProvidesCargoSlots: ScooterProvidesCargoSlots(item),
+                IsReservedByOther: reservedByOther));
+        }
+
+        var chosen = ScooterSelector.SelectBest(snapshots, bot.WorldPosition.X, bot.WorldPosition.Y, emptyLootSlots);
+        return chosen.HasValue && byId.TryGetValue(chosen.Value.ItemId, out var scooter) ? scooter : null;
+    }
+
+    public static ItemContainer? FindFallbackScooterContainer(
+        Character bot,
+        Item scooter,
+        Hull? preferredHull,
+        HashSet<Submarine> allowedSubs)
+    {
+        if (bot == null || scooter == null || scooter.Removed) { return null; }
+
+        ItemContainer? best = null;
+        float bestDistSq = float.MaxValue;
+
+        foreach (Item item in Item.ItemList)
+        {
+            if (item == null || item.Removed || item.Submarine == null || !allowedSubs.Contains(item.Submarine)) { continue; }
+            if (preferredHull != null && item.CurrentHull != preferredHull) { continue; }
+            if (!item.IsInteractable(bot) || !item.HasAccess(bot) || item.HasTag(Tags.DontTakeItems)) { continue; }
+            if (item.HasTag(Tags.DivingGear) || item.HasTag(Tags.HeavyDivingGear)) { continue; }
+            if (LoadoutHelpers.HullHasEnemy(item.CurrentHull, bot)) { continue; }
+
+            var container = item.GetComponent<ItemContainer>();
+            if (container?.Inventory == null ||
+                !container.CanBeContained(scooter) ||
+                !container.Inventory.CanBePut(scooter))
+            {
+                continue;
+            }
+
+            float distSq = Vector2.DistanceSquared(bot.WorldPosition, item.WorldPosition);
+            if (distSq < bestDistSq)
+            {
+                best = container;
+                bestDistSq = distSq;
+            }
+        }
+
+        return best;
     }
 }

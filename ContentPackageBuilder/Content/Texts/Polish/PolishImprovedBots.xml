@@ -110,4 +110,10 @@
   <improvedbots.lootcorpses.chat.nodivinggear>Nie mogę wypłynąć plądrować bez skafandra i tlenu.</improvedbots.lootcorpses.chat.nodivinggear>
   <improvedbots.lootcorpses.chat.recalled>Wracam na łódź.</improvedbots.lootcorpses.chat.recalled>
   <improvedbots.permission.managebots.required>Wymaga uprawnienia "Zarządzanie talentami botów".</improvedbots.permission.managebots.required>
+  <improvedbots.lootcorpses.settings.usescooter>Zabierz skuter podwodny</improvedbots.lootcorpses.settings.usescooter>
+  <improvedbots.lootcorpses.settings.usescooter.tooltip>Jeśli włączone, boty przed wypłynięciem po łupy ze zwłok wezmą dostępny naładowany skuter podwodny (jeśli jeszcze go nie mają) i odłożą go na pierwotne miejsce po powrocie.</improvedbots.lootcorpses.settings.usescooter.tooltip>
+  <improvedbots.scooter.settings.restrictnearsub>Ogranicz skutery botów przy łodzi</improvedbots.scooter.settings.restrictnearsub>
+  <improvedbots.scooter.settings.restrictnearsub.tooltip>Zapobiega używaniu skuterów podwodnych przez boty w obrębie skonfigurowanej odległości od łodzi podwodnej, aby nie blokowały się o kadłub.</improvedbots.scooter.settings.restrictnearsub.tooltip>
+  <improvedbots.scooter.settings.mindistance>Min. odległość skutera botów</improvedbots.scooter.settings.mindistance>
+  <improvedbots.scooter.settings.mindistance.tooltip>Minimalna odległość od łodzi podwodnej (w metrach), zanim boty będą mogły używać skuterów podwodnych.</improvedbots.scooter.settings.mindistance.tooltip>
 </infotexts>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ImprovedBots.Core.LootCorpses;
+using ImprovedBots.Loadout;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using FarseerPhysics;
@@ -21,6 +22,9 @@ public sealed class LootCorpsesObjective : AIObjective
     private const float StuckProgressThreshold = 40.0f;
     private const int MaxCorpseGoToAttempts = 3;
     private const int MaxDryHullAttempts = 3;
+    private const float GrabScooterTimeoutSeconds = 15f;
+    private const float ReturnScooterTimeoutSeconds = 20f;
+    private const int MaxReturnScooterAttempts = 2;
 
     public override Identifier Identifier { get; set; } = "improvedbots.lootcorpses".ToIdentifier();
     public override bool ForceRun => true;
@@ -42,7 +46,7 @@ public sealed class LootCorpsesObjective : AIObjective
         LootCorpsesPhase.LootingCorpse or
         LootCorpsesPhase.ReturningToSub;
 
-    public LootCorpsesPhase Phase { get; private set; } = LootCorpsesPhase.SelectingCorpse;
+    public LootCorpsesPhase Phase { get; private set; } = LootCorpsesPhase.GrabbingScooter;
     public string LastTransitionReason { get; private set; } = string.Empty;
 
     private Submarine? _homeSub;
@@ -52,20 +56,39 @@ public sealed class LootCorpsesObjective : AIObjective
     private readonly HashSet<ushort> _skippedCorpseIds = new();
     private readonly Dictionary<ushort, int> _corpseAttempts = new();
 
+    private Item? _borrowedScooter;
+    private Item? _scooterOriginContainer;
+    private Submarine? _scooterOriginSubmarine;
+    private Hull? _scooterOriginHull;
+    private Vector2 _scooterOriginLocalPos;
+    private bool _scooterAttempted;
+    private bool _holdingScooterReservation;
+
+    private AIObjectiveGetItem? _getScooterObjective;
     private AIObjectiveGoTo? _goToObjective;
     private AIObjective? _returnObjective;
     private AIObjectiveMoveItem? _stowSuitObjective;
+    private AIObjectiveMoveItem? _returnScooterMoveObjective;
+    private AIObjectiveGoTo? _returnScooterGoToObjective;
 
     private float _recheckTimer;
     private float _stuckTimer;
     private float _retryGoToCooldown;
+    private float _scooterPhaseTimer;
     private int _dryHullAttempts;
+    private int _returnScooterAttempts;
     private Vector2 _lastProgressPos;
     private bool _selectedCorpseOnArrival;
     private bool _usingOutsideDirectSwim;
+    private bool _navigatingClearanceWaypoint;
+    private Vector2 _activeClearancePos;
 
     private void TransitionTo(LootCorpsesPhase next, string reason)
     {
+        if (next != LootCorpsesPhase.GoingToCorpse)
+        {
+            _navigatingClearanceWaypoint = false;
+        }
         LastTransitionReason = reason;
         Phase = next;
     }
@@ -110,13 +133,16 @@ public sealed class LootCorpsesObjective : AIObjective
         }
 
         ReleaseCurrentCorpseReservation();
+        ReleaseScooterReservation();
+        RemoveSubObjective(ref _getScooterObjective);
         RemoveSubObjective(ref _goToObjective);
         _targetCorpse = null;
 
         if (Phase is LootCorpsesPhase.ReturningToSub or
             LootCorpsesPhase.MovingToDryHull or
             LootCorpsesPhase.StowingDivingSuit or
-            LootCorpsesPhase.DroppingLoot)
+            LootCorpsesPhase.DroppingLoot or
+            LootCorpsesPhase.ReturningScooter)
         {
             return;
         }
@@ -130,9 +156,10 @@ public sealed class LootCorpsesObjective : AIObjective
         if (character.CurrentHull != null && _homeSub != null && character.Submarine == _homeSub)
         {
             if (_lootedItemIds.Count > 0 ||
-                LootCorpsesHelpers.HasRemovableDivingSuit(character))
+                LootCorpsesHelpers.HasRemovableDivingSuit(character) ||
+                HasBorrowedScooter())
             {
-                Phase = LootCorpsesPhase.MovingToDryHull;
+                TransitionTo(LootCorpsesPhase.StowingDivingSuit, "recalled_inside");
             }
             else
             {
@@ -148,9 +175,13 @@ public sealed class LootCorpsesObjective : AIObjective
     public void CancelImmediately()
     {
         ReleaseCurrentCorpseReservation();
+        ReleaseScooterReservation();
+        RemoveSubObjective(ref _getScooterObjective);
         RemoveSubObjective(ref _goToObjective);
         RemoveSubObjective(ref _returnObjective);
         RemoveSubObjective(ref _stowSuitObjective);
+        RemoveSubObjective(ref _returnScooterMoveObjective);
+        RemoveSubObjective(ref _returnScooterGoToObjective);
         _targetCorpse = null;
         FinishMission(LootCorpsesPhase.Aborted);
     }
@@ -159,6 +190,9 @@ public sealed class LootCorpsesObjective : AIObjective
     {
         switch (Phase)
         {
+            case LootCorpsesPhase.GrabbingScooter:
+                ActGrabbingScooter(deltaTime);
+                break;
             case LootCorpsesPhase.SelectingCorpse:
                 ActSelectingCorpse();
                 break;
@@ -180,6 +214,122 @@ public sealed class LootCorpsesObjective : AIObjective
             case LootCorpsesPhase.DroppingLoot:
                 ActDroppingLoot();
                 break;
+            case LootCorpsesPhase.ReturningScooter:
+                ActReturningScooter(deltaTime);
+                break;
+        }
+    }
+
+    private void ActGrabbingScooter(float deltaTime)
+    {
+        if (_scooterAttempted || !LootCorpsesSettings.UseDivingScooter || LootCorpsesHelpers.BotHasScooter(character))
+        {
+            ReleaseScooterReservation();
+            _scooterAttempted = true;
+            TransitionTo(LootCorpsesPhase.SelectingCorpse, "skip_scooter");
+            return;
+        }
+
+        _homeSub = LootCorpsesHelpers.ResolveHomeSub(character, out var allowedSubs);
+        if (_homeSub == null || character.CurrentHull == null || character.Submarine == null || !allowedSubs.Contains(character.Submarine))
+        {
+            _scooterAttempted = true;
+            TransitionTo(LootCorpsesPhase.SelectingCorpse, "scooter_outside_sub");
+            return;
+        }
+
+        if (_borrowedScooter == null)
+        {
+            double now = Timing.TotalTimeUnpaused;
+            var bounds = LootCorpsesHelpers.GetSubWorldBounds(_homeSub);
+            if (!LootCorpsesHelpers.HasAnyOutsideEligibleCorpse(character, allowedSubs, bounds, LootCorpsesSettings.RangeDisplayUnits, now))
+            {
+                _scooterAttempted = true;
+                TransitionTo(LootCorpsesPhase.SelectingCorpse, "no_outside_corpses_for_scooter");
+                return;
+            }
+
+            LoadoutCoordinator.Reservations.PruneExpired(now);
+            Item? scooter = LootCorpsesHelpers.FindBestAvailableScooter(character, allowedSubs, now);
+            if (scooter == null || !LoadoutCoordinator.Reservations.TryReserve(scooter.ID, character.ID, now))
+            {
+                _scooterAttempted = true;
+                TransitionTo(LootCorpsesPhase.SelectingCorpse, "no_scooter_available");
+                return;
+            }
+
+            _borrowedScooter = scooter;
+            _holdingScooterReservation = true;
+            _scooterOriginContainer = scooter.Container;
+            _scooterOriginSubmarine = scooter.Submarine;
+            _scooterOriginHull = (scooter.GetRootInventoryOwner() as Item)?.CurrentHull ?? scooter.CurrentHull;
+            _scooterOriginLocalPos = (scooter.GetRootInventoryOwner() as Item)?.Position ?? scooter.Position;
+            _scooterPhaseTimer = GrabScooterTimeoutSeconds;
+        }
+
+        if (HasBorrowedScooter())
+        {
+            ReleaseScooterReservation();
+            RemoveSubObjective(ref _getScooterObjective);
+            _scooterAttempted = true;
+            TransitionTo(LootCorpsesPhase.SelectingCorpse, "scooter_grabbed");
+            return;
+        }
+
+        if (_borrowedScooter.Removed ||
+            (_borrowedScooter.GetRootInventoryOwner() is Character owner && owner != character) ||
+            _scooterPhaseTimer <= 0f)
+        {
+            ClearBorrowedScooterTracking();
+            RemoveSubObjective(ref _getScooterObjective);
+            _scooterAttempted = true;
+            TransitionTo(LootCorpsesPhase.SelectingCorpse, "scooter_grab_failed");
+            return;
+        }
+
+        _scooterPhaseTimer -= deltaTime;
+        LoadoutCoordinator.Reservations.TryReserve(_borrowedScooter.ID, character.ID, Timing.TotalTimeUnpaused);
+
+        if (_getScooterObjective == null)
+        {
+            Item targetScooter = _borrowedScooter;
+            bool equipScooter = !targetScooter.AllowedSlots.Contains(InvSlotType.Any);
+
+            TryAddSubObjective(
+                ref _getScooterObjective,
+                () => new AIObjectiveGetItem(character, targetScooter, objectiveManager, equip: equipScooter)
+                {
+                    AllowToFindDivingGear = false,
+                    AllowStealing = false
+                },
+                onCompleted: () =>
+                {
+                    RemoveSubObjective(ref _getScooterObjective);
+                    if (!HasBorrowedScooter())
+                    {
+                        ClearBorrowedScooterTracking();
+                    }
+                    else
+                    {
+                        ReleaseScooterReservation();
+                    }
+                    _scooterAttempted = true;
+                    TransitionTo(LootCorpsesPhase.SelectingCorpse, "scooter_get_completed");
+                },
+                onAbandon: () =>
+                {
+                    RemoveSubObjective(ref _getScooterObjective);
+                    if (!HasBorrowedScooter())
+                    {
+                        ClearBorrowedScooterTracking();
+                    }
+                    else
+                    {
+                        ReleaseScooterReservation();
+                    }
+                    _scooterAttempted = true;
+                    TransitionTo(LootCorpsesPhase.SelectingCorpse, "scooter_get_abandoned");
+                });
         }
     }
 
@@ -224,6 +374,7 @@ public sealed class LootCorpsesObjective : AIObjective
             _lastProgressPos = character.WorldPosition;
             _selectedCorpseOnArrival = false;
             _usingOutsideDirectSwim = false;
+            _navigatingClearanceWaypoint = false;
             TransitionTo(LootCorpsesPhase.GoingToCorpse, "selected_corpse");
             return;
         }
@@ -231,9 +382,10 @@ public sealed class LootCorpsesObjective : AIObjective
         if (character.CurrentHull != null && allowedSubs.Contains(character.Submarine!))
         {
             if (_lootedItemIds.Count > 0 ||
-                LootCorpsesHelpers.HasRemovableDivingSuit(character))
+                LootCorpsesHelpers.HasRemovableDivingSuit(character) ||
+                HasBorrowedScooter())
             {
-                TransitionTo(LootCorpsesPhase.MovingToDryHull, "no_more_corpses_inside");
+                TransitionTo(LootCorpsesPhase.StowingDivingSuit, "no_more_corpses_inside");
             }
             else
             {
@@ -310,25 +462,16 @@ public sealed class LootCorpsesObjective : AIObjective
             }
         }
 
-        float reach = Math.Max(
-            AIObjectiveGetItem.DefaultReach,
-            ConvertUnits.ToDisplayUnits(_targetCorpse.AnimController.Collider.GetMaxExtent()) + 40f);
+        float reach = LootCorpsesHelpers.GetCorpseLootReach(_targetCorpse);
 
-        if (character.CurrentHull == null)
+        if (LootCorpsesHelpers.IsWithinCorpseLootReach(character, _targetCorpse, reach))
         {
-            float reachSq = reach * reach;
-            bool closeToCorpse =
-                Vector2.DistanceSquared(character.WorldPosition, _targetCorpse.WorldPosition) <= reachSq ||
-                Vector2.DistanceSquared(character.WorldPosition, _targetCorpse.AnimController.MainLimb.WorldPosition) <= reachSq;
-            if (closeToCorpse && character.CanSeeTarget(_targetCorpse))
-            {
-                RemoveSubObjective(ref _goToObjective);
-                character.SelectCharacter(_targetCorpse);
-                character.DeselectCharacter();
-                _selectedCorpseOnArrival = true;
-                TransitionTo(LootCorpsesPhase.LootingCorpse, "direct_swim_arrived");
-                return;
-            }
+            RemoveSubObjective(ref _goToObjective);
+            character.SelectCharacter(_targetCorpse);
+            character.DeselectCharacter();
+            _selectedCorpseOnArrival = true;
+            TransitionTo(LootCorpsesPhase.LootingCorpse, "direct_swim_arrived");
+            return;
         }
 
         if (character.CurrentHull == null && _goToObjective != null)
@@ -344,6 +487,15 @@ public sealed class LootCorpsesObjective : AIObjective
                 _stuckTimer += deltaTime;
                 if (_stuckTimer >= StuckTimeoutSeconds)
                 {
+                    if (!_usingOutsideDirectSwim)
+                    {
+                        _usingOutsideDirectSwim = true;
+                        _stuckTimer = 0f;
+                        _lastProgressPos = character.WorldPosition;
+                        RemoveSubObjective(ref _goToObjective);
+                        return;
+                    }
+
                     _skippedCorpseIds.Add(_targetCorpse.ID);
                     ReleaseCurrentCorpseReservation();
                     RemoveSubObjective(ref _goToObjective);
@@ -360,15 +512,79 @@ public sealed class LootCorpsesObjective : AIObjective
             return;
         }
 
+        if (character.CurrentHull == null && _homeSub != null)
+        {
+            ISpatialEntity approachCheckTarget = LootCorpsesHelpers.FindBestApproachEntity(character, _targetCorpse);
+            var subBounds = LootCorpsesHelpers.GetSubWorldBounds(_homeSub);
+            var clearance = SubClearanceNavigator.GetClearanceWaypoint(
+                character.WorldPosition.X,
+                character.WorldPosition.Y,
+                approachCheckTarget.WorldPosition.X,
+                approachCheckTarget.WorldPosition.Y,
+                subBounds);
+
+            if (clearance.HasValue)
+            {
+                var nextPos = new Vector2(clearance.Value.X, clearance.Value.Y);
+                if (!_navigatingClearanceWaypoint || Vector2.DistanceSquared(_activeClearancePos, nextPos) > 150f * 150f)
+                {
+                    _navigatingClearanceWaypoint = true;
+                    _activeClearancePos = nextPos;
+                    RemoveSubObjective(ref _goToObjective);
+                }
+            }
+            else if (_navigatingClearanceWaypoint)
+            {
+                _navigatingClearanceWaypoint = false;
+                RemoveSubObjective(ref _goToObjective);
+            }
+        }
+
         if (_goToObjective == null)
         {
+            if (_navigatingClearanceWaypoint)
+            {
+                Vector2 clearancePos = _activeClearancePos;
+                TryAddSubObjective(
+                    ref _goToObjective,
+                    () => new AIObjectiveGoTo(
+                        new OrderTarget(clearancePos, hull: null),
+                        character,
+                        objectiveManager,
+                        repeat: false,
+                        getDivingGearIfNeeded: true,
+                        minimumCloseEnoughDistance: 120f)
+                    {
+                        AllowGoingOutside = true,
+                        IgnoreIfTargetDead = false,
+                        UsePathingOutside = false,
+                        SpeakIfFails = false
+                    },
+                    onCompleted: () =>
+                    {
+                        RemoveSubObjective(ref _goToObjective);
+                        _navigatingClearanceWaypoint = false;
+                    },
+                    onAbandon: () =>
+                    {
+                        RemoveSubObjective(ref _goToObjective);
+                        _navigatingClearanceWaypoint = false;
+                        _retryGoToCooldown = 0.25f;
+                    });
+                return;
+            }
+
             var corpse = _targetCorpse;
             bool directSwim = _usingOutsideDirectSwim;
+            ISpatialEntity approachTarget = character.CurrentHull == null
+                ? LootCorpsesHelpers.FindBestApproachEntity(character, corpse)
+                : corpse;
+            bool usePathingOutside = !directSwim || !character.CanSeeTarget(approachTarget);
 
             TryAddSubObjective(
                 ref _goToObjective,
                 () => new AIObjectiveGoTo(
-                    corpse,
+                    approachTarget,
                     character,
                     objectiveManager,
                     repeat: directSwim,
@@ -377,7 +593,7 @@ public sealed class LootCorpsesObjective : AIObjective
                 {
                     AllowGoingOutside = true,
                     IgnoreIfTargetDead = false,
-                    UsePathingOutside = true,
+                    UsePathingOutside = usePathingOutside,
                     SpeakIfFails = false
                 },
                 onCompleted: () =>
@@ -507,8 +723,7 @@ public sealed class LootCorpsesObjective : AIObjective
             allowedSubs.Contains(character.Submarine))
         {
             RemoveSubObjective(ref _returnObjective);
-            _dryHullAttempts = 0;
-            TransitionTo(LootCorpsesPhase.MovingToDryHull, "returned_to_sub");
+            TransitionTo(LootCorpsesPhase.StowingDivingSuit, "returned_to_sub");
             return;
         }
 
@@ -521,8 +736,7 @@ public sealed class LootCorpsesObjective : AIObjective
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref _returnObjective);
-                    _dryHullAttempts = 0;
-                    TransitionTo(LootCorpsesPhase.MovingToDryHull, "returned_to_sub");
+                    TransitionTo(LootCorpsesPhase.StowingDivingSuit, "returned_to_sub");
                 },
                 onAbandon: () =>
                 {
@@ -559,7 +773,7 @@ public sealed class LootCorpsesObjective : AIObjective
         if (LootCorpsesHelpers.IsDrySafeHull(character.CurrentHull, character))
         {
             RemoveSubObjective(ref _goToObjective);
-            TransitionTo(LootCorpsesPhase.StowingDivingSuit, "in_dry_hull");
+            TransitionTo(LootCorpsesPhase.DroppingLoot, "in_dry_hull");
             return;
         }
 
@@ -568,7 +782,7 @@ public sealed class LootCorpsesObjective : AIObjective
             Hull? dryHull = LootCorpsesHelpers.FindNearestDrySafeInteriorHull(character, character.Submarine);
             if (dryHull == null || dryHull == character.CurrentHull)
             {
-                TransitionTo(LootCorpsesPhase.StowingDivingSuit, "no_other_dry_hull");
+                TransitionTo(LootCorpsesPhase.DroppingLoot, "no_other_dry_hull");
                 return;
             }
 
@@ -582,7 +796,7 @@ public sealed class LootCorpsesObjective : AIObjective
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref _goToObjective);
-                    TransitionTo(LootCorpsesPhase.StowingDivingSuit, "arrived_dry_hull");
+                    TransitionTo(LootCorpsesPhase.DroppingLoot, "arrived_dry_hull");
                 },
                 onAbandon: () =>
                 {
@@ -590,9 +804,22 @@ public sealed class LootCorpsesObjective : AIObjective
                     _dryHullAttempts++;
                     if (_dryHullAttempts >= MaxDryHullAttempts)
                     {
-                        TransitionTo(LootCorpsesPhase.StowingDivingSuit, "dry_hull_abandoned");
+                        TransitionTo(LootCorpsesPhase.DroppingLoot, "dry_hull_abandoned");
                     }
                 });
+        }
+    }
+
+    private void TransitionAfterStowingSuit(string reason)
+    {
+        if (_lootedItemIds.Count > 0 && !LootCorpsesHelpers.IsDrySafeHull(character.CurrentHull, character))
+        {
+            _dryHullAttempts = 0;
+            TransitionTo(LootCorpsesPhase.MovingToDryHull, reason);
+        }
+        else
+        {
+            TransitionTo(LootCorpsesPhase.DroppingLoot, reason);
         }
     }
 
@@ -602,7 +829,7 @@ public sealed class LootCorpsesObjective : AIObjective
         if (!LootCorpsesHelpers.HasRemovableDivingSuit(character))
         {
             RemoveSubObjective(ref _stowSuitObjective);
-            TransitionTo(LootCorpsesPhase.DroppingLoot, "no_removable_suit");
+            TransitionAfterStowingSuit("no_removable_suit");
             return;
         }
 
@@ -610,7 +837,7 @@ public sealed class LootCorpsesObjective : AIObjective
         if (divingSuit == null)
         {
             RemoveSubObjective(ref _stowSuitObjective);
-            TransitionTo(LootCorpsesPhase.DroppingLoot, "no_suit_found");
+            TransitionAfterStowingSuit("no_suit_found");
             return;
         }
 
@@ -620,12 +847,13 @@ public sealed class LootCorpsesObjective : AIObjective
             var lockerContainer = locker?.GetComponent<ItemContainer>();
             if (lockerContainer == null)
             {
-                if (LootCorpsesHelpers.ShouldRemoveDivingSuit(character, character.CurrentHull, out _))
+                if (LootCorpsesHelpers.IsSafeToStowSuitHull(character.CurrentHull, character) &&
+                    LootCorpsesHelpers.ShouldRemoveDivingSuit(character, character.CurrentHull, out _))
                 {
                     divingSuit.Drop(character);
                     HumanAIController.ReequipUnequipped();
                 }
-                TransitionTo(LootCorpsesPhase.DroppingLoot, "suit_dropped_no_locker");
+                TransitionAfterStowingSuit("suit_dropped_no_locker");
                 return;
             }
 
@@ -640,25 +868,33 @@ public sealed class LootCorpsesObjective : AIObjective
                 {
                     RemoveSubObjective(ref _stowSuitObjective);
                     HumanAIController.ReequipUnequipped();
-                    TransitionTo(LootCorpsesPhase.DroppingLoot, "suit_stowed");
+                    TransitionAfterStowingSuit("suit_stowed");
                 },
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref _stowSuitObjective);
                     if (divingSuit != null && !divingSuit.Removed &&
                         character.HasEquippedItem(divingSuit) &&
+                        LootCorpsesHelpers.IsSafeToStowSuitHull(character.CurrentHull, character) &&
                         LootCorpsesHelpers.ShouldRemoveDivingSuit(character, character.CurrentHull, out _))
                     {
                         divingSuit.Drop(character);
                     }
                     HumanAIController.ReequipUnequipped();
-                    TransitionTo(LootCorpsesPhase.DroppingLoot, "suit_stow_abandoned");
+                    TransitionAfterStowingSuit("suit_stow_abandoned");
                 });
         }
     }
 
     private void ActDroppingLoot()
     {
+        if (LootCorpsesHelpers.ShouldRemoveDivingSuit(character, character.CurrentHull, out var leftoverSuit) &&
+            leftoverSuit != null)
+        {
+            leftoverSuit.Drop(character);
+            HumanAIController.ReequipUnequipped();
+        }
+
         bool droppedAny = false;
         if (character.Inventory != null && _lootedItemIds.Count > 0)
         {
@@ -681,7 +917,161 @@ public sealed class LootCorpsesObjective : AIObjective
                 minDurationBetweenSimilar: 5f);
         }
 
-        FinishMission(LootCorpsesPhase.Completed);
+        if (HasBorrowedScooter())
+        {
+            _returnScooterAttempts = 0;
+            _scooterPhaseTimer = ReturnScooterTimeoutSeconds;
+            TransitionTo(LootCorpsesPhase.ReturningScooter, "returning_scooter");
+        }
+        else
+        {
+            FinishMission(LootCorpsesPhase.Completed);
+        }
+    }
+
+    private void ActReturningScooter(float deltaTime)
+    {
+        if (!HasBorrowedScooter())
+        {
+            RemoveSubObjective(ref _returnScooterMoveObjective);
+            RemoveSubObjective(ref _returnScooterGoToObjective);
+            FinishMission(LootCorpsesPhase.Completed);
+            return;
+        }
+
+        _homeSub = LootCorpsesHelpers.ResolveHomeSub(character, out var allowedSubs);
+        _scooterPhaseTimer -= deltaTime;
+
+        if (_scooterPhaseTimer <= 0f || _returnScooterAttempts >= MaxReturnScooterAttempts)
+        {
+            if (character.CurrentHull != null)
+            {
+                _borrowedScooter!.Drop(character);
+            }
+            RemoveSubObjective(ref _returnScooterMoveObjective);
+            RemoveSubObjective(ref _returnScooterGoToObjective);
+            FinishMission(LootCorpsesPhase.Completed);
+            return;
+        }
+
+        if (_returnScooterMoveObjective != null || _returnScooterGoToObjective != null)
+        {
+            return;
+        }
+
+        Item scooter = _borrowedScooter!;
+        ItemContainer? targetContainer = null;
+
+        if (_scooterOriginContainer != null &&
+            !_scooterOriginContainer.Removed &&
+            _scooterOriginContainer.Submarine != null &&
+            allowedSubs.Contains(_scooterOriginContainer.Submarine) &&
+            _scooterOriginContainer.HasAccess(character) &&
+            _scooterOriginContainer.GetComponent<ItemContainer>() is { Inventory: not null } originCont &&
+            originCont.CanBeContained(scooter) &&
+            originCont.Inventory.CanBePut(scooter))
+        {
+            targetContainer = originCont;
+        }
+        else if (_scooterOriginContainer != null && !_scooterOriginContainer.Removed)
+        {
+            targetContainer = LootCorpsesHelpers.FindFallbackScooterContainer(character, scooter, _scooterOriginHull, allowedSubs);
+        }
+
+        if (targetContainer != null)
+        {
+            TryAddSubObjective(
+                ref _returnScooterMoveObjective,
+                () => new AIObjectiveMoveItem(character, scooter, objectiveManager, targetContainer: targetContainer)
+                {
+                    DropIfFails = false,
+                    AllowToFindDivingGear = false
+                },
+                onCompleted: () =>
+                {
+                    RemoveSubObjective(ref _returnScooterMoveObjective);
+                    FinishMission(LootCorpsesPhase.Completed);
+                },
+                onAbandon: () =>
+                {
+                    RemoveSubObjective(ref _returnScooterMoveObjective);
+                    _returnScooterAttempts++;
+                });
+            return;
+        }
+
+        ISpatialEntity? goToTarget = null;
+        if (_scooterOriginContainer != null &&
+            !_scooterOriginContainer.Removed &&
+            _scooterOriginContainer.Submarine != null &&
+            allowedSubs.Contains(_scooterOriginContainer.Submarine))
+        {
+            goToTarget = _scooterOriginContainer;
+        }
+        else if (_scooterOriginHull != null &&
+                 !_scooterOriginHull.Removed &&
+                 _scooterOriginSubmarine != null &&
+                 allowedSubs.Contains(_scooterOriginSubmarine))
+        {
+            goToTarget = new OrderTarget(_scooterOriginLocalPos, _scooterOriginHull, creatingFromExistingData: true);
+        }
+
+        if (goToTarget == null)
+        {
+            if (character.CurrentHull != null)
+            {
+                scooter.Drop(character);
+            }
+            FinishMission(LootCorpsesPhase.Completed);
+            return;
+        }
+
+        TryAddSubObjective(
+            ref _returnScooterGoToObjective,
+            () => new AIObjectiveGoTo(goToTarget, character, objectiveManager, getDivingGearIfNeeded: false)
+            {
+                AllowGoingOutside = false,
+                SpeakIfFails = false
+            },
+            onCompleted: () =>
+            {
+                RemoveSubObjective(ref _returnScooterGoToObjective);
+                if (HasBorrowedScooter())
+                {
+                    scooter.Drop(character);
+                }
+                FinishMission(LootCorpsesPhase.Completed);
+            },
+            onAbandon: () =>
+            {
+                RemoveSubObjective(ref _returnScooterGoToObjective);
+                _returnScooterAttempts++;
+            });
+    }
+
+    private bool HasBorrowedScooter() =>
+        _borrowedScooter != null &&
+        !_borrowedScooter.Removed &&
+        character.Inventory != null &&
+        character.Inventory.Contains(_borrowedScooter);
+
+    private void ReleaseScooterReservation()
+    {
+        if (_holdingScooterReservation && _borrowedScooter != null)
+        {
+            LoadoutCoordinator.Reservations.Release(_borrowedScooter.ID, character.ID);
+        }
+        _holdingScooterReservation = false;
+    }
+
+    private void ClearBorrowedScooterTracking()
+    {
+        ReleaseScooterReservation();
+        _borrowedScooter = null;
+        _scooterOriginContainer = null;
+        _scooterOriginSubmarine = null;
+        _scooterOriginHull = null;
+        _scooterOriginLocalPos = Vector2.Zero;
     }
 
     private void ReleaseCurrentCorpseReservation()
@@ -698,6 +1088,7 @@ public sealed class LootCorpsesObjective : AIObjective
         Phase = finalPhase;
         IsCompleted = true;
         ReleaseCurrentCorpseReservation();
+        ClearBorrowedScooterTracking();
         LootCorpsesCoordinator.OnMissionFinished(character, _lootedItemIds);
         _lootedItemIds.Clear();
     }
@@ -705,6 +1096,7 @@ public sealed class LootCorpsesObjective : AIObjective
     protected override void OnCompleted()
     {
         ReleaseCurrentCorpseReservation();
+        ClearBorrowedScooterTracking();
         LootCorpsesCoordinator.OnMissionFinished(character, _lootedItemIds);
         base.OnCompleted();
     }
@@ -712,6 +1104,7 @@ public sealed class LootCorpsesObjective : AIObjective
     protected override void OnAbandon()
     {
         ReleaseCurrentCorpseReservation();
+        ClearBorrowedScooterTracking();
         LootCorpsesCoordinator.OnMissionFinished(character, _lootedItemIds);
         base.OnAbandon();
     }
@@ -720,9 +1113,14 @@ public sealed class LootCorpsesObjective : AIObjective
     {
         base.Reset();
         ReleaseCurrentCorpseReservation();
+        ClearBorrowedScooterTracking();
+        _getScooterObjective = null;
         _goToObjective = null;
         _returnObjective = null;
         _stowSuitObjective = null;
+        _returnScooterMoveObjective = null;
+        _returnScooterGoToObjective = null;
         _targetCorpse = null;
+        _scooterAttempted = false;
     }
 }

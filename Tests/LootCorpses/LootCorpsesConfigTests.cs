@@ -35,4 +35,11 @@ public sealed class LootCorpsesConfigTests
         LootCorpsesConfig.IsWithinRange(800f, 600f, bounds, 500f).Should().BeTrue();
         LootCorpsesConfig.IsWithinRange(801f, 600f, bounds, 500f).Should().BeFalse();
     }
+
+    [Fact]
+    public void ScooterDefaults_AreEnabledWithHealthyBatteryThreshold()
+    {
+        LootCorpsesConfig.DefaultUseDivingScooter.Should().BeTrue();
+        LootCorpsesConfig.PreferredScooterBatteryPercent.Should().Be(20f);
+    }
 }

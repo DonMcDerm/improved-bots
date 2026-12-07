@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-06
+
+### Added
+- **Loot Corpses — Grab Diving Scooter**: Optional Mod Setting (enabled by default) allowing looting bots without a scooter to borrow an available charged diving scooter before swimming out and return it to its original container or spot when done.
+- **Diving Scooter Safety**: Independent Mod Settings (**Restrict Bot Scooters Near Sub** toggle + **Bot Scooter Min Distance** `10–100 m` slider, default `10 m`) preventing bots from using diving scooters near the submarine hull.
+
+### Fixed
+- Improved Loot Corpses handling of large corpses resting on or clipped into the submarine (limb-aware interaction reach, open-water limb approach, and 3-stage hull clearance routing around bow/stern).
+- Bots returning from looting now stow their diving suit in the nearest safe locker (including drained airlock lockers) before stepping into the nearest dry room to drop loot, avoiding unnecessary cross-sub detours.
+- Fixed PowerShell parameter splatting in `mise run game:tests` and added compact one-line per-test output.
+
 ## [0.2.1] - 2026-12-06
 
 ### Changed
@@ -32,7 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Localization**: Full `<infotexts>` translations across all 13 official Barotrauma languages.
 - **Build & Release Tooling**: `mise` task runner, automated GitHub Releases, and Steam Workshop publishing pipeline.
 
-[Unreleased]: https://github.com/cuisinart0/improved-bots/compare/0.2.1...HEAD
+[Unreleased]: https://github.com/cuisinart0/improved-bots/compare/0.2.2...HEAD
+[0.2.2]: https://github.com/cuisinart0/improved-bots/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/cuisinart0/improved-bots/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/cuisinart0/improved-bots/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/cuisinart0/improved-bots/releases/tag/0.1.0

@@ -110,4 +110,10 @@
   <improvedbots.lootcorpses.chat.nodivinggear>Kann ohne Taucheranzug und Sauerstoff nicht zum Plündern hinausgehen.</improvedbots.lootcorpses.chat.nodivinggear>
   <improvedbots.lootcorpses.chat.recalled>Kehre zum U-Boot zurück.</improvedbots.lootcorpses.chat.recalled>
   <improvedbots.permission.managebots.required>Erfordert die Berechtigung "Bot-Talente verwalten".</improvedbots.permission.managebots.required>
+  <improvedbots.lootcorpses.settings.usescooter>Tauchscooter mitnehmen</improvedbots.lootcorpses.settings.usescooter>
+  <improvedbots.lootcorpses.settings.usescooter.tooltip>Wenn aktiviert, nehmen Bots einen verfügbaren geladenen Tauchscooter mit, bevor sie zum Plündern von Leichen hinausschwimmen (falls sie noch keinen tragen), und bringen ihn danach an seinen ursprünglichen Platz zurück.</improvedbots.lootcorpses.settings.usescooter.tooltip>
+  <improvedbots.scooter.settings.restrictnearsub>Bot-Scooter in U-Boot-Nähe einschränken</improvedbots.scooter.settings.restrictnearsub>
+  <improvedbots.scooter.settings.restrictnearsub.tooltip>Verhindert, dass Bots innerhalb der konfigurierten Entfernung zum U-Boot Tauchscooter benutzen, damit sie nicht am Rumpf hängen bleiben.</improvedbots.scooter.settings.restrictnearsub.tooltip>
+  <improvedbots.scooter.settings.mindistance>Bot-Scooter-Mindestabstand</improvedbots.scooter.settings.mindistance>
+  <improvedbots.scooter.settings.mindistance.tooltip>Mindestabstand vom U-Boot (in Metern), ab dem Bots Tauchscooter benutzen dürfen.</improvedbots.scooter.settings.mindistance.tooltip>
 </infotexts>

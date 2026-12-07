@@ -15,6 +15,8 @@ public static class LootCorpsesConfig
     public const float ActiveTargetHysteresisMeters = 15f;
     public const float MinHealthAbortPercent = 40f;
     public const float MinOxygenAbortRatio = 0.25f;
+    public const bool DefaultUseDivingScooter = true;
+    public const float PreferredScooterBatteryPercent = 20f;
 
     public static float ClampRangeMeters(float meters)
     {

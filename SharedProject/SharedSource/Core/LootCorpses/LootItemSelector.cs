@@ -5,6 +5,7 @@ namespace ImprovedBots.Core.LootCorpses;
 
 public enum LootCorpsesPhase
 {
+    GrabbingScooter,
     SelectingCorpse,
     GoingToCorpse,
     LootingCorpse,
@@ -12,6 +13,7 @@ public enum LootCorpsesPhase
     MovingToDryHull,
     StowingDivingSuit,
     DroppingLoot,
+    ReturningScooter,
     Completed,
     Aborted
 }

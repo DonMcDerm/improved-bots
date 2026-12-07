@@ -6,6 +6,8 @@ param(
     [string[]]$Prefix = @(),
     # List registered scenarios (no run) and exit.
     [switch]$List,
+    # Emit full JSON report instead of one-line per-test summaries.
+    [switch]$Json,
     [int]$Port = 17777,
     # Seconds each long-poll request blocks (the bridge caps this at 120).
     [int]$WaitSeconds = 25,
@@ -67,10 +69,20 @@ try {
         $report = $data
     }
 } catch {
-    Write-Error "DebugBridge test run failed: $($_.Exception.Message)"
+    $detail = if ($_.ErrorDetails -and $_.ErrorDetails.Message) { " ($($_.ErrorDetails.Message))" } else { "" }
+    Write-Error "DebugBridge test run failed: $($_.Exception.Message)$detail"
     exit 2
 }
 
-$report | ConvertTo-Json -Depth 5
+if ($Json) {
+    $report | ConvertTo-Json -Depth 5
+} else {
+    foreach ($result in $report.results) {
+        $tag = if ($result.passed) { 'PASS' } else { 'FAIL' }
+        $color = if ($result.passed) { 'Green' } else { 'Red' }
+        $msg = ($result.message -replace '\s+', ' ').Trim()
+        Write-Host ("[{0}] {1} ({2:0.0}s) - {3}" -f $tag, $result.name, $result.durationSeconds, $msg) -ForegroundColor $color
+    }
+}
 Write-Host ("{0}/{1} passed, {2} failed ({3:0.0}s)" -f $report.passed, $report.total, $report.failed, $report.durationSeconds)
 if ($report.failed -gt 0) { exit 1 }

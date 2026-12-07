@@ -13,10 +13,13 @@ namespace ImprovedBots.LootCorpses;
 public static class LootCorpsesSettings
 {
     public static readonly Identifier RangeSettingId = "improvedbots.lootcorpses.range".ToIdentifier();
+    public static readonly Identifier UseScooterSettingId = "improvedbots.lootcorpses.usescooter".ToIdentifier();
 
     private static ISettingsService? _settingsService;
     private static FloatSetting? _rangeSetting;
+    private static BooleanSetting? _useScooterSetting;
     private static float? _testOverrideMeters;
+    private static bool? _testOverrideUseScooter;
     private static bool _initialized;
 
     public static float RangeMeters =>
@@ -24,6 +27,9 @@ public static class LootCorpsesSettings
 
     public static float RangeDisplayUnits =>
         LootCorpsesConfig.MetersToDisplayUnits(RangeMeters);
+
+    public static bool UseDivingScooter =>
+        _testOverrideUseScooter ?? _useScooterSetting?.Value ?? LootCorpsesConfig.DefaultUseDivingScooter;
 
     public static void Init()
     {
@@ -37,25 +43,47 @@ public static class LootCorpsesSettings
         if (existing != null)
         {
             _rangeSetting = existing;
-            return;
+        }
+        else
+        {
+            _rangeSetting = new FloatSetting(
+                RangeSettingId,
+                LootCorpsesConfig.DefaultRangeMeters,
+                TextManager.Get("improvedbots.lootcorpses.settings.range"))
+            {
+                ShowInUI = true,
+                ToolTip = TextManager.Get("improvedbots.lootcorpses.settings.range.tooltip"),
+                Range = new Vector2(LootCorpsesConfig.MinRangeMeters, LootCorpsesConfig.MaxRangeMeters),
+                StepValue = LootCorpsesConfig.RangeStepMeters,
+                UseSlider = true,
+                LabelFunc = static x => $"{MathF.Round(x)} m",
+                SyncMode = SettingSyncMode.ServerAuthority,
+                IsAllowedToSet = static (_, client) => client == null || BotPermissions.CanManageBots(client)
+            };
+
+            _settingsService.RegisterSetting(_rangeSetting);
         }
 
-        _rangeSetting = new FloatSetting(
-            RangeSettingId,
-            LootCorpsesConfig.DefaultRangeMeters,
-            TextManager.Get("improvedbots.lootcorpses.settings.range"))
+        var existingUseScooter = _settingsService.RetrieveSetting<BooleanSetting>(UseScooterSettingId);
+        if (existingUseScooter != null)
         {
-            ShowInUI = true,
-            ToolTip = TextManager.Get("improvedbots.lootcorpses.settings.range.tooltip"),
-            Range = new Vector2(LootCorpsesConfig.MinRangeMeters, LootCorpsesConfig.MaxRangeMeters),
-            StepValue = LootCorpsesConfig.RangeStepMeters,
-            UseSlider = true,
-            LabelFunc = static x => $"{MathF.Round(x)} m",
-            SyncMode = SettingSyncMode.ServerAuthority,
-            IsAllowedToSet = static (_, client) => client == null || BotPermissions.CanManageBots(client)
-        };
+            _useScooterSetting = existingUseScooter;
+        }
+        else
+        {
+            _useScooterSetting = new BooleanSetting(
+                UseScooterSettingId,
+                LootCorpsesConfig.DefaultUseDivingScooter,
+                TextManager.Get("improvedbots.lootcorpses.settings.usescooter"))
+            {
+                ShowInUI = true,
+                ToolTip = TextManager.Get("improvedbots.lootcorpses.settings.usescooter.tooltip"),
+                SyncMode = SettingSyncMode.ServerAuthority,
+                IsAllowedToSet = static (_, client) => client == null || BotPermissions.CanManageBots(client)
+            };
 
-        _settingsService.RegisterSetting(_rangeSetting);
+            _settingsService.RegisterSetting(_useScooterSetting);
+        }
     }
 
     public static void SetRangeMetersForTesting(float? meters)
@@ -63,11 +91,18 @@ public static class LootCorpsesSettings
         _testOverrideMeters = meters.HasValue ? LootCorpsesConfig.ClampRangeMeters(meters.Value) : null;
     }
 
+    public static void SetUseScooterForTesting(bool? enabled)
+    {
+        _testOverrideUseScooter = enabled;
+    }
+
     public static void Dispose()
     {
         _initialized = false;
         _testOverrideMeters = null;
+        _testOverrideUseScooter = null;
         _rangeSetting = null;
+        _useScooterSetting = null;
         _settingsService = null;
     }
 }

@@ -105,9 +105,9 @@ flag "-n --name <name>" help="Comma-separated exact scenario names" env="NAMES"
 flag "-p --prefix <prefix>" help="Comma-separated scenario name prefixes" env="PREFIX"
 '''
 run = '''
-$scriptArgs = @()
-if ($env:usage_name) { $scriptArgs += @('-Name', $env:usage_name) }
-if ($env:usage_prefix) { $scriptArgs += @('-Prefix', $env:usage_prefix) }
+$scriptArgs = @{}
+if ($env:usage_name) { $scriptArgs['Name'] = $env:usage_name }
+if ($env:usage_prefix) { $scriptArgs['Prefix'] = $env:usage_prefix }
 & ./Scripts/run_game_tests.ps1 @scriptArgs
 '''
 
