@@ -1,0 +1,43 @@
+A Barotrauma C# plugin that expands crew bot commands, automated gear management, submarine crafting logistics, and outside corpse looting.
+
+[h1]Features[/h1]
+
+[h2]Extended Command Menu[/h2]
+Adds an [b]Extended Commands[/b] category (lightbulb icon) to the radial crew command menu with nested submenus, custom icons, hotkey support, and both bot-specific and submarine-wide actions.
+
+[h2]Bot Loadouts & Gear Up[/h2]
+Define reusable item loadouts with wearable slots and general inventory items—starting from five built-in job presets (Captain, Engineer, Mechanic, Medic, Security Officer) or custom presets—and toggle them per bot from the radial menu. Bots automatically resupply missing items and swap to higher-quality gear in the background, or can be ordered to immediately gather their kit with [b]Gear up[/b]. Bots will also make room in their inventory if they do not have space.
+
+[h2]Auto-Build, Quality Builders, and Deconstruction[/h2]
+Configure submarine-wide [b]Min[/b] and [b]Max[/b] stock targets for craftable or deconstructable items, with optional quality re-crafting ([b]Q+[/b]) and saveable presets. The highest-skilled available bot automatically operates Fabricators, Medical Fabricators, and Deconstructors to maintain stock, reports live progress in the Auto-build window, and pauses automatically when enemies are aboard.
+
+[h2]Loot Corpses[/h2]
+Order a bot from the Extended Commands radial menu ([b]Loot corpses[/b]) to suit up, swim outside, and loot dead monsters and non-friendly humans within a configurable radius of the submarine (default [b]100 m[/b], adjustable from [b]10–300 m[/b] under [b]Settings → Mod Settings → ImprovedBots[/b]). Bots visit nearby corpses nearest-first, prefer stackable items already carried in their inventory, pack items into backpacks/toolbelts and pockets, abort early if space, oxygen, or health runs low, and return inside to stow their diving suit before dropping the loot on the floor. Clicking [b]Loot corpses[/b] again recalls the bot early.
+
+[h1]Requirements & Setup[/h1]
+[olist]
+[*]Subscribe to and enable [b]LuaCsForBarotrauma[/b], and turn on [b]Enable CSharp[/b] in settings.
+[*]Enable [b]ImprovedBots[/b] in [b]Settings → Mods[/b].
+[/olist]
+
+[h1]Localization[/h1]
+All 13 official Barotrauma languages are supported:
+[list]
+[*]English
+[*]Brazilian Portuguese
+[*]Castilian Spanish
+[*]French
+[*]German
+[*]Japanese
+[*]Korean
+[*]Latin American Spanish
+[*]Polish
+[*]Russian
+[*]Simplified Chinese
+[*]Traditional Chinese
+[*]Turkish
+[/list]
+[i]All translations are currently machine-translated and may contain errors. Improvements are welcome![/i]
+
+[hr][/hr]
+[url=https://github.com/cuisinart-one/improved-bots]Source Code & Documentation on GitHub[/url]

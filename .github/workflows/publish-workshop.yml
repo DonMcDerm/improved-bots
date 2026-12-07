@@ -97,6 +97,13 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout Workshop description
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs/steam-workshop-description.bbcode
+          sparse-checkout-cone-mode: false
+
       - name: Stamp Steam Workshop metadata and generate workshop.vdf
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -106,6 +113,7 @@ jobs:
           WORKSHOP_ID: ${{ secrets.STEAM_WORKSHOP_ID || vars.STEAM_WORKSHOP_ID }}
           INPUT_CHANGENOTE: ${{ inputs.changenote }}
           INPUT_VISIBILITY: ${{ inputs.visibility }}
+          DESCRIPTION_PATH: ${{ github.workspace }}/docs/steam-workshop-description.bbcode
         run: |
           python3 - "$RUNNER_TEMP/staging/ImprovedBots" "$RUNNER_TEMP/workshop.vdf" <<'PY'
           import os
@@ -121,6 +129,13 @@ jobs:
           workshop_id = os.environ["WORKSHOP_ID"]
           visibility = os.environ.get("INPUT_VISIBILITY", "").strip()
           changenote = os.environ.get("INPUT_CHANGENOTE", "").strip()
+          description_path = os.environ.get("DESCRIPTION_PATH", "").strip()
+          description = ""
+          if description_path and os.path.isfile(description_path):
+              with open(description_path, "r", encoding="utf-8") as df:
+                  description = df.read().strip()
+              if len(description) > 8000:
+                  raise SystemExit(f"Steam Workshop description exceeds 8000 chars ({len(description)}).")
 
           tree = ET.parse(filelist_path)
           root = tree.getroot()
@@ -151,6 +166,8 @@ jobs:
               f'    "contentfolder"    "{escape_vdf(mod_dir)}"',
               f'    "changenote"       "{escape_vdf(changenote)}"',
           ]
+          if description:
+              lines.append(f'    "description"      "{escape_vdf(description)}"')
           if visibility:
               lines.append(f'    "visibility"       "{escape_vdf(visibility)}"')
           lines.append('}')
