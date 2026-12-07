@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -136,6 +138,13 @@ jobs:
 
           (cd "$STAGE_DIR" && zip -qr "$ART_DIR/ImprovedBots-${SEMVER}.zip" ImprovedBots)
           (cd "$ART_DIR" && sha256sum "ImprovedBots-${SEMVER}.zip" > SHA256SUMS.txt)
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            ${{ github.workspace }}/release-artifacts/ImprovedBots-${{ steps.version.outputs.semver }}.zip
+            ${{ github.workspace }}/release-staging/ImprovedBots/*/*/*.dll
 
       - name: Generate release notes
         env:
