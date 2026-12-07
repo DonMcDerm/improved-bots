@@ -148,6 +148,22 @@ if ($env:usage_no_watch -eq "true") { $scriptArgs['NoWatch'] = $true }
 & ./Scripts/release.ps1 @scriptArgs
 '''
 
+[tasks.changelog]
+description = "Preview release notes from CHANGELOG.md (with git log fallback)"
+shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"
+usage = '''
+flag "--version <version>" help="Version to extract (defaults to Unreleased)"
+flag "--format <format>" help="Output format" {
+  choices "markdown" "bbcode"
+}
+'''
+run = '''
+$scriptArgs = @{ Mode = 'Extract' }
+if ($env:usage_version) { $scriptArgs['Version'] = $env:usage_version }
+if ($env:usage_format) { $scriptArgs['Format'] = $env:usage_format }
+& ./Scripts/changelog.ps1 @scriptArgs
+'''
+
 [tasks.publish]
 description = "Publish a GitHub Release to Steam Workshop via GitHub Actions"
 shell = "pwsh -NoProfile -ExecutionPolicy Bypass -Command"

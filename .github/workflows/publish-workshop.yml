@@ -103,6 +103,7 @@ jobs:
           sparse-checkout: |
             docs/steam-workshop-description.bbcode
             docs/images/workshop-preview.png
+            Scripts/changelog.ps1
           sparse-checkout-cone-mode: false
 
       - name: Stamp Steam Workshop metadata and generate workshop.vdf
@@ -116,6 +117,7 @@ jobs:
           INPUT_VISIBILITY: ${{ inputs.visibility }}
           DESCRIPTION_PATH: ${{ github.workspace }}/docs/steam-workshop-description.bbcode
           PREVIEW_PATH: ${{ github.workspace }}/docs/images/workshop-preview.png
+          CHANGELOG_SCRIPT: ${{ github.workspace }}/Scripts/changelog.ps1
         run: |
           python3 - "$RUNNER_TEMP/staging/ImprovedBots" "$RUNNER_TEMP/workshop.vdf" <<'PY'
           import os
@@ -162,6 +164,18 @@ jobs:
                   changenote = res.stdout.strip()
               else:
                   changenote = f"Release {semver}"
+
+          changelog_script = os.environ.get("CHANGELOG_SCRIPT", "")
+          if changenote and changelog_script and os.path.isfile(changelog_script):
+              conv = subprocess.run(
+                  ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", changelog_script, "-Mode", "ConvertToBBCode"],
+                  input=changenote,
+                  capture_output=True,
+                  text=True,
+                  check=True,
+              )
+              if conv.stdout.strip():
+                  changenote = conv.stdout.strip()
 
           def escape_vdf(val: str) -> str:
               return val.replace("\r\n", "\n").replace("\r", "\n").replace("\\", "\\\\").replace('"', '\\"')

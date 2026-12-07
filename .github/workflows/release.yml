@@ -137,6 +137,20 @@ jobs:
           (cd "$STAGE_DIR" && zip -qr "$ART_DIR/ImprovedBots-${SEMVER}.zip" ImprovedBots)
           (cd "$ART_DIR" && sha256sum "ImprovedBots-${SEMVER}.zip" > SHA256SUMS.txt)
 
+      - name: Generate release notes
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          SEMVER: ${{ steps.version.outputs.semver }}
+          REPO: ${{ github.repository }}
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File Scripts/changelog.ps1 \
+            -Mode Extract \
+            -Version "$SEMVER" \
+            -Tag "$TAG" \
+            -Repo "$REPO" \
+            -Format markdown \
+            -OutputPath "${{ runner.temp }}/release-notes.md"
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -149,7 +163,7 @@ jobs:
             "${{ github.workspace }}/release-artifacts/ImprovedBots-${SEMVER}.zip"
             "${{ github.workspace }}/release-artifacts/SHA256SUMS.txt"
             --title "ImprovedBots ${SEMVER}"
-            --generate-notes
+            --notes-file "${{ runner.temp }}/release-notes.md"
             --verify-tag
           )
           if [ "$IS_PRERELEASE" = "true" ]; then
