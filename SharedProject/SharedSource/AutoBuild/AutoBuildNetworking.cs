@@ -124,6 +124,7 @@ public static class AutoBuildNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         string xml = AutoBuildXmlSerializer.ConfigToXml(config).ToString(SaveOptions.DisableFormatting);
         Plugin.GameNetwork.Send(PluginNetHeader.AutoBuildClientUpdateConfig, new NetAutoBuildConfig(xml));
 #elif SERVER
@@ -143,6 +144,7 @@ public static class AutoBuildNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         string xml = AutoBuildXmlSerializer.PresetToXml(preset).ToString(SaveOptions.DisableFormatting);
         Plugin.GameNetwork.Send(PluginNetHeader.AutoBuildClientUpsertPreset, new NetAutoBuildPreset(xml));
 #elif SERVER
@@ -161,6 +163,7 @@ public static class AutoBuildNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         Plugin.GameNetwork.Send(PluginNetHeader.AutoBuildClientDeletePreset, new NetAutoBuildId(presetId));
 #elif SERVER
         if (AutoBuildRegistry.DeletePreset(presetId, save: true))
@@ -183,6 +186,7 @@ public static class AutoBuildNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         Plugin.GameNetwork.Send(PluginNetHeader.AutoBuildClientLoadPreset, new NetAutoBuildId(presetId));
 #elif SERVER
         if (AutoBuildRegistry.LoadPresetIntoActive(presetId))
@@ -301,15 +305,7 @@ public static class AutoBuildNetworking
     private static NetAutoBuildSyncAll BuildSyncPacket() =>
         new(AutoBuildRegistry.SerializeConfigToXmlString(), AutoBuildRegistry.SerializePresetsToXmlString());
 
-    private static bool CanEdit(Client client)
-    {
-        if (client == null) { return false; }
-        return client.Connection == GameMain.Server?.OwnerConnection ||
-               client.HasPermission(ClientPermissions.ManageCampaign) ||
-               client.HasPermission(ClientPermissions.ManageRound) ||
-               client.HasPermission(ClientPermissions.ManageSettings) ||
-               client.Character != null;
-    }
+    private static bool CanEdit(Client client) => BotPermissions.CanManageBots(client);
 
     private static void OnServerUpdateConfig(NetAutoBuildConfig data, Client client)
     {

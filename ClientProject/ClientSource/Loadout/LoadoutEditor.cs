@@ -32,6 +32,8 @@ internal static class LoadoutEditor
 
     public static void Open()
     {
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
+
         if (_window != null)
         {
             RefreshFromRegistry();

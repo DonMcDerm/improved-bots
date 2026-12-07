@@ -52,7 +52,7 @@ public static class LootCorpsesSettings
             UseSlider = true,
             LabelFunc = static x => $"{MathF.Round(x)} m",
             SyncMode = SettingSyncMode.ServerAuthority,
-            IsAllowedToSet = static (_, client) => client == null || client.Permissions.HasFlag(ClientPermissions.ManageRound)
+            IsAllowedToSet = static (_, client) => client == null || BotPermissions.CanManageBots(client)
         };
 
         _settingsService.RegisterSetting(_rangeSetting);

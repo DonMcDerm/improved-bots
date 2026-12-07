@@ -103,7 +103,7 @@ public sealed class ExtendedCommand
     /// <summary>
     /// Optional predicate controlling whether this command is enabled (clickable) for a given bot.
     /// </summary>
-    public Func<Character, Character?, bool>? IsEnabled { get; init; }
+    public Func<Character?, Character?, bool>? IsEnabled { get; init; }
 
     /// <summary>
     /// Optional predicate controlling whether this command displays a checked state (e.g. an active toggle).
@@ -113,7 +113,7 @@ public sealed class ExtendedCommand
     /// <summary>
     /// Optional localization key for the tooltip shown when <see cref="IsEnabled"/> returns false.
     /// </summary>
-    public Func<Character, Character?, string?>? GetDisabledReasonKey { get; init; }
+    public Func<Character?, Character?, string?>? GetDisabledReasonKey { get; init; }
 
     /// <summary>
     /// Optional callback for computing a dynamic description/tooltip for a given target bot.

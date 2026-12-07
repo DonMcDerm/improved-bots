@@ -33,6 +33,8 @@ internal static class LoadoutAssignMenu
             Order = 10,
             RequireHearable = false,
             IsVisible = (bot, _) => !bot.Removed && !bot.IsDead,
+            IsEnabled = (_, _) => BotPermissions.CanLocalClientManageBots(),
+            GetDisabledReasonKey = (_, _) => BotPermissions.ManageBotsRequiredKey,
             GetSubCommands = BuildLoadoutSubCommands
         });
 
@@ -47,7 +49,7 @@ internal static class LoadoutAssignMenu
             Order = 11,
             RequireHearable = true,
             IsVisible = (bot, _) => !bot.Removed && !bot.IsDead,
-            IsEnabled = (bot, _) => LoadoutAssignments.Has(bot),
+            IsEnabled = (bot, _) => bot == null || LoadoutAssignments.Has(bot),
             GetDisabledReasonKey = (_, _) => "improvedbots.loadout.command.gearup.noloadout",
             GetDynamicDescription = BuildGearUpDescription,
             Execute = ExecuteGearUp
@@ -84,6 +86,8 @@ internal static class LoadoutAssignMenu
                 Order = i,
                 RequireHearable = false,
                 RequiresTargetBot = true,
+                IsEnabled = (_, _) => BotPermissions.CanLocalClientManageBots(),
+                GetDisabledReasonKey = (_, _) => BotPermissions.ManageBotsRequiredKey,
                 IsChecked = (targetBot, _) => targetBot?.Info != null && LoadoutAssignments.IsAssigned(targetBot.Info, presetId),
                 Execute = ctx =>
                 {
@@ -105,6 +109,8 @@ internal static class LoadoutAssignMenu
             Order = 10000,
             RequireHearable = false,
             RequiresTargetBot = false,
+            IsEnabled = (_, _) => BotPermissions.CanLocalClientManageBots(),
+            GetDisabledReasonKey = (_, _) => BotPermissions.ManageBotsRequiredKey,
             Execute = _ => LoadoutEditor.Open()
         });
 

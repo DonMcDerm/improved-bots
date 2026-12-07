@@ -158,13 +158,6 @@ public static class LootCorpsesNetworking
         CommandRequested?.Invoke(bot, sender.Character, data.Cancel);
     }
 
-    private static bool CanIssueCrewOrder(Client client)
-    {
-        if (client == null) { return false; }
-        return client.Character != null ||
-               client.Connection == GameMain.Server?.OwnerConnection ||
-               client.HasPermission(ClientPermissions.ManageRound) ||
-               client.HasPermission(ClientPermissions.ManageCampaign);
-    }
+    private static bool CanIssueCrewOrder(Client client) => BotPermissions.CanIssueBotOrder(client);
 #endif
 }

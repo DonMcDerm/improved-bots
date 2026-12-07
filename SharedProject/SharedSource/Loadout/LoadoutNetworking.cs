@@ -92,6 +92,7 @@ public static class LoadoutNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         string xml = LoadoutXmlSerializer.ToXml(loadout).ToString(SaveOptions.DisableFormatting);
         Plugin.GameNetwork.Send(PluginNetHeader.LoadoutClientUpsert, new NetLoadoutUpsert(xml));
 #elif SERVER
@@ -114,6 +115,7 @@ public static class LoadoutNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         Plugin.GameNetwork.Send(PluginNetHeader.LoadoutClientDelete, new NetLoadoutId(loadoutId));
 #elif SERVER
         if (LoadoutRegistry.Delete(loadoutId, save: true))
@@ -134,6 +136,7 @@ public static class LoadoutNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         Plugin.GameNetwork.Send(PluginNetHeader.LoadoutClientResetDefaults, new NetLoadoutEmpty(0));
 #elif SERVER
         LoadoutRegistry.ResetToDefaults(save: true);
@@ -155,6 +158,7 @@ public static class LoadoutNetworking
         }
 
 #if CLIENT
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
         Plugin.GameNetwork.Send(PluginNetHeader.LoadoutClientToggleAssignment, new NetToggleAssignment(charId, loadoutId, assign));
 #elif SERVER
         LoadoutAssignments.SetAssigned(charId, loadoutId, assign);
@@ -223,28 +227,9 @@ public static class LoadoutNetworking
     private static NetLoadoutSyncAll BuildSyncPacket() =>
         new(LoadoutRegistry.SerializeAllToXmlString(), LoadoutAssignments.SerializeToXmlString());
 
-    private static bool CanEditPresets(Client client)
-    {
-        if (client == null) { return false; }
-        return client.Connection == GameMain.Server?.OwnerConnection ||
-               client.HasPermission(ClientPermissions.ManageCampaign) ||
-               client.HasPermission(ClientPermissions.ManageRound) ||
-               client.HasPermission(ClientPermissions.ManageSettings) ||
-               client.Character != null;
-    }
-
-    private static bool CanManageCrew(Client client)
-    {
-        if (client == null) { return false; }
-        return client.Character != null ||
-               client.Connection == GameMain.Server?.OwnerConnection ||
-               client.HasPermission(ClientPermissions.ManageRound) ||
-               client.HasPermission(ClientPermissions.ManageCampaign);
-    }
-
     private static void OnServerUpsertLoadout(NetLoadoutUpsert data, Client client)
     {
-        if (!CanEditPresets(client)) { return; }
+        if (!BotPermissions.CanManageBots(client)) { return; }
         if (string.IsNullOrWhiteSpace(data.LoadoutXml) || data.LoadoutXml.Length > MaxXmlPayloadLength) { return; }
 
         try
@@ -265,7 +250,7 @@ public static class LoadoutNetworking
 
     private static void OnServerDeleteLoadout(NetLoadoutId data, Client client)
     {
-        if (!CanEditPresets(client)) { return; }
+        if (!BotPermissions.CanManageBots(client)) { return; }
         if (string.IsNullOrWhiteSpace(data.LoadoutId)) { return; }
 
         if (LoadoutRegistry.Delete(data.LoadoutId, save: true))
@@ -277,7 +262,7 @@ public static class LoadoutNetworking
 
     private static void OnServerResetDefaults(NetLoadoutEmpty _, Client client)
     {
-        if (!CanEditPresets(client)) { return; }
+        if (!BotPermissions.CanManageBots(client)) { return; }
         LoadoutRegistry.ResetToDefaults(save: true);
         AuthorityStateChanged?.Invoke(null);
         BroadcastSyncAll();
@@ -285,7 +270,7 @@ public static class LoadoutNetworking
 
     private static void OnServerToggleAssignment(NetToggleAssignment data, Client client)
     {
-        if (!CanManageCrew(client)) { return; }
+        if (!BotPermissions.CanManageBots(client)) { return; }
         if (string.IsNullOrWhiteSpace(data.LoadoutId)) { return; }
         if (LoadoutRegistry.GetById(data.LoadoutId) == null) { return; }
 
@@ -303,7 +288,7 @@ public static class LoadoutNetworking
 
     private static void OnServerGearUp(NetGearUp data, Client client)
     {
-        if (!CanManageCrew(client)) { return; }
+        if (!BotPermissions.CanIssueBotOrder(client)) { return; }
         var bot = Entity.FindEntityByID(data.CharacterEntityId) as Character;
         if (bot == null || bot.Removed || bot.IsDead || !bot.IsBot) { return; }
         GearUpRequested?.Invoke(bot);

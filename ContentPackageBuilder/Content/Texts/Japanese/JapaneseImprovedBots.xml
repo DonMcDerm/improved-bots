@@ -109,4 +109,5 @@
   <improvedbots.lootcorpses.chat.done>船外から回収した戦利品を置きました。</improvedbots.lootcorpses.chat.done>
   <improvedbots.lootcorpses.chat.nodivinggear>潜水服と酸素がないため、船外へ回収に出られません。</improvedbots.lootcorpses.chat.nodivinggear>
   <improvedbots.lootcorpses.chat.recalled>潜水艦に戻ります。</improvedbots.lootcorpses.chat.recalled>
+  <improvedbots.permission.managebots.required>「ボットのタレント管理」権限が必要です。</improvedbots.permission.managebots.required>
 </infotexts>

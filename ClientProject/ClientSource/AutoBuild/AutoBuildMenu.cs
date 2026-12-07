@@ -25,6 +25,8 @@ internal static class AutoBuildMenu
             RequireHearable = false,
             RequiresTargetBot = false,
             IsVisible = (_, _) => true,
+            IsEnabled = (_, _) => BotPermissions.CanLocalClientManageBots(),
+            GetDisabledReasonKey = (_, _) => BotPermissions.ManageBotsRequiredKey,
             Execute = _ => AutoBuildEditor.Open()
         });
     }

@@ -306,7 +306,7 @@ internal static class ExtendedCommandMenuPatch
             var command = commands[i];
             int keyDigit = (i + 1) % 10;
 
-            bool customDisabled = targetBot != null && command.IsEnabled != null && !command.IsEnabled(targetBot, issuer);
+            bool customDisabled = command.IsEnabled != null && !command.IsEnabled(targetBot, issuer);
             bool hearBlocked = command.RequireHearable && !canBeHeard;
             bool disableNode = customDisabled || hearBlocked;
 
@@ -412,7 +412,7 @@ internal static class ExtendedCommandMenuPatch
             if (icon != null) { icon.CanBeFocused = false; }
 
             LocalizedString reason;
-            if (customDisabled && targetBot != null)
+            if (customDisabled)
             {
                 var key = command.GetDisabledReasonKey?.Invoke(targetBot, Character.Controlled);
                 reason = !string.IsNullOrWhiteSpace(key)

@@ -35,6 +35,8 @@ internal static class AutoBuildEditor
 
     public static void Open()
     {
+        if (!BotPermissions.CanLocalClientManageBots()) { return; }
+
         if (_window != null)
         {
             RefreshAll();

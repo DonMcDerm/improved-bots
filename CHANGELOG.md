@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-06
+
+### Changed
+- Multiplayer bot management (editing/assigning Loadouts, editing Auto-build config/presets, and changing the Corpse Loot Range mod setting) now requires Barotrauma's **Manage Bot Talents** permission or server owner. Live bot orders (**Gear up** and **Loot corpses**) remain usable by any alive crew member.
+- Added localized permission tooltips across all 13 official Barotrauma languages and updated multiplayer documentation.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
@@ -26,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Localization**: Full `<infotexts>` translations across all 13 official Barotrauma languages.
 - **Build & Release Tooling**: `mise` task runner, automated GitHub Releases, and Steam Workshop publishing pipeline.
 
-[Unreleased]: https://github.com/cuisinart0/improved-bots/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/cuisinart0/improved-bots/compare/0.2.1...HEAD
+[0.2.1]: https://github.com/cuisinart0/improved-bots/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/cuisinart0/improved-bots/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/cuisinart0/improved-bots/releases/tag/0.1.0

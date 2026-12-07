@@ -17,7 +17,7 @@ Status: **Designed** — Edge cases and architecture settled in a design review 
 
 | Topic | Decision |
 | --- | --- |
-| Multiplayer | **Server-authoritative**, matching Loadout. Any connected client can edit the active list, global settings, and presets; the server validates, persists, and syncs list, presets, and active job status to all clients. On disconnect (`GameClient.Quit`), clients close the modal, clear server session state, and reload local presets from disk. |
+| Multiplayer | **Server-authoritative**, matching Loadout. Clients with `ClientPermissions.ManageBotTalents` (or server owner) can edit the active list, global settings, and presets; the server validates, persists, and syncs list, presets, and active job status to all clients. On disconnect (`GameClient.Quit`), clients close the modal, clear server session state, and reload local presets from disk. |
 | Storage | **Campaign-saved active list + global presets.** Global named presets live in an XML file in the mod data folder. The active list, global Enabled/Paused state, and quality threshold persist with the campaign/save (`PluginCampaignSaveDelegate` / `PluginCampaignLoadDelegate`). Fresh campaigns start with an empty active list (users can load any preset in one click). |
 | Matching | **Exact prefab only** (no "or equivalent" tag matching), avoiding ambiguity between ammo variants and excess deconstruction. |
 | Item picker | Allows any pickable **craftable or deconstructable** prefab (excluding hidden/ID-card items). Deconstructable-only items lock `Min = 0` and allow `Max` so excess loot can be auto-deconstructed. When `Max` is enabled, UI and model enforce `Max >= Min`. |

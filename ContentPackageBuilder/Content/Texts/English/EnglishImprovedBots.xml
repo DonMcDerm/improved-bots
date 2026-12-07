@@ -109,4 +109,5 @@
   <improvedbots.lootcorpses.chat.done>Dropped off loot from outside.</improvedbots.lootcorpses.chat.done>
   <improvedbots.lootcorpses.chat.nodivinggear>Cannot go outside to loot without a diving suit and oxygen.</improvedbots.lootcorpses.chat.nodivinggear>
   <improvedbots.lootcorpses.chat.recalled>Returning to the sub.</improvedbots.lootcorpses.chat.recalled>
+  <improvedbots.permission.managebots.required>Requires the "Manage Bot Talents" permission.</improvedbots.permission.managebots.required>
 </infotexts>
