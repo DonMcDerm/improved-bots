@@ -1,5 +1,12 @@
 A Barotrauma C# plugin that expands crew bot commands, automated gear management, submarine crafting logistics, and outside corpse looting.
 
+[h1]Requirements & Setup[/h1]
+[b]Important:[/b] Requires [b]LuaCsForBarotrauma[/b] with [b]Enable CSharp[/b] turned on.
+[olist]
+[*]Subscribe to and enable [b]LuaCsForBarotrauma[/b], and enable [b]Enable CSharp[/b] in settings.
+[*]Enable [b]ImprovedBots[/b] in [b]Settings → Mods[/b].
+[/olist]
+
 [h1]Features[/h1]
 
 [h2]Extended Command Menu[/h2]
@@ -14,11 +21,12 @@ Configure submarine-wide [b]Min[/b] and [b]Max[/b] stock targets for craftable o
 [h2]Loot Corpses[/h2]
 Order a bot from the Extended Commands radial menu ([b]Loot corpses[/b]) to suit up, swim outside, and loot dead monsters and non-friendly humans within a configurable radius of the submarine (default [b]100 m[/b], adjustable from [b]10–300 m[/b] under [b]Settings → Mod Settings → ImprovedBots[/b]). Bots visit nearby corpses nearest-first, prefer stackable items already carried in their inventory, pack items into backpacks/toolbelts and pockets, abort early if space, oxygen, or health runs low, and return inside to stow their diving suit before dropping the loot on the floor. Clicking [b]Loot corpses[/b] again recalls the bot early.
 
-[h1]Requirements & Setup[/h1]
-[olist]
-[*]Subscribe to and enable [b]LuaCsForBarotrauma[/b], and turn on [b]Enable CSharp[/b] in settings.
-[*]Enable [b]ImprovedBots[/b] in [b]Settings → Mods[/b].
-[/olist]
+[h1]Compatibility & Multiplayer[/h1]
+[list]
+[*][b]Singleplayer & Multiplayer:[/b] Fully server-authoritative in multiplayer (loadout presets, auto-build config, and mod settings sync from host/server to clients).
+[*][b]Mid-Campaign Safe:[/b] Can be enabled or disabled on existing saves; active settings persist with the campaign while presets are stored globally.
+[*][b]Configurable:[/b] Adjust settings under [b]Settings → Mod Settings → ImprovedBots[/b].
+[/list]
 
 [h1]Localization[/h1]
 All 13 official Barotrauma languages are supported:
@@ -40,4 +48,8 @@ All 13 official Barotrauma languages are supported:
 [i]All translations are currently machine-translated and may contain errors. Improvements are welcome![/i]
 
 [hr][/hr]
-[url=https://github.com/cuisinart0/improved-bots]Source Code & Documentation on GitHub[/url]
+[h1]Links & Support[/h1]
+[list]
+[*][url=https://github.com/cuisinart0/improved-bots]GitHub Repository (Source Code & Documentation)[/url]
+[*][url=https://github.com/cuisinart0/improved-bots/issues]Bug Reports & Feature Requests (GitHub Issues)[/url]
+[/list]
