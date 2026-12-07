@@ -97,11 +97,12 @@ jobs:
             exit 1
           fi
 
-      - name: Checkout Workshop description
+      - name: Checkout Workshop metadata
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
             docs/steam-workshop-description.bbcode
+            docs/images/workshop-preview.png
           sparse-checkout-cone-mode: false
 
       - name: Stamp Steam Workshop metadata and generate workshop.vdf
@@ -114,6 +115,7 @@ jobs:
           INPUT_CHANGENOTE: ${{ inputs.changenote }}
           INPUT_VISIBILITY: ${{ inputs.visibility }}
           DESCRIPTION_PATH: ${{ github.workspace }}/docs/steam-workshop-description.bbcode
+          PREVIEW_PATH: ${{ github.workspace }}/docs/images/workshop-preview.png
         run: |
           python3 - "$RUNNER_TEMP/staging/ImprovedBots" "$RUNNER_TEMP/workshop.vdf" <<'PY'
           import os
@@ -136,6 +138,12 @@ jobs:
                   description = df.read().strip()
               if len(description) > 8000:
                   raise SystemExit(f"Steam Workshop description exceeds 8000 chars ({len(description)}).")
+          preview_path = os.environ.get("PREVIEW_PATH", "").strip()
+          preview_file = ""
+          if preview_path and os.path.isfile(preview_path):
+              if os.path.getsize(preview_path) >= 1024 * 1024:
+                  raise SystemExit(f"Steam Workshop previewfile exceeds 1 MB ({os.path.getsize(preview_path)} bytes).")
+              preview_file = os.path.abspath(preview_path)
 
           tree = ET.parse(filelist_path)
           root = tree.getroot()
@@ -168,6 +176,8 @@ jobs:
           ]
           if description:
               lines.append(f'    "description"      "{escape_vdf(description)}"')
+          if preview_file:
+              lines.append(f'    "previewfile"      "{escape_vdf(preview_file)}"')
           if visibility:
               lines.append(f'    "visibility"       "{escape_vdf(visibility)}"')
           lines.append('}')
