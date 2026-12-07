@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>확률이 충분하면 보관함의 낮은 품질 아이템을 다시 제작합니다.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>자동 제작...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>잠수함 전체 자동 제작 재고 설정을 엽니다.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>시체 노획</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>잠수함 반경 [range] m 이내의 함외 시체에서 아이템을 노획하도록 명령합니다.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>현재 시체를 노획 중입니다. 클릭하면 이 봇을 잠수함으로 복귀시킵니다.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>시체 노획 거리</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>봇이 시체를 노획하기 위해 잠수함에서 헤엄쳐 나갈 최대 거리(미터)입니다.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>근처 시체를 노획하러 함외로 나갑니다.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>잠수함 [range] m 이내에 노획할 시체가 없습니다.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>인벤토리가 가득 차서 노획하러 갈 수 없습니다.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>인벤토리가 가득 찼습니다. 잠수함으로 복귀합니다.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>함외에서 노획한 전리품을 내려놓았습니다.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>잠수복과 산소 없이는 노획하러 나갈 수 없습니다.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>잠수함으로 복귀합니다.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

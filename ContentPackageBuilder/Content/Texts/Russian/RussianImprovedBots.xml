@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>Переделывать предметы низкого качества на складе при достаточном шансе улучшения.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>Авто-крафт...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>Открыть настройки автоматического пополнения запасов подлодки.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>Обыскать трупы</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>Приказать боту выйти наружу и обыскать трупы в радиусе [range] м от подлодки.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>Бот сейчас обыскивает трупы. Нажмите, чтобы отозвать его на подлодку.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>Радиус обыска трупов</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>Максимальное расстояние от подлодки (в метрах), на которое боты поплывут за добычей с трупов.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>Выхожу наружу обыскать ближайшие трупы.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>Нет трупов для обыска в радиусе [range] м от подлодки.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>Инвентарь полон, не могу идти за добычей.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>Инвентарь полон, возвращаюсь на подлодку.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>Добыча снаружи выложена.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>Не могу выйти наружу без скафандра и кислорода.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>Возвращаюсь на подлодку.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

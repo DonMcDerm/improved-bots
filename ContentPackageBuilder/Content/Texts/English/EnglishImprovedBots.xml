@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>Re-craft lower quality items in storage when the best bot has enough chance to beat them.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>Auto-build...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>Open the sub-wide Auto-build stock configuration.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>Loot corpses</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>Order this bot to go outside and loot corpses within [range] m of the sub.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>Currently looting corpses. Click to recall this bot back to the sub.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>Corpse Loot Range</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>Maximum distance from the submarine (in meters) that bots will swim to loot corpses.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>Heading out to loot nearby corpses.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>No corpses to loot within [range] m of the sub.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>My inventory is full, can't go loot.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>Inventory full, returning to the sub.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>Dropped off loot from outside.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>Cannot go outside to loot without a diving suit and oxygen.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>Returning to the sub.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

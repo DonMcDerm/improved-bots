@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>Refabriquer les objets de moindre qualité en stock si les chances sont suffisantes.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>Auto-fabrication...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>Ouvrir la configuration d'auto-fabrication du sous-marin.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>Piller les cadavres</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>Ordonner à ce bot de sortir piller les cadavres dans un rayon de [range] m autour du sous-marin.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>En train de piller des cadavres. Cliquez pour rappeler ce bot au sous-marin.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>Portée de pillage des cadavres</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>Distance maximale du sous-marin (en mètres) à laquelle les bots nageront pour piller des cadavres.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>Je sors piller les cadavres à proximité.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>Aucun cadavre à piller dans un rayon de [range] m autour du sous-marin.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>Mon inventaire est plein, impossible de partir piller.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>Inventaire plein, retour au sous-marin.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>Butin déposé à bord.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>Impossible de sortir piller sans combinaison de plongée et oxygène.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>Retour au sous-marin.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

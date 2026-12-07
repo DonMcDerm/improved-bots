@@ -33,3 +33,7 @@ Workspace skills under `.agents/skills/` cover the interactive game loop:
 - `launch` — launch/restart Barotrauma visibly via Steam, advance past startup prompts, and wait for `DebugBridge`.
 - `screenshot` — capture a PNG screenshot of the visible Barotrauma window.
 - `debug-bridge` — `DebugBridge` endpoints (`http://127.0.0.1:17777/` Client, `17778` Server) and PowerShell test commands (`/quickstart`, `/command`, `/characters`, `/status`). Any time `DebugBridge` is modified, update `.agents/skills/debug-bridge/SKILL.md` to match.
+
+## Feature Specifications
+
+Feature specifications can be found in docs\featrures. When extending a feature or adding test scenarios, ensure that you update the file.

@@ -1,6 +1,7 @@
 using ImprovedBots.Client.AutoBuild;
 using ImprovedBots.Client.Commands;
 using ImprovedBots.Client.Loadout;
+using ImprovedBots.Client.LootCorpses;
 using Barotrauma;
 using Barotrauma.Plugins;
 using Microsoft.Xna.Framework;
@@ -14,6 +15,7 @@ public partial class Plugin
         ExtendedCommandMenuPatch.Apply();
         LoadoutAssignMenu.Register();
         AutoBuildMenu.Register();
+        LootCorpsesMenu.Register();
         DebugConsole.NewMessage("[ImprovedBots] Client initialized.", Color.Cyan);
     }
 
@@ -21,6 +23,7 @@ public partial class Plugin
     {
         AutoBuildEditor.Close();
         AutoBuildMenu.Unregister();
+        LootCorpsesMenu.Unregister();
         LoadoutEditor.Close();
         LoadoutAssignMenu.Unregister();
         ExtendedCommandMenuPatch.Remove();

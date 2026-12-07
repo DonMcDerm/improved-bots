@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ImprovedBots.Core.Loadout;
+using ImprovedBots.LootCorpses;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -114,6 +115,11 @@ public sealed class LoadoutObjective : AIObjective
                 ClearTask();
                 IsGearUp = false;
             }
+            return 0f;
+        }
+
+        if (!IsGearUp && LootCorpsesCoordinator.IsBotLooting(character))
+        {
             return 0f;
         }
 

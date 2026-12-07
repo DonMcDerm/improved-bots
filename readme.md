@@ -22,6 +22,12 @@ Configure submarine-wide `Min` and `Max` stock targets for craftable or deconstr
 
 ![Auto-Build](docs/images/auto-build.png)
 
+### Loot Corpses
+
+Order a bot from the Extended Commands radial menu (**Loot corpses**) to suit up, swim outside, and loot dead monsters and non-friendly humans within a configurable radius of the submarine (default `100 m`, adjustable from `10–300 m` under **Settings → Mod Settings → ImprovedBots**). Bots visit nearby corpses nearest-first, prefer stackable items already carried in their inventory, pack items into backpacks/toolbelts and pockets, abort early if space, oxygen, or health runs low, and return inside to stow their diving suit before dropping the loot on the floor. Clicking **Loot corpses** again recalls the bot early.
+
+![Loot Corpses](docs/images/corpse-loot.png)
+
 ## Localization
 
 All 13 official Barotrauma languages are supported:

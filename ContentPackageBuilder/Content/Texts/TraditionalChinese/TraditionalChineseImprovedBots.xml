@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>當有足夠機率造出更高品質時，重造庫存中的低品質物品。</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>自動製造...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>開啟潛艇自動製造庫存設定。</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>搜刮屍體</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>命令此機器人出艙搜刮潛艇周圍 [range] 公尺內的屍體。</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>正在搜刮屍體。點擊召回此機器人返回潛艇。</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>搜刮屍體範圍</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>機器人出艙搜刮屍體時距離潛艇的最大游動距離（公尺）。</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>正在出艙搜刮附近的屍體。</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>潛艇周圍 [range] 公尺內沒有可搜刮的屍體。</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>我的背包已滿，無法出艙搜刮。</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>背包已滿，正在返回潛艇。</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>已將艙外搜刮的戰利品丟在地上。</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>沒有潛水服和氧氣，無法出艙搜刮。</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>正在返回潛艇。</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

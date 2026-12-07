@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>Wytwarzaj ponownie przedmioty niższej jakości w magazynie, gdy szansa jest wystarczająca.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>Auto-produkcja...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>Otwórz konfigurację automatycznego uzupełniania zapasów łodzi.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>Plądruj zwłoki</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>Rozkaż temu botowi wypłynąć na zewnątrz i splądrować zwłoki w promieniu [range] m od łodzi.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>Obecnie plądruje zwłoki. Kliknij, aby odwołać bota na łódź.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>Zasięg plądrowania zwłok</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>Maksymalna odległość od łodzi podwodnej (w metrach), na jaką boty wypłyną po łupy ze zwłok.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>Wypływam splądrować pobliskie zwłoki.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>Brak zwłok do splądrowania w promieniu [range] m od łodzi.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>Mam pełny ekwipunek, nie mogę iść plądrować.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>Pełny ekwipunek, wracam na łódź.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>Upuszczono łupy z zewnątrz.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>Nie mogę wypłynąć plądrować bez skafandra i tlenu.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>Wracam na łódź.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

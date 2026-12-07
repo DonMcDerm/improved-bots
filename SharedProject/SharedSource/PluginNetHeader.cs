@@ -18,5 +18,8 @@ public enum PluginNetHeader
     AutoBuildClientUpdateConfig,
     AutoBuildClientUpsertPreset,
     AutoBuildClientDeletePreset,
-    AutoBuildClientLoadPreset
+    AutoBuildClientLoadPreset,
+
+    LootCorpsesClientCommand,
+    LootCorpsesSyncActive
 }

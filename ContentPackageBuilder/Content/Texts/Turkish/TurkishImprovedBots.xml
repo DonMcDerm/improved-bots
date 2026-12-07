@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>Yeterli şans varsa depodaki düşük kaliteli eşyaları yeniden üret.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>Otomatik Üretim...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>Denizaltı genelindeki otomatik üretim stok ayarlarını aç.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>Cesetleri yağmala</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>Bu bota dışarı çıkıp denizaltının [range] m yakınındaki cesetleri yağmalamasını emret.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>Şu anda cesetleri yağmalıyor. Bu botu denizaltıya geri çağırmak için tıkla.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>Ceset Yağmalama Menzili</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>Botların cesetleri yağmalamak için denizaltından yüzebileceği maksimum mesafe (metre cinsinden).</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>Yakındaki cesetleri yağmalamak için dışarı çıkıyorum.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>Denizaltının [range] m yakınında yağmalanacak ceset yok.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>Envanterim dolu, yağmalamaya çıkamam.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>Envanter dolu, denizaltıya dönüyorum.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>Dışarıdaki ganimet bırakıldı.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>Dalış kıyafeti ve oksijen olmadan dışarı yağmalamaya çıkamam.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>Denizaltıya dönüyorum.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ImprovedBots.AutoBuild;
 using ImprovedBots.Core.Loadout;
+using ImprovedBots.LootCorpses;
 using ImprovedBots.Scheduling;
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -108,6 +109,11 @@ public static class LoadoutCoordinator
 
         var existingObj = hai.ObjectiveManager.Objectives.OfType<LoadoutObjective>().FirstOrDefault();
         bool effectiveGearUp = isGearUp || (existingObj?.IsGearUp == true);
+
+        if (!effectiveGearUp && LootCorpsesCoordinator.IsBotLooting(bot))
+        {
+            return;
+        }
 
         if (LoadoutHelpers.ShouldSkipBot(bot, effectiveGearUp, out var allowedSubs))
         {

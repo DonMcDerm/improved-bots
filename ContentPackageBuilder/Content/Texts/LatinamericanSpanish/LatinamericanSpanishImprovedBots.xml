@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>Refabricar objetos de menor calidad en almacén si hay probabilidad suficiente de mejorarlos.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>Autoconstrucción...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>Abrir la configuración de inventario de autoconstrucción del submarino.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>Saquear cadáveres</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>Ordena a este bot salir a saquear cadáveres en un radio de [range] m del submarino.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>Saqueando cadáveres. Haz clic para llamar a este bot de regreso al submarino.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>Alcance de saqueo de cadáveres</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>Distancia máxima desde el submarino (en metros) a la que los bots nadarán para saquear cadáveres.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>Saliendo a saquear cadáveres cercanos.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>No hay cadáveres para saquear en un radio de [range] m del submarino.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>Mi inventario está lleno, no puedo salir a saquear.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>Inventario lleno, regresando al submarino.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>Botín del exterior dejado en el suelo.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>No puedo salir a saquear sin traje de buceo y oxígeno.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>Regresando al submarino.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

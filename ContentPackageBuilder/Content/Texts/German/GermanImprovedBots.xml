@@ -97,4 +97,16 @@
   <improvedbots.autobuild.tooltip.replacequality>Gegenstände geringerer Qualität im Lager neu herstellen, wenn die Chance ausreicht.</improvedbots.autobuild.tooltip.replacequality>
   <improvedbots.command.autobuild>Auto-Bau...</improvedbots.command.autobuild>
   <improvedbots.command.autobuild.description>U-Boot-weite Auto-Bau-Lagerkonfiguration öffnen.</improvedbots.command.autobuild.description>
+  <improvedbots.command.lootcorpses>Leichen plündern</improvedbots.command.lootcorpses>
+  <improvedbots.command.lootcorpses.description>Befiehlt diesem Bot, hinauszuschwimmen und Leichen im Umkreis von [range] m um das U-Boot zu plündern.</improvedbots.command.lootcorpses.description>
+  <improvedbots.command.lootcorpses.active.description>Plündert gerade Leichen. Klicken, um diesen Bot zum U-Boot zurückzurufen.</improvedbots.command.lootcorpses.active.description>
+  <improvedbots.lootcorpses.settings.range>Leichen-Plünderreichweite</improvedbots.lootcorpses.settings.range>
+  <improvedbots.lootcorpses.settings.range.tooltip>Maximale Entfernung vom U-Boot (in Metern), bis zu der Bots zum Plündern von Leichen schwimmen.</improvedbots.lootcorpses.settings.range.tooltip>
+  <improvedbots.lootcorpses.chat.starting>Schwimme hinaus, um nahe Leichen zu plündern.</improvedbots.lootcorpses.chat.starting>
+  <improvedbots.lootcorpses.chat.nocorpses>Keine Leichen zum Plündern innerhalb von [range] m um das U-Boot.</improvedbots.lootcorpses.chat.nocorpses>
+  <improvedbots.lootcorpses.chat.inventoryfullstart>Mein Inventar ist voll, ich kann nicht plündern gehen.</improvedbots.lootcorpses.chat.inventoryfullstart>
+  <improvedbots.lootcorpses.chat.inventoryfull>Inventar voll, kehre zum U-Boot zurück.</improvedbots.lootcorpses.chat.inventoryfull>
+  <improvedbots.lootcorpses.chat.done>Beute von draußen abgelegt.</improvedbots.lootcorpses.chat.done>
+  <improvedbots.lootcorpses.chat.nodivinggear>Kann ohne Taucheranzug und Sauerstoff nicht zum Plündern hinausgehen.</improvedbots.lootcorpses.chat.nodivinggear>
+  <improvedbots.lootcorpses.chat.recalled>Kehre zum U-Boot zurück.</improvedbots.lootcorpses.chat.recalled>
 </infotexts>

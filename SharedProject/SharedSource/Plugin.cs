@@ -1,6 +1,7 @@
 using ImprovedBots.AutoBuild;
 using ImprovedBots.Commands;
 using ImprovedBots.Loadout;
+using ImprovedBots.LootCorpses;
 using ImprovedBots.Scheduling;
 using Barotrauma;
 using Barotrauma.Plugins;
@@ -32,6 +33,9 @@ public partial class Plugin : IBarotraumaPlugin
         AutoBuildRegistry.Init();
         AutoBuildNetworking.Init();
         AutoBuildCoordinator.Init();
+        LootCorpsesSettings.Init();
+        LootCorpsesNetworking.Init();
+        LootCorpsesCoordinator.Init();
 
 #if DEBUG
         _debugBridge = new DebugBridge();
@@ -47,6 +51,9 @@ public partial class Plugin : IBarotraumaPlugin
     public void Dispose()
     {
         DisposeProjectSpecific();
+        LootCorpsesCoordinator.Dispose();
+        LootCorpsesNetworking.Dispose();
+        LootCorpsesSettings.Dispose();
         AutoBuildCoordinator.Dispose();
         AutoBuildNetworking.Dispose();
         AutoBuildRegistry.Dispose();

@@ -36,6 +36,9 @@ public static class ExtendedCommandDefaults
 
     public static readonly ExtendedCommandIcon LoadoutPresetIcon =
         new(DefaultIconAtlasPath, new Rectangle(256, 128, 128, 128));
+
+    public static readonly ExtendedCommandIcon LootCorpsesIcon =
+        new(DefaultIconAtlasPath, new Rectangle(384, 128, 128, 128));
 }
 
 /// <summary>
