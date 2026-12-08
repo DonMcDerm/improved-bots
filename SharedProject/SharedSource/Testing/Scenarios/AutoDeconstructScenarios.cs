@@ -1,10 +1,10 @@
 #if DEBUG
 using System.Collections.Generic;
 using System.Linq;
-using ImprovedBots.AutoDeconstruct;
-using ImprovedBots.Scheduling;
 using Barotrauma;
 using Barotrauma.Items.Components;
+using ImprovedBots.AutoDeconstruct;
+using ImprovedBots.Scheduling;
 
 namespace ImprovedBots.Testing.Scenarios;
 
@@ -20,7 +20,7 @@ internal static class AutoDeconstructScenarios
         GameTestRegistry.Register(new GameTest
         {
             Name = "autodeconstruct.empty_ammo_box",
-            Description = "When enabled, an idle bot deconstructs an empty ammo box while leaving a full ammo box untouched.",
+            Description = "When enabled, empty ammo boxes are auto-marked for deconstruction (for vanilla cleanup/deconstruct bots) while full ammo boxes remain unmarked.",
             TimeoutSeconds = 45f,
             RequiredSub = DeconstructorSub,
             Run = DeconstructEmptyAmmoBox
@@ -67,9 +67,21 @@ internal static class AutoDeconstructScenarios
         ItemIndex.Rebuild();
 
         yield return GameTestWait.Until(
+            () => Item.DeconstructItems.Contains(emptyBox),
+            10f,
+            "empty ammo box auto-marked for deconstruction");
+
+        ctx.Assert(!Item.DeconstructItems.Contains(fullBox), "Full ammo box must not be marked for deconstruction.");
+
+        var bot = getBot()!;
+        var deconOrderPrefab = OrderPrefab.Prefabs["deconstructitems".ToIdentifier()];
+        ctx.Assert(deconOrderPrefab != null, "deconstructitems order prefab not found.");
+        bot.SetOrder(new Order(deconOrderPrefab!, Identifier.Empty, null, orderGiver: null).WithManualPriority(CharacterInfo.HighestManualOrderPriority), isNewOrder: true, speak: false);
+
+        yield return GameTestWait.Until(
             () => emptyBox.Removed,
             35f,
-            "empty ammo box deconstructed");
+        "empty ammo box deconstructed by deconstructitems order");
 
         ctx.Assert(!fullBox.Removed, "Full ammo box must not be deconstructed.");
         ctx.Assert(!Item.DeconstructItems.Contains(fullBox), "Full ammo box must not be marked for deconstruction.");

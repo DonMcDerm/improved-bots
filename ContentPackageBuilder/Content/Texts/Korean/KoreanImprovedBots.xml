@@ -119,7 +119,7 @@
   <improvedbots.scooter.settings.mindistance>봇 스쿠터 최소 거리</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>봇이 수중 스쿠터를 사용할 수 있게 되는 잠수함으로부터의 최소 거리(미터)입니다.</improvedbots.scooter.settings.mindistance.tooltip>
   <improvedbots.autodeconstruct.settings.emptyammoboxes>빈 탄약 상자 자동 분해</improvedbots.autodeconstruct.settings.emptyammoboxes>
-  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>활성화하면 대기 중인 봇이 빈 포탑 탄약 상자를 사용 가능한 분해기로 자동 이동하여 분해합니다.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>활성화하면 빈 포탑 탄약 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>빈 배송 상자 자동 분해</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>활성화하면 빈 아이템 배송 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

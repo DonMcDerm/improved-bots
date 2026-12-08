@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Release Build Provenance Attestations**: Added `actions/attest-build-provenance` to `.github/workflows/release.yml` to cryptographically attest release archives and compiled `.dll` binaries from `cuisinart0/improved-bots`.
 
+### Changed
+- **Auto-Deconstruct Empty Ammo Boxes**: Now only sweeps and marks eligible empty turret ammo boxes for deconstruction (`Item.DeconstructItems`) without assigning bots directly, leaving them for bots with the vanilla **Deconstruct Items** (`deconstructitems`) order to handle.
+
 ## [0.2.4] - 2026-12-07
 
 ### Changed

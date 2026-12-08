@@ -119,7 +119,7 @@
   <improvedbots.scooter.settings.mindistance>Min. odległość skutera botów</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>Minimalna odległość od łodzi podwodnej (w metrach), zanim boty będą mogły używać skuterów podwodnych.</improvedbots.scooter.settings.mindistance.tooltip>
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Automatycznie dekonstruuj puste skrzynki z amunicją</improvedbots.autodeconstruct.settings.emptyammoboxes>
-  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Po włączeniu bezczynne boty automatycznie przenoszą puste skrzynki z amunicją wieżyczek do dostępnego dekonstruktora i je dekonstruują.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Po włączeniu puste skrzynki z amunicją wieżyczek są automatycznie oznaczane do dekonstrukcji, aby boty z rozkazem sprzątania/dekonstrukcji mogły je zdekonstruować.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Automatycznie dekonstruuj puste skrzynie dostawcze</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Po włączeniu puste skrzynie dostawcze przedmiotów są automatycznie oznaczane do dekonstrukcji, aby boty z rozkazem sprzątania/dekonstrukcji mogły je zdekontruować.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

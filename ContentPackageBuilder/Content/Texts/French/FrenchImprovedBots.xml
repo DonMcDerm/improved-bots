@@ -119,7 +119,7 @@
   <improvedbots.scooter.settings.mindistance>Distance min. du scooter des bots</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>Distance minimale du sous-marin (en mètres) avant que les bots soient autorisés à utiliser un scooter sous-marin.</improvedbots.scooter.settings.mindistance.tooltip>
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Déconstruire les caisses de munitions vides</improvedbots.autodeconstruct.settings.emptyammoboxes>
-  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Une fois activé, les bots inactifs déplacent automatiquement les caisses de munitions de tourelle vides vers un déconstructeur disponible et les déconstruisent.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Une fois activé, les caisses de munitions de tourelle vides sont automatiquement marquées pour déconstruction afin que les bots ayant l'ordre de nettoyage/déconstruction les déconstruisent.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Déconstruire les caisses de livraison vides</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Une fois activé, les caisses de livraison d'objets vides sont automatiquement marquées pour déconstruction afin que les bots ayant l'ordre de nettoyage/déconstruction les déconstruisent.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

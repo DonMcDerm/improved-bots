@@ -119,7 +119,7 @@
   <improvedbots.scooter.settings.mindistance>Bot-Scooter-Mindestabstand</improvedbots.scooter.settings.mindistance>
   <improvedbots.scooter.settings.mindistance.tooltip>Mindestabstand vom U-Boot (in Metern), ab dem Bots Tauchscooter benutzen dürfen.</improvedbots.scooter.settings.mindistance.tooltip>
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Leere Munitionskisten automatisch zerlegen</improvedbots.autodeconstruct.settings.emptyammoboxes>
-  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Wenn aktiviert, bringen untätige Bots leere Geschütz-Munitionskisten automatisch zu einem verfügbaren Zerleger und zerlegen sie.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
+  <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Wenn aktiviert, werden leere Geschütz-Munitionskisten automatisch zum Zerlegen markiert, sodass Bots mit dem Aufräum-/Zerlegen-Befehl sie zerlegen.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Leere Lieferkisten automatisch zerlegen</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Wenn aktiviert, werden leere Gegenstands-Lieferkisten automatisch zum Zerlegen markiert, sodass Bots mit dem Aufräum-/Zerlegen-Befehl sie zerlegen.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

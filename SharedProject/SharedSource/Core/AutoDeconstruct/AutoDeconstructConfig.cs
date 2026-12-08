@@ -1,5 +1,3 @@
-using System;
-
 namespace ImprovedBots.Core.AutoDeconstruct;
 
 /// <summary>
@@ -11,5 +9,4 @@ public static class AutoDeconstructConfig
     public const bool DefaultDeconstructDeliveryCrates = false;
 
     public const float ScanIntervalSeconds = 2.0f;
-    public const float FailureCooldownSeconds = 10.0f;
 }
