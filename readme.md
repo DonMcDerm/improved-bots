@@ -32,7 +32,7 @@ An independent setting (**Restrict Bot Scooters Near Sub**, enabled by default, 
 
 ### Auto-Deconstruct Empty Ammo Boxes & Delivery Crates
 
-Two optional checkboxes under **Settings → Mod Settings → ImprovedBots** (**Auto-Deconstruct Empty Ammo Boxes** and **Auto-Deconstruct Delivery Crates**) automatically mark eligible empty turret ammo boxes and empty item delivery crates for deconstruction so bots with the deconstruct/cleanup order handle them. Cargo mission crates and non-empty crates are always left untouched.
+Two optional checkboxes under **Settings → Mod Settings → ImprovedBots** (**Auto-Deconstruct Empty Ammo Boxes** and **Auto-Deconstruct Delivery Crates**) automatically mark eligible empty turret ammo boxes, store delivery crates (even if they still contain items; their contents are safely ejected by the Deconstructor), and empty delivery crates for deconstruction so bots with the deconstruct/cleanup order handle them. Regular non-empty storage crates and cargo mission crates are always left untouched.
 
 ![Config Screen](docs/images/config-screen.png)
 

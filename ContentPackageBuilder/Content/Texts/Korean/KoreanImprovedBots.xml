@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>빈 탄약 상자 자동 분해</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>활성화하면 빈 포탑 탄약 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>빈 배송 상자 자동 분해</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>활성화하면 빈 아이템 배송 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>활성화하면 상점 배송 상자(아이템이 남아 있어도)와 빈 배송 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

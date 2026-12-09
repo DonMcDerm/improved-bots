@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>自动拆解空弹药箱</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>启用后，空的炮塔弹药箱会自动标记为拆解，以便拥有清理/拆解指令的AI船员前去拆解。</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>自动拆解空送货箱</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>启用后，空的物品送货箱会自动标记为拆解，以便拥有清理/拆解指令的AI船员前去拆解。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>启用后，商店送货箱（即使里面仍有物品）以及空的送货箱会自动标记为拆解，以便拥有清理/拆解指令的AI船员前去拆解。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

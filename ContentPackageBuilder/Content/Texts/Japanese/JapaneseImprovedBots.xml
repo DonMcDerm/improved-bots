@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>空の弾薬箱を自動分解</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>有効にすると、空のタレット弾薬箱が自動的に分解対象としてマークされ、片付け／分解指示を持つボットが分解するようになります。</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>空の配送クレートを自動分解</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>有効にすると、空のアイテム配送クレートが自動的に分解対象としてマークされ、片付け／分解指示を持つボットが分解するようになります。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>有効にすると、ショップの配送クレート（中身が残っている場合でも）および空の配送クレートが自動的に分解対象としてマークされ、片付け／分解指示を持つボットが分解するようになります。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

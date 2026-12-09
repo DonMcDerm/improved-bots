@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Auto-Deconstruct Empty Ammo Boxes**: Now only sweeps and marks eligible empty turret ammo boxes for deconstruction (`Item.DeconstructItems`) without assigning bots directly, leaving them for bots with the vanilla **Deconstruct Items** (`deconstructitems`) order to handle.
+- **Auto-Deconstruct Delivery Crates**: Now also marks store-delivered crates (`CampaignMode.InteractionType.Cargo`) for deconstruction even when they still contain items (while leaving regular non-empty storage crates and cargo mission crates untouched).
 
 ## [0.2.4] - 2026-12-07
 

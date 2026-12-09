@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Leere Munitionskisten automatisch zerlegen</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Wenn aktiviert, werden leere Geschütz-Munitionskisten automatisch zum Zerlegen markiert, sodass Bots mit dem Aufräum-/Zerlegen-Befehl sie zerlegen.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Leere Lieferkisten automatisch zerlegen</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Wenn aktiviert, werden leere Gegenstands-Lieferkisten automatisch zum Zerlegen markiert, sodass Bots mit dem Aufräum-/Zerlegen-Befehl sie zerlegen.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Wenn aktiviert, werden Laden-Lieferkisten (auch wenn sie noch Gegenstände enthalten) und leere Lieferkisten automatisch zum Zerlegen markiert, sodass Bots mit dem Aufräum-/Zerlegen-Befehl sie zerlegen.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

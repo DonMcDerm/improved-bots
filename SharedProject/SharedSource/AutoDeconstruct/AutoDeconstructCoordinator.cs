@@ -9,8 +9,9 @@ using ImprovedBots.Scheduling;
 namespace ImprovedBots.AutoDeconstruct;
 
 /// <summary>
-/// Periodically scans for empty ammo boxes and empty item delivery crates aboard the crew's submarine
-/// and marks them in <see cref="Item.DeconstructItems"/> for deconstruction when enabled in settings.
+/// Periodically scans for empty ammo boxes, empty item delivery crates, and store-delivered crates
+/// (even when non-empty) aboard the crew's submarine and marks them in <see cref="Item.DeconstructItems"/>
+/// for deconstruction when enabled in settings.
 /// </summary>
 public static class AutoDeconstructCoordinator
 {
@@ -18,6 +19,7 @@ public static class AutoDeconstructCoordinator
 
     private static readonly object StateLock = new();
     private static readonly HashSet<ushort> AutoMarkedItemIds = new();
+    private static readonly HashSet<ushort> StoreDeliveryCrateIds = new();
 
     private static IDisposable? _scheduledTask;
     private static bool _initialized;
@@ -68,6 +70,7 @@ public static class AutoDeconstructCoordinator
         lock (StateLock)
         {
             UnmarkAllAutoMarkedItemsLocked();
+            StoreDeliveryCrateIds.Clear();
         }
     }
 
@@ -161,6 +164,24 @@ public static class AutoDeconstructCoordinator
                 AutoMarkedItemIds.Remove(deadIds[i]);
             }
         }
+
+        if (StoreDeliveryCrateIds.Count > 0)
+        {
+            var deadIds = new List<ushort>();
+            foreach (ushort id in StoreDeliveryCrateIds)
+            {
+                if (Entity.FindEntityByID(id) is not Item it ||
+                    it.Removed ||
+                    (it.GetRootInventoryOwner() is Character owner && !owner.IsBot))
+                {
+                    deadIds.Add(id);
+                }
+            }
+            for (int i = 0; i < deadIds.Count; i++)
+            {
+                StoreDeliveryCrateIds.Remove(deadIds[i]);
+            }
+        }
     }
 
     private static void UnmarkAllAutoMarkedItemsLocked()
@@ -227,8 +248,12 @@ public static class AutoDeconstructCoordinator
                 if (!allowedSubs.Contains(indexed.Submarine)) { continue; }
                 var item = indexed.Item;
                 if (!seenIds.Add(item.ID)) { continue; }
-                if (IsEmptyDeliveryCrate(item) && IsCommonDeconstructEligible(item))
+                if (IsDeliveryCrate(item) && IsCommonDeconstructEligible(item))
                 {
+                    if (item.CampaignInteractionType == CampaignMode.InteractionType.Cargo)
+                    {
+                        StoreDeliveryCrateIds.Add(item.ID);
+                    }
                     results.Add(item);
                 }
             }
@@ -240,11 +265,23 @@ public static class AutoDeconstructCoordinator
     private static bool IsEmptyAmmoBox(Item item) =>
         item.HasTag(AmmoBoxTag) && item.Condition <= 0f;
 
-    private static bool IsEmptyDeliveryCrate(Item item) =>
-        item.HasTag(Tags.Crate) &&
-        item.HasTag(Tags.AllowCleanup) &&
-        !item.HasTag(Tags.CargoMissionItem) &&
-        (item.OwnInventory == null || item.OwnInventory.IsEmpty());
+    private static bool IsDeliveryCrate(Item item)
+    {
+        if (!item.HasTag(Tags.Crate) ||
+            !item.HasTag(Tags.AllowCleanup) ||
+            item.HasTag(Tags.CargoMissionItem))
+        {
+            return false;
+        }
+
+        if (item.CampaignInteractionType == CampaignMode.InteractionType.Cargo ||
+            StoreDeliveryCrateIds.Contains(item.ID))
+        {
+            return true;
+        }
+
+        return item.OwnInventory == null || item.OwnInventory.IsEmpty();
+    }
 
     private static bool IsCommonDeconstructEligible(Item item)
     {

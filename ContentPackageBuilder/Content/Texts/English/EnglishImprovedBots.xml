@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Auto-Deconstruct Empty Ammo Boxes</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>When enabled, empty turret ammo boxes are automatically marked for deconstruction so bots with the cleanup/deconstruct order will deconstruct them.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Auto-Deconstruct Delivery Crates</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>When enabled, empty item delivery crates are automatically marked for deconstruction so bots with the cleanup/deconstruct order will deconstruct them.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>When enabled, store delivery crates (even if they still contain items) and empty delivery crates are automatically marked for deconstruction so bots with the cleanup/deconstruct order will deconstruct them.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

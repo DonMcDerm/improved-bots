@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Déconstruire les caisses de munitions vides</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Une fois activé, les caisses de munitions de tourelle vides sont automatiquement marquées pour déconstruction afin que les bots ayant l'ordre de nettoyage/déconstruction les déconstruisent.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Déconstruire les caisses de livraison vides</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Une fois activé, les caisses de livraison d'objets vides sont automatiquement marquées pour déconstruction afin que les bots ayant l'ordre de nettoyage/déconstruction les déconstruisent.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Une fois activé, les caisses de livraison du magasin (même si elles contiennent encore des objets) et les caisses de livraison vides sont automatiquement marquées pour déconstruction afin que les bots ayant l'ordre de nettoyage/déconstruction les déconstruisent.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

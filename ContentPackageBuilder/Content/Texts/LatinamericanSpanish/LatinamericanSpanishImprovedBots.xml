@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Desconstruir cajas de munición vacías</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Si está activado, las cajas de munición de torreta vacías se marcan automáticamente para desconstrucción para que los bots con la orden de limpieza/desconstrucción las desconstruyan.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Desconstruir cajas de entrega vacías</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Si está activado, las cajas de entrega de objetos vacías se marcan automáticamente para desconstrucción para que los bots con la orden de limpieza/desconstrucción las desconstruyan.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Si está activado, las cajas de entrega de la tienda (aunque aún contengan objetos) y las cajas de entrega vacías se marcan automáticamente para desconstrucción para que los bots con la orden de limpieza/desconstrucción las desconstruyan.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

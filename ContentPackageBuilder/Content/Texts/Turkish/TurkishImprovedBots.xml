@@ -121,5 +121,5 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes>Boş Mühimmat Kutularını Otomatik Parçala</improvedbots.autodeconstruct.settings.emptyammoboxes>
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Etkinleştirildiğinde, boş taret mühimmat kutuları otomatik olarak parçalanmak üzere işaretlenir; böylece temizlik/parçalama emri olan botlar onları parçalar.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Boş Teslimat Kasalarını Otomatik Parçala</improvedbots.autodeconstruct.settings.deliverycrates>
-  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Etkinleştirildiğinde, boş eşya teslimat kasaları otomatik olarak parçalanmak üzere işaretlenir; böylece temizlik/parçalama emri olan botlar onları parçalar.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Etkinleştirildiğinde, mağaza teslimat kasaları (içlerinde hâlâ eşya olsa bile) ve boş teslimat kasaları otomatik olarak parçalanmak üzere işaretlenir; böylece temizlik/parçalama emri olan botlar onları parçalar.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
 </infotexts>

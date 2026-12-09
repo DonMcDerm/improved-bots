@@ -34,6 +34,15 @@ internal static class AutoDeconstructScenarios
             RequiredSub = DeconstructorSub,
             Run = DeconstructDeliveryCrate
         });
+
+        GameTestRegistry.Register(new GameTest
+        {
+            Name = "autodeconstruct.store_crate",
+            Description = "When enabled, store-delivered crates are auto-marked for deconstruction even while non-empty, preserving their contents, while regular non-empty storage crates remain unmarked.",
+            TimeoutSeconds = 45f,
+            RequiredSub = DeconstructorSub,
+            Run = DeconstructStoreCrate
+        });
     }
 
     private static IEnumerable<GameTestWait?> DeconstructEmptyAmmoBox(GameTestContext ctx)
@@ -145,6 +154,71 @@ internal static class AutoDeconstructScenarios
 
         ctx.Assert(!filledCrate.Removed, "Non-empty crate must not be deconstructed.");
         ctx.Assert(!missionCrate.Removed, "Cargo mission crate must not be deconstructed.");
+    }
+
+    private static IEnumerable<GameTestWait?> DeconstructStoreCrate(GameTestContext ctx)
+    {
+        ctx.RequireRunningRound();
+        var sub = Submarine.MainSub!;
+        var decon = FindDeconstructor(ctx, sub);
+        var spawnHull = decon.Item.CurrentHull ?? Hull.HullList.FirstOrDefault(h => h.Submarine == sub);
+        ctx.Assert(spawnHull != null, "No hull found near deconstructor.");
+
+        var getBot = ctx.SpawnCrewBot("AutoDeconStoreCrateBot", spawnHull!.WorldPosition);
+        yield return GameTestWait.Until(() => getBot() != null, 10f, "spawn crew bot");
+
+        var storeCrateRef = ctx.SpawnItem("metalcrate", spawnHull.WorldPosition);
+        var storageCrateRef = ctx.SpawnItem("metalcrate", spawnHull.WorldPosition);
+        yield return GameTestWait.Until(
+            () => storeCrateRef.IsSpawned && storageCrateRef.IsSpawned,
+            10f,
+            "spawn crates");
+
+        var storeCrate = storeCrateRef.Value!;
+        var storageCrate = storageCrateRef.Value!;
+
+        var storeWrenchRef = ctx.SpawnItem("wrench", storeCrate.OwnInventory!);
+        var storageWrenchRef = ctx.SpawnItem("wrench", storageCrate.OwnInventory!);
+        yield return GameTestWait.Until(
+            () => storeWrenchRef.IsSpawned && storageWrenchRef.IsSpawned,
+            10f,
+            "spawn items inside crates");
+
+        var storeWrench = storeWrenchRef.Value!;
+        var storageWrench = storageWrenchRef.Value!;
+
+        storeCrate.AssignCampaignInteractionType(CampaignMode.InteractionType.Cargo);
+
+        AutoDeconstructSettings.SetDeconstructEmptyAmmoBoxesForTesting(false);
+        AutoDeconstructSettings.SetDeconstructDeliveryCratesForTesting(true);
+        ctx.OnCleanup(() =>
+        {
+            AutoDeconstructSettings.SetDeconstructEmptyAmmoBoxesForTesting(null);
+            AutoDeconstructSettings.SetDeconstructDeliveryCratesForTesting(null);
+        });
+
+        ItemIndex.Rebuild();
+
+        yield return GameTestWait.Until(
+            () => Item.DeconstructItems.Contains(storeCrate),
+            10f,
+            "store delivery crate auto-marked for deconstruction");
+
+        ctx.Assert(!Item.DeconstructItems.Contains(storageCrate), "Regular non-empty storage crate must not be marked for deconstruction.");
+
+        var bot = getBot()!;
+        var deconOrderPrefab = OrderPrefab.Prefabs["deconstructitems".ToIdentifier()];
+        ctx.Assert(deconOrderPrefab != null, "deconstructitems order prefab not found.");
+        bot.SetOrder(new Order(deconOrderPrefab!, Identifier.Empty, null, orderGiver: null).WithManualPriority(CharacterInfo.HighestManualOrderPriority), isNewOrder: true, speak: false);
+
+        yield return GameTestWait.Until(
+            () => storeCrate.Removed,
+            35f,
+            "store delivery crate deconstructed by deconstructitems order");
+
+        ctx.Assert(!storeWrench.Removed, "Item inside store delivery crate must be preserved by the deconstructor.");
+        ctx.Assert(!storageCrate.Removed, "Regular non-empty storage crate must not be deconstructed.");
+        ctx.Assert(!storageWrench.Removed, "Item inside regular storage crate must not be removed.");
     }
 
     private static Deconstructor FindDeconstructor(GameTestContext ctx, Submarine sub)
