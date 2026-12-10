@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Added
 - **Loot**: Tag individual off-sub items (loose, or inside open containers/corpse inventories) via **Shift + Middle Click** → **Loot this**, assign bots as **Looters** from Extended Commands, and have them multi-trip gather tagged loot into bags/pockets/hands, drop it on the sub floor, and stay on standby. Includes crew-list badge, inventory-slot mark icon, floating world indicators, configurable **Loot Range**, and mutual exclusion with Away Team / Loot Corpses. Whole containers and corpses are not taggable.
+- **Mod Settings section headers**: Localized section headers for **Loot**, **Loot Corpses**, **Diving Scooter Safety**, and **Auto-Deconstruct** in **Settings → Mod Settings → ImprovedBots**.
 - **Release Build Provenance Attestations**: Added `actions/attest-build-provenance` to `.github/workflows/release.yml` to cryptographically attest release archives and compiled `.dll` binaries from `cuisinart0/improved-bots`.
 
 ### Changed
@@ -65,7 +68,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Localization**: Full `<infotexts>` translations across all 13 official Barotrauma languages.
 - **Build & Release Tooling**: `mise` task runner, automated GitHub Releases, and Steam Workshop publishing pipeline.
 
-[Unreleased]: https://github.com/cuisinart0/improved-bots/compare/0.2.4...HEAD
+[Unreleased]: https://github.com/cuisinart0/improved-bots/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/cuisinart0/improved-bots/compare/0.2.5...0.3.0
+[0.2.5]: https://github.com/cuisinart0/improved-bots/compare/0.2.4...0.2.5
 [0.2.4]: https://github.com/cuisinart0/improved-bots/compare/0.2.3...0.2.4
 [0.2.3]: https://github.com/cuisinart0/improved-bots/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/cuisinart0/improved-bots/compare/0.2.1...0.2.2

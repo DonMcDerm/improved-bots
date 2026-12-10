@@ -1,5 +1,6 @@
 using System;
 using ImprovedBots.Core.Loot;
+using ImprovedBots.Settings;
 using Barotrauma;
 using Barotrauma.Networking;
 using Barotrauma.Plugins;
@@ -12,6 +13,7 @@ namespace ImprovedBots.Loot;
 /// </summary>
 public static class LootSettings
 {
+    public static readonly Identifier HeaderSettingId = "improvedbots.header.loot".ToIdentifier();
     public static readonly Identifier RangeSettingId = "improvedbots.loot.range".ToIdentifier();
 
     private static ISettingsService? _settingsService;
@@ -32,6 +34,11 @@ public static class LootSettings
 
         _settingsService = PluginServiceProvider.GetService<ISettingsService>();
         if (_settingsService == null) { return; }
+
+        HeaderSetting.Register(
+            _settingsService,
+            HeaderSettingId,
+            TextManager.Get("improvedbots.settings.header.loot"));
 
         var existing = _settingsService.RetrieveSetting<FloatSetting>(RangeSettingId);
         if (existing != null)

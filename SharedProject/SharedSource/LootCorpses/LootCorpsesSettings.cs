@@ -1,5 +1,6 @@
 using System;
 using ImprovedBots.Core.LootCorpses;
+using ImprovedBots.Settings;
 using Barotrauma;
 using Barotrauma.Networking;
 using Barotrauma.Plugins;
@@ -12,6 +13,7 @@ namespace ImprovedBots.LootCorpses;
 /// </summary>
 public static class LootCorpsesSettings
 {
+    public static readonly Identifier HeaderSettingId = "improvedbots.header.lootcorpses".ToIdentifier();
     public static readonly Identifier RangeSettingId = "improvedbots.lootcorpses.range".ToIdentifier();
     public static readonly Identifier UseScooterSettingId = "improvedbots.lootcorpses.usescooter".ToIdentifier();
 
@@ -38,6 +40,11 @@ public static class LootCorpsesSettings
 
         _settingsService = PluginServiceProvider.GetService<ISettingsService>();
         if (_settingsService == null) { return; }
+
+        HeaderSetting.Register(
+            _settingsService,
+            HeaderSettingId,
+            TextManager.Get("improvedbots.settings.header.lootcorpses"));
 
         var existing = _settingsService.RetrieveSetting<FloatSetting>(RangeSettingId);
         if (existing != null)

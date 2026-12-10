@@ -1,4 +1,5 @@
 using ImprovedBots.Core.AutoDeconstruct;
+using ImprovedBots.Settings;
 using Barotrauma;
 using Barotrauma.Plugins;
 
@@ -10,6 +11,7 @@ namespace ImprovedBots.AutoDeconstruct;
 /// </summary>
 public static class AutoDeconstructSettings
 {
+    public static readonly Identifier HeaderSettingId = "improvedbots.header.autodeconstruct".ToIdentifier();
     public static readonly Identifier EmptyAmmoBoxesSettingId = "improvedbots.autodeconstruct.emptyammoboxes".ToIdentifier();
     public static readonly Identifier DeliveryCratesSettingId = "improvedbots.autodeconstruct.deliverycrates".ToIdentifier();
 
@@ -33,6 +35,11 @@ public static class AutoDeconstructSettings
 
         _settingsService = PluginServiceProvider.GetService<ISettingsService>();
         if (_settingsService == null) { return; }
+
+        HeaderSetting.Register(
+            _settingsService,
+            HeaderSettingId,
+            TextManager.Get("improvedbots.settings.header.autodeconstruct"));
 
         var existingAmmo = _settingsService.RetrieveSetting<BooleanSetting>(EmptyAmmoBoxesSettingId);
         if (existingAmmo != null)

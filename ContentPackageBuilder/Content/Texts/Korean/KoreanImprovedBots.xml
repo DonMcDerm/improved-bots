@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>가져온 전리품을 내려놓은 뒤 일반 임무로 복귀하겠습니다.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>더 이상 노획할 것이 없습니다.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>잠수복과 산소 없이는 밖으로 나가 노획할 수 없습니다.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>노획</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>시체 노획</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>수중 스쿠터 안전</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>자동 분해</improvedbots.settings.header.autodeconstruct>
 </infotexts>

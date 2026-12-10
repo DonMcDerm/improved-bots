@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>Liefere Beute noch ab und nehme dann normale Aufgaben wieder auf.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>Nichts mehr zum Plündern übrig.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>Kann ohne Taucheranzug und Sauerstoff nicht zum Plündern hinausgehen.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>Plündern</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>Leichen plündern</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>Tauchscooter-Sicherheit</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>Automatisches Zerlegen</improvedbots.settings.header.autodeconstruct>
 </infotexts>

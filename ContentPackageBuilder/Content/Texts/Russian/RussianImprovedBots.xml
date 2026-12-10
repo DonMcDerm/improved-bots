@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>Заканчиваю выгрузку добычи и возвращаюсь к обычным обязанностям.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>Больше нечего собирать.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>Не могу выйти за добычей без скафандра и кислорода.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>Мародёрство</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>Обыск трупов</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>Безопасность скутеров</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>Авторазборка</improvedbots.settings.header.autodeconstruct>
 </infotexts>

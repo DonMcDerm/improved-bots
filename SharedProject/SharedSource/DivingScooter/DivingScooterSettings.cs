@@ -1,5 +1,6 @@
 using System;
 using ImprovedBots.Core.DivingScooter;
+using ImprovedBots.Settings;
 using Barotrauma;
 using Barotrauma.Plugins;
 using Microsoft.Xna.Framework;
@@ -14,6 +15,7 @@ public static class DivingScooterSettings
 {
     public const float MinSubClearanceMeters = DivingScooterConfig.DefaultMinSubClearanceMeters;
     public const float MinSubClearanceDisplayUnits = DivingScooterConfig.MinSubClearanceDisplayUnits;
+    public static readonly Identifier HeaderSettingId = "improvedbots.header.divingscooter".ToIdentifier();
     public static readonly Identifier RestrictNearSubSettingId = "improvedbots.scooter.restrictnearsub".ToIdentifier();
     public static readonly Identifier MinDistanceSettingId = "improvedbots.scooter.mindistance".ToIdentifier();
 
@@ -39,6 +41,11 @@ public static class DivingScooterSettings
 
         _settingsService = PluginServiceProvider.GetService<ISettingsService>();
         if (_settingsService == null) { return; }
+
+        HeaderSetting.Register(
+            _settingsService,
+            HeaderSettingId,
+            TextManager.Get("improvedbots.settings.header.divingscooter"));
 
         var existing = _settingsService.RetrieveSetting<BooleanSetting>(RestrictNearSubSettingId);
         if (existing != null)

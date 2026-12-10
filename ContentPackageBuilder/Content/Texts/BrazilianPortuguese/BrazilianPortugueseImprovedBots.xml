@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>Finalizando entrega do saque antes de retomar tarefas normais.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>Não resta nada para saquear.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>Não posso sair para saquear sem traje de mergulho e oxigênio.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>Saquear</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>Saquear Corpos</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>Segurança do Scooter de Mergulho</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>Desconstrução Automática</improvedbots.settings.header.autodeconstruct>
 </infotexts>

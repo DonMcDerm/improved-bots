@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>放下戰利品後就恢復常規工作。</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>沒有東西可搜刮了。</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>沒有潛水服和氧氣，無法出艙搜刮。</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>搜刮</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>搜刮屍體</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>推進器安全</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>自動拆解</improvedbots.settings.header.autodeconstruct>
 </infotexts>

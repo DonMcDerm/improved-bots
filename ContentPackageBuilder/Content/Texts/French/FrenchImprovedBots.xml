@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>Je finis de déposer le butin avant de reprendre mes tâches normales.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>Plus rien à piller.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>Impossible de sortir piller sans combinaison de plongée et oxygène.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>Pillage</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>Pillage des Cadavres</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>Sécurité des Scooters Sous-marins</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>Déconstruction Automatique</improvedbots.settings.header.autodeconstruct>
 </infotexts>

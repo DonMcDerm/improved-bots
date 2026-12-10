@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>Finishing loot drop-off, then resuming normal duties.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>Nothing left to loot.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>Cannot go outside to loot without a diving suit and oxygen.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>Loot</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>Loot Corpses</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>Diving Scooter Safety</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>Auto-Deconstruct</improvedbots.settings.header.autodeconstruct>
 </infotexts>

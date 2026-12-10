@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>Terminando de dejar el botín antes de volver a mis tareas normales.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>No queda nada por saquear.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>No puedo salir a saquear sin un traje de buceo y oxígeno.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>Saquear</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>Saquear Cadáveres</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>Seguridad del Scooter Submarino</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>Desconstrucción Automática</improvedbots.settings.header.autodeconstruct>
 </infotexts>

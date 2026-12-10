@@ -36,6 +36,9 @@ public partial class Plugin : IBarotraumaPlugin
         AutoBuildRegistry.Init();
         AutoBuildNetworking.Init();
         AutoBuildCoordinator.Init();
+        LootSettings.Init();
+        LootNetworking.Init();
+        LootCoordinator.Init();
         LootCorpsesSettings.Init();
         LootCorpsesNetworking.Init();
         LootCorpsesCoordinator.Init();
@@ -43,9 +46,6 @@ public partial class Plugin : IBarotraumaPlugin
         DivingScooterVanillaPatches.Apply();
         AutoDeconstructSettings.Init();
         AutoDeconstructCoordinator.Init();
-        LootSettings.Init();
-        LootNetworking.Init();
-        LootCoordinator.Init();
 
 #if DEBUG
         _debugBridge = new DebugBridge();

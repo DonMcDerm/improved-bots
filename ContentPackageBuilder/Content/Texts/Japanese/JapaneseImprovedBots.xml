@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>回収品を降ろしてから通常任務に戻ります。</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>もう回収するものがありません。</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>潜水服と酸素がないため、外に出て回収できません。</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>回収</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>死体の漁り</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>スクーター安全制限</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>自動分解</improvedbots.settings.header.autodeconstruct>
 </infotexts>

@@ -137,4 +137,8 @@
   <improvedbots.loot.chat.unassigned>Ganimeti bıraktıktan sonra normal görevlerime dönüyorum.</improvedbots.loot.chat.unassigned>
   <improvedbots.loot.chat.nothingleft>Yağmalanacak bir şey kalmadı.</improvedbots.loot.chat.nothingleft>
   <improvedbots.loot.chat.nodivinggear>Dalış kıyafeti ve oksijen olmadan yağmalamak için dışarı çıkamam.</improvedbots.loot.chat.nodivinggear>
+  <improvedbots.settings.header.loot>Yağma</improvedbots.settings.header.loot>
+  <improvedbots.settings.header.lootcorpses>Ceset Yağması</improvedbots.settings.header.lootcorpses>
+  <improvedbots.settings.header.divingscooter>Dalış Scooter Güvenliği</improvedbots.settings.header.divingscooter>
+  <improvedbots.settings.header.autodeconstruct>Otomatik Parçalama</improvedbots.settings.header.autodeconstruct>
 </infotexts>
