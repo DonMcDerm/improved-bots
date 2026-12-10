@@ -15,10 +15,20 @@ public sealed class AutoBuildEntry
     };
 
     public string PrefabId { get; set; } = string.Empty;
+    /// <summary>
+    /// Optional specific <c>FabricationRecipe.RecipeHash</c> variant (0 = legacy/default first recipe for <see cref="PrefabId"/>).
+    /// </summary>
+    public uint RecipeHash { get; set; }
     public int MinCount { get; set; }
     public int? MaxCount { get; set; }
     public bool IncludeEquipped { get; set; }
     public bool ReplaceLowerQuality { get; set; }
+
+    /// <summary>
+    /// Unique rule key combining <see cref="PrefabId"/> and <see cref="RecipeHash"/> so multiple
+    /// recipe variants of the same item (e.g. Fuel Rod vs Recycle Fuel Rod) can coexist in a config.
+    /// </summary>
+    public string EntryKey => BuildEntryKey(PrefabId, RecipeHash);
 
     public AutoBuildEntry()
     {
@@ -29,14 +39,22 @@ public sealed class AutoBuildEntry
         int minCount = 0,
         int? maxCount = null,
         bool includeEquipped = false,
-        bool replaceLowerQuality = false)
+        bool replaceLowerQuality = false,
+        uint recipeHash = 0)
     {
         PrefabId = NormalizeId(prefabId);
+        RecipeHash = recipeHash;
         MinCount = minCount;
         MaxCount = maxCount;
         IncludeEquipped = includeEquipped;
         ReplaceLowerQuality = replaceLowerQuality;
         Normalize();
+    }
+
+    public static string BuildEntryKey(string? prefabId, uint recipeHash)
+    {
+        string id = NormalizeId(prefabId);
+        return recipeHash == 0 ? id : $"{id}#{recipeHash}";
     }
 
     public static string NormalizeId(string? id) =>
@@ -51,6 +69,7 @@ public sealed class AutoBuildEntry
 
         if (!isCraftable)
         {
+            RecipeHash = 0;
             MinCount = 0;
             ReplaceLowerQuality = false;
         }
@@ -73,6 +92,7 @@ public sealed class AutoBuildEntry
     public AutoBuildEntry Clone() => new()
     {
         PrefabId = PrefabId,
+        RecipeHash = RecipeHash,
         MinCount = MinCount,
         MaxCount = MaxCount,
         IncludeEquipped = IncludeEquipped,

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ImprovedBots.Core.AutoBuild;
 using ImprovedBots.Loadout;
 using Barotrauma;
@@ -165,7 +166,8 @@ public sealed class AutoBuildObjective : AIObjective
         }
 
         var allowedSubs = AutoBuildHelpers.GetAllowedSubmarines(character.TeamID);
-        if (!AutoBuildHelpers.IsSubmarineBotEligible(character, allowedSubs))
+        var machineSubs = AutoBuildHelpers.GetMachineSubmarines(allowedSubs, character.TeamID);
+        if (!AutoBuildHelpers.IsSubmarineBotEligible(character, machineSubs))
         {
             AutoBuildCoordinator.DetachBotFromJob(job.Id, abortIfUnstarted: true);
             ClearJob();
@@ -188,10 +190,13 @@ public sealed class AutoBuildObjective : AIObjective
                 break;
             case AutoBuildJobPhase.CollectingOutput:
             case AutoBuildJobPhase.StoringOutput:
-                ActCollectAndStoreOutput(job, allowedSubs);
+                ActCollectAndStoreOutput(job, allowedSubs, machineSubs);
                 break;
             case AutoBuildJobPhase.DeconstructingItem:
                 ActDeconstructItem(job, allowedSubs);
+                break;
+            case AutoBuildJobPhase.WaitingForDeconstructor:
+                ActWaitForDeconstructor(job);
                 break;
             default:
                 ClearJob();
@@ -268,7 +273,11 @@ public sealed class AutoBuildObjective : AIObjective
         // If carrying items and no uncarried items remain (or none are within reach), head to the fabricator.
         if (uncarried.Count == 0)
         {
-            NavigateTo(fab.Item, null, () => AbortJob(job));
+            NavigateTo(fab.Item, null, () =>
+            {
+                AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, fab.Item.ID, Timing.TotalTimeUnpaused);
+                AbortJob(job);
+            });
             return;
         }
 
@@ -279,7 +288,11 @@ public sealed class AutoBuildObjective : AIObjective
                 return;
             }
 
-            NavigateTo(fab.Item, null, () => AbortJob(job));
+            NavigateTo(fab.Item, null, () =>
+            {
+                AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, fab.Item.ID, Timing.TotalTimeUnpaused);
+                AbortJob(job);
+            });
             return;
         }
 
@@ -377,12 +390,12 @@ public sealed class AutoBuildObjective : AIObjective
                 return;
             }
 
-            // Drop blocking items on floor to make output room.
+            // Drop blocking non-illegitimate items on floor to make output room (never touch outpost-owned items).
             var items = new List<Item>(fab.OutputContainer.Inventory.AllItemsMod);
             for (int i = items.Count - 1; i >= 0; i--)
             {
                 var blocking = items[i];
-                if (blocking != null && !blocking.Removed)
+                if (blocking != null && !blocking.Removed && !blocking.Illegitimate)
                 {
                     blocking.Drop(character, createNetworkEvent: true);
                     if (fab.OutputContainer.Inventory.CanProbablyBePut(recipe.TargetItem, recipe.OutCondition * recipe.TargetItem.Health))
@@ -390,6 +403,12 @@ public sealed class AutoBuildObjective : AIObjective
                         break;
                     }
                 }
+            }
+
+            if (!fab.OutputContainer.Inventory.CanProbablyBePut(recipe.TargetItem, recipe.OutCondition * recipe.TargetItem.Health))
+            {
+                AbortJob(job);
+                return;
             }
         }
 
@@ -443,7 +462,7 @@ public sealed class AutoBuildObjective : AIObjective
             string msg = Localization.GetFormatted("improvedbots.autobuild.chat.upgrading", ("[itemname]", itemName)).Value;
             if (!string.IsNullOrWhiteSpace(msg))
             {
-                character.Speak(msg, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
+                character.Speak(msg, delay: 1f, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
             }
         }
         else
@@ -451,7 +470,7 @@ public sealed class AutoBuildObjective : AIObjective
             string msg = Localization.GetFormatted("improvedbots.autobuild.chat.building", ("[itemname]", itemName)).Value;
             if (!string.IsNullOrWhiteSpace(msg))
             {
-                character.Speak(msg, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
+                character.Speak(msg, delay: 1f, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
             }
         }
     }
@@ -500,7 +519,7 @@ public sealed class AutoBuildObjective : AIObjective
         }
     }
 
-    private void ActCollectAndStoreOutput(AutoBuildJob job, HashSet<Submarine> allowedSubs)
+    private void ActCollectAndStoreOutput(AutoBuildJob job, HashSet<Submarine> allowedSubs, HashSet<Submarine> machineSubs)
     {
         if (job.ProducedItemIds.Count == 0)
         {
@@ -532,7 +551,7 @@ public sealed class AutoBuildObjective : AIObjective
                 if (job.ProducedItemIds.Count == 0)
                 {
                     // Now deconstruct the old lower-quality item
-                    var decons = AutoBuildHelpers.FindOnboardNormalDeconstructors(allowedSubs);
+                    var decons = AutoBuildHelpers.FindOnboardNormalDeconstructors(allowedSubs, machineSubs);
                     var freeDecon = decons.Find(d =>
                         !d.IsActive &&
                         !AutoBuildHelpers.IsSelectedByPlayer(d.Item) &&
@@ -563,7 +582,7 @@ public sealed class AutoBuildObjective : AIObjective
                     job.BotCapabilitySignature,
                     Timing.TotalTimeUnpaused);
 
-                var decons = AutoBuildHelpers.FindOnboardNormalDeconstructors(allowedSubs);
+                var decons = AutoBuildHelpers.FindOnboardNormalDeconstructors(allowedSubs, machineSubs);
                 var freeDecon = decons.Find(d =>
                     !d.IsActive &&
                     !AutoBuildHelpers.IsSelectedByPlayer(d.Item) &&
@@ -654,6 +673,18 @@ public sealed class AutoBuildObjective : AIObjective
         }
 
         Item? suitableContainer = _targetStoreContainer;
+        if (suitableContainer != null &&
+            !suitableContainer.Removed &&
+            (suitableContainer.Submarine == null || !allowedSubs.Contains(suitableContainer.Submarine)))
+        {
+            // Never store crafted/deconstructed items in an outpost cabinet — keep searching for a container on the player's sub.
+            _ignoredContainers.Add(suitableContainer);
+            _targetStoreContainer = null;
+            _findContainerIndex = 0;
+            waiting = true;
+            return false;
+        }
+
         if (suitableContainer == null ||
             suitableContainer.Removed ||
             suitableContainer.Submarine == null ||
@@ -661,7 +692,26 @@ public sealed class AutoBuildObjective : AIObjective
             LoadoutHelpers.IsHullHazardous(suitableContainer.CurrentHull, character) ||
             LoadoutHelpers.HullHasEnemy(suitableContainer.CurrentHull, character))
         {
-            // No storage available: drop next to fabricator/bot
+            // If we're standing in a friendly outpost, carry the item back onto our sub before dropping on the floor.
+            if (character.Submarine == null || !allowedSubs.Contains(character.Submarine))
+            {
+                var homeSub = Submarine.MainSub ?? allowedSubs.FirstOrDefault();
+                var homeHull = homeSub?.GetHulls(alsoFromConnectedSubs: false)
+                    .FirstOrDefault(h => h != null && !LoadoutHelpers.IsHullHazardous(h, character) && !LoadoutHelpers.HullHasEnemy(h, character));
+                if (homeHull != null)
+                {
+                    waiting = true;
+                    NavigateTo(homeHull, null, () =>
+                    {
+                        outItem.Drop(character, createNetworkEvent: true);
+                        _targetStoreContainer = null;
+                        _needBothHands = false;
+                    });
+                    return false;
+                }
+            }
+
+            // No storage available on our sub: drop on our sub floor
             outItem.Drop(character, createNetworkEvent: true);
             _targetStoreContainer = null;
             _needBothHands = false;
@@ -745,7 +795,11 @@ public sealed class AutoBuildObjective : AIObjective
 
         if (!IsWithinReach(machineItem))
         {
-            NavigateTo(machineItem, null, () => AbortJob(job));
+            NavigateTo(machineItem, null, () =>
+            {
+                AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, machineItem.ID, Timing.TotalTimeUnpaused);
+                AbortJob(job);
+            });
             return;
         }
 
@@ -761,8 +815,79 @@ public sealed class AutoBuildObjective : AIObjective
             return;
         }
 
+        bool isOutpostDecon = machineItem.Submarine != null && !allowedSubs.Contains(machineItem.Submarine);
+        if (isOutpostDecon)
+        {
+            job.PreExistingDeconOutputIds.Clear();
+            foreach (var existingOut in decon.OutputContainer.Inventory.AllItemsMod)
+            {
+                if (existingOut != null && !existingOut.Removed)
+                {
+                    job.PreExistingDeconOutputIds.Add(existingOut.ID);
+                }
+            }
+        }
+
         decon.SetActive(true, character, createNetworkEvent: true);
         _needBothHands = false;
+
+        if (isOutpostDecon)
+        {
+            // On an outpost deconstructor, wait for it to finish and haul the materials back onto the player's sub.
+            job.TargetDeconstructItemId = null;
+            job.Phase = AutoBuildJobPhase.WaitingForDeconstructor;
+            return;
+        }
+
+        (character.AIController as HumanAIController)?.ReequipUnequipped();
+        AutoBuildCoordinator.CompleteJob(job.Id);
+        ClearJob();
+    }
+
+    private void ActWaitForDeconstructor(AutoBuildJob job)
+    {
+        var machineItem = Entity.FindEntityByID(job.MachineItemId) as Item;
+        var decon = machineItem?.GetComponent<Deconstructor>();
+        if (decon == null || machineItem!.Removed)
+        {
+            AutoBuildCoordinator.CompleteJob(job.Id);
+            ClearJob();
+            return;
+        }
+
+        if (!IsWithinReach(machineItem))
+        {
+            NavigateTo(machineItem, null, () => AbortJob(job));
+            return;
+        }
+
+        if (decon.IsActive)
+        {
+            character.AIController.SteeringManager.Reset();
+            return;
+        }
+
+        double now = Timing.TotalTimeUnpaused;
+        foreach (var outItem in decon.OutputContainer.Inventory.AllItemsMod)
+        {
+            if (outItem == null || outItem.Removed || outItem.Illegitimate) { continue; }
+            if (job.PreExistingDeconOutputIds.Contains(outItem.ID)) { continue; }
+            if (!job.ProducedItemIds.Contains(outItem.ID))
+            {
+                job.ProducedItemIds.Add(outItem.ID);
+                AutoBuildCoordinator.Reservations.TryReserveItem(outItem.ID, job.Id, character.ID, now);
+            }
+        }
+
+        if (job.ProducedItemIds.Count > 0)
+        {
+            job.Phase = AutoBuildJobPhase.CollectingOutput;
+            _findContainerIndex = 0;
+            _targetStoreContainer = null;
+            _ignoredContainers.Clear();
+            return;
+        }
+
         (character.AIController as HumanAIController)?.ReequipUnequipped();
         AutoBuildCoordinator.CompleteJob(job.Id);
         ClearJob();
@@ -778,7 +903,7 @@ public sealed class AutoBuildObjective : AIObjective
         for (int i = existing.Count - 1; i >= 0; i--)
         {
             var item = existing[i];
-            if (item == null || item.Removed) { continue; }
+            if (item == null || item.Removed || item.Illegitimate) { continue; }
             if (protectedIds.Contains(item.ID)) { continue; }
             if (AutoBuildCoordinator.Reservations.IsItemReservedByAnyJob(item.ID, Timing.TotalTimeUnpaused)) { continue; }
 

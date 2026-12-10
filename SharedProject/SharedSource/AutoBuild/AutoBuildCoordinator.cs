@@ -381,20 +381,21 @@ public static class AutoBuildCoordinator
         Reservations.PruneExpired(now);
 
         var allowedSubs = AutoBuildHelpers.GetAllowedSubmarines();
+        var machineSubs = AutoBuildHelpers.GetMachineSubmarines(allowedSubs);
         var config = AutoBuildRegistry.GetConfig();
         bool enemiesAboard = AutoBuildHelpers.AnyEnemiesAboard;
 
-        ValidateActiveJobs(allowedSubs, config.Enabled, enemiesAboard, now);
+        ValidateActiveJobs(allowedSubs, machineSubs, config.Enabled, enemiesAboard, now);
 
-        var fabricators = AutoBuildHelpers.FindOnboardFabricators(allowedSubs);
-        var deconstructors = AutoBuildHelpers.FindOnboardNormalDeconstructors(allowedSubs);
+        var fabricators = AutoBuildHelpers.FindOnboardFabricators(allowedSubs, machineSubs);
+        var deconstructors = AutoBuildHelpers.FindOnboardNormalDeconstructors(allowedSubs, machineSubs);
 
         var onSubBots = new List<Character>();
         var chars = Character.CharacterList;
         for (int i = 0; i < chars.Count; i++)
         {
             var c = chars[i];
-            if (AutoBuildHelpers.IsSubmarineBotEligible(c, allowedSubs) &&
+            if (AutoBuildHelpers.IsSubmarineBotEligible(c, machineSubs) &&
                 !LootCoordinator.IsBotActivelyLooting(c))
             {
                 onSubBots.Add(c);
@@ -435,8 +436,9 @@ public static class AutoBuildCoordinator
             j.TargetDeconstructItemId,
             j.BatchOutputAmount,
             j.FabricationStarted,
-            j.Phase is AutoBuildJobPhase.CollectingOutput or AutoBuildJobPhase.StoringOutput or AutoBuildJobPhase.DeconstructingItem ||
-            j.ProducedItemIds.Count > 0)).ToList();
+            j.Phase is AutoBuildJobPhase.CollectingOutput or AutoBuildJobPhase.StoringOutput or AutoBuildJobPhase.DeconstructingItem or AutoBuildJobPhase.WaitingForDeconstructor ||
+            j.ProducedItemIds.Count > 0,
+            j.RecipeHash)).ToList();
 
         var entryInputs = new List<EntryEvaluationInput>(config.Entries.Count);
         for (int i = 0; i < config.Entries.Count; i++)
@@ -479,6 +481,7 @@ public static class AutoBuildCoordinator
 
     private static void ValidateActiveJobs(
         HashSet<Submarine> allowedSubs,
+        HashSet<Submarine> machineSubs,
         bool enabled,
         bool enemiesAboard,
         double now)
@@ -496,10 +499,11 @@ public static class AutoBuildCoordinator
 
             var machineItem = Entity.FindEntityByID(job.MachineItemId) as Item;
             bool machineInvalid = machineItem == null || machineItem.Removed || machineItem.Condition <= 0f ||
-                                  machineItem.Submarine == null || !allowedSubs.Contains(machineItem.Submarine) ||
+                                  machineItem.Submarine == null || !machineSubs.Contains(machineItem.Submarine) ||
                                   machineItem.IsClaimedByBallastFlora;
 
             if (!job.FabricationStarted &&
+                job.Phase != AutoBuildJobPhase.WaitingForDeconstructor &&
                 (!enabled || enemiesAboard || machineInvalid || AutoBuildHelpers.IsSelectedByPlayer(machineItem!)))
             {
                 CancelJob(job.Id, cancelFabricatorIfActive: false);
@@ -512,13 +516,19 @@ public static class AutoBuildCoordinator
                 continue;
             }
 
-            // Reassign if assigned bot died, left sub, or became player-controlled.
+            if (job.Phase == AutoBuildJobPhase.WaitingForDeconstructor && machineInvalid)
+            {
+                CancelJob(job.Id, cancelFabricatorIfActive: false);
+                continue;
+            }
+
+            // Reassign if assigned bot died, left sub/safe outpost, or became player-controlled.
             if (job.AssignedBotId.HasValue)
             {
                 var assignedBot = Entity.FindEntityByID(job.AssignedBotId.Value) as Character;
-                if (!AutoBuildHelpers.IsSubmarineBotEligible(assignedBot, allowedSubs))
+                if (!AutoBuildHelpers.IsSubmarineBotEligible(assignedBot, machineSubs))
                 {
-                    if (job.FabricationStarted)
+                    if (job.FabricationStarted || job.Phase == AutoBuildJobPhase.WaitingForDeconstructor)
                     {
                         job.AssignedBotId = null;
                     }
@@ -588,17 +598,17 @@ public static class AutoBuildCoordinator
 
             if (job.Phase == AutoBuildJobPhase.CollectingOutput && !job.AssignedBotId.HasValue)
             {
-                TryAssignCollectorBot(job, allowedSubs, now);
+                TryAssignCollectorBot(job, machineSubs, now);
             }
         }
     }
 
-    private static void TryAssignCollectorBot(AutoBuildJob job, HashSet<Submarine> allowedSubs, double now)
+    private static void TryAssignCollectorBot(AutoBuildJob job, HashSet<Submarine> machineSubs, double now)
     {
         Character? collector = null;
         if (job.PreferredCollectorBotId.HasValue &&
             Entity.FindEntityByID(job.PreferredCollectorBotId.Value) is Character preferred &&
-            AutoBuildHelpers.IsSubmarineBotEligible(preferred, allowedSubs) &&
+            AutoBuildHelpers.IsSubmarineBotEligible(preferred, machineSubs) &&
             !LootCoordinator.IsBotActivelyLooting(preferred) &&
             !IsBotBusyForAutoBuild(preferred, out _))
         {
@@ -611,7 +621,7 @@ public static class AutoBuildCoordinator
             for (int i = 0; i < chars.Count; i++)
             {
                 var c = chars[i];
-                if (AutoBuildHelpers.IsSubmarineBotEligible(c, allowedSubs) &&
+                if (AutoBuildHelpers.IsSubmarineBotEligible(c, machineSubs) &&
                     !LootCoordinator.IsBotActivelyLooting(c) &&
                     !IsBotBusyForAutoBuild(c, out _))
                 {
@@ -676,7 +686,9 @@ public static class AutoBuildCoordinator
         for (int i = 0; i < fabricators.Count; i++)
         {
             var fab = fabricators[i];
-            var recipe = AutoBuildHelpers.FindRecipeForFabricator(prefab, fab, checker, out bool locked);
+            if (checker != null && !fab.Item.HasAccess(checker)) { continue; }
+            if (checker != null && IsEntityUnreachableForBot(checker.ID, fab.Item.ID, now)) { continue; }
+            var recipe = AutoBuildHelpers.FindRecipeForFabricator(prefab, fab, checker, out bool locked, entry.RecipeHash);
             if (recipe != null)
             {
                 candidateFabIds.Add(fab.Item.ID);
@@ -732,11 +744,16 @@ public static class AutoBuildCoordinator
                 }
             }
 
-            var reqPrefabs = new HashSet<Identifier>();
+            var reqPrefabs = new Dictionary<Identifier, bool>();
             foreach (var req in primaryRecipe.RequiredItems)
             {
                 var acceptable = req.ItemPrefabs.Select(p => p.Identifier.Value.ToLowerInvariant()).ToList();
                 string label = req.ItemPrefabs.FirstOrDefault()?.Name.Value ?? acceptable.FirstOrDefault() ?? "?";
+                if (req.MaxCondition < 1f)
+                {
+                    int maxPct = (int)Math.Round(req.MaxCondition * 100f);
+                    label = $"{label} (≤{maxPct}%)";
+                }
                 requirements.Add(new RecipeRequirementSnapshot(
                     acceptable,
                     req.Amount,
@@ -745,9 +762,17 @@ public static class AutoBuildCoordinator
                     req.UseCondition,
                     label));
 
+                bool allowsZero = req.MinCondition <= 0f;
                 foreach (var p in req.ItemPrefabs)
                 {
-                    reqPrefabs.Add(p.Identifier);
+                    if (reqPrefabs.TryGetValue(p.Identifier, out bool existingAllowsZero))
+                    {
+                        reqPrefabs[p.Identifier] = existingAllowsZero || allowsZero;
+                    }
+                    else
+                    {
+                        reqPrefabs[p.Identifier] = allowsZero;
+                    }
                 }
             }
 
@@ -755,7 +780,7 @@ public static class AutoBuildCoordinator
             if (accessChecker != null)
             {
                 var seenIds = new HashSet<ushort>();
-                foreach (var reqPrefabId in reqPrefabs)
+                foreach (var (reqPrefabId, allowZeroCond) in reqPrefabs)
                 {
                     var poolEntries = ItemIndex.FindByPrefab(reqPrefabId);
                     for (int pIdx = 0; pIdx < poolEntries.Count; pIdx++)
@@ -767,7 +792,7 @@ public static class AutoBuildCoordinator
                         {
                             continue;
                         }
-                        if (!AutoBuildHelpers.IsAllowedIngredientItem(entryItem, accessChecker, targetFab, allowedSubs))
+                        if (!AutoBuildHelpers.IsAllowedIngredientItem(entryItem, accessChecker, targetFab, allowedSubs, allowZeroCond))
                         {
                             continue;
                         }
@@ -878,7 +903,7 @@ public static class AutoBuildCoordinator
             {
                 return;
             }
-            var recipe = AutoBuildHelpers.FindRecipeForFabricator(prefab, fab, bot, out _);
+            var recipe = AutoBuildHelpers.FindRecipeForFabricator(prefab, fab, bot, out _, action.RecipeHash);
             if (recipe == null) { return; }
             recipeHash = recipe.RecipeHash;
             batchAmt = AutoBuildHelpers.EstimateFabricationOutputAmount(recipe, bot);
