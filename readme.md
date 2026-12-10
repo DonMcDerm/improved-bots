@@ -10,6 +10,24 @@ Adds an **Extended Commands** category (lightbulb icon) to the radial crew comma
 
 ![Extended Command Menu](docs/images/extended-command-menu.png)
 
+### Loot
+
+Tag individual items outside your submarine (wrecks, caves, ruins, enemy subs, outposts, open water) with **Shift + Middle Click** → **Loot this**, then assign one or more bots as **Looters** from Extended Commands. Looters gather only tagged items, fill bags/pockets then hands, run multi-trip routes within a configurable **Loot Range**, drop loot on the sub floor, and stay on standby until you tag more or unassign them.
+
+![Loot assignment](docs/images/artie-loot.png)
+
+![Tagged items in a container](docs/images/loot-container.png)
+
+- Tag pickable items only — whole cabinets, crates, shelves, and corpses cannot be tagged; open them and mark the items inside.
+- Works on loose world items and items inside open container or corpse inventories (stack-aware).
+- Tagged inventory items show a side icon (click to untag); loose tagged world items show a floating indicator.
+- Assign **Loot** from Extended Commands; assigned bots get a crew-list badge (right-click to unassign).
+- Looters fill partial stacks → carried storage wearables → pockets → hands last (up to two one-handed bulky items, or one two-handed item).
+- They keep looting until nothing tagged still fits, then return to drop off and head back out if more remains.
+- Between trips they keep diving suits on; after the final trip they stow the suit, drop loot, and announce once when nothing is left.
+- Range is measured from the sub hull AABB (**Loot Range**, default `100 m`, `10–300 m`) under **Settings → Mod Settings → ImprovedBots**.
+- Mutually exclusive with **Away Team** and **Loot Corpses**.
+
 ### Bot Loadouts & Gear Up
 
 Define reusable item loadouts with wearable slots and general inventory items—starting from five built-in job presets (Captain, Engineer, Mechanic, Medic, Security Officer) or custom presets—and toggle them per bot from the radial menu. Bots automatically resupply missing items and swap to higher-quality gear in the background, or can be ordered to immediately gather their kit with **Gear up**. Bots will also make room in their inventory if they do not have space.

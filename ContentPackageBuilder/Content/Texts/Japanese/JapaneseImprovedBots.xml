@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>有効にすると、空のタレット弾薬箱が自動的に分解対象としてマークされ、片付け／分解指示を持つボットが分解するようになります。</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>空の配送クレートを自動分解</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>有効にすると、ショップの配送クレート（中身が残っている場合でも）および空の配送クレートが自動的に分解対象としてマークされ、片付け／分解指示を持つボットが分解するようになります。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>回収</improvedbots.command.loot>
+  <improvedbots.command.loot.description>このボットを回収担当に割り当て、潜水艦から [range] m 以内のマークされたアイテムやコンテナを回収させます。</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>回収担当に割り当て済み。クリックで解除（所持中の回収品を先に降ろします）。</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>これを回収</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>このアイテムを回収担当が潜水艦へ持ち帰る対象としてマークします。</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>回収対象から外す</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>このアイテムの回収マークを外します。</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>回収対象としてマーク済み</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>回収担当（右クリックで解除）</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>回収範囲</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>回収担当がマークされたアイテムを回収しに向かう潜水艦からの最大距離（メートル）。</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>回収任務に就きます。</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>回収品を降ろしてから通常任務に戻ります。</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>もう回収するものがありません。</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>潜水服と酸素がないため、外に出て回収できません。</improvedbots.loot.chat.nodivinggear>
 </infotexts>

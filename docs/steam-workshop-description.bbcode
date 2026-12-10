@@ -1,4 +1,4 @@
-A Barotrauma C# plugin that expands crew bot commands, automated gear management, submarine crafting logistics, and outside corpse looting.
+A Barotrauma C# plugin that expands crew bot commands, automated gear management, submarine crafting logistics, tagged-item looting, and outside corpse looting.
 
 This is mostly a collection of missing features in the game that I always wanted, especially before playing through the expansion. Multiplayer support _should_ work, but unfortunately I have not tested it as extensively as singleplayer.
 
@@ -6,16 +6,24 @@ Performance should be quite good (usually play with a Debug build) but let me kn
 
 Source code is available on GitHub at the link below, so feel free to check it out or suggest improvements.
 
-
-
-[h1]Requirements & Setup[/h1]
-[b]Important:[/b] Requires [b]LuaCsForBarotrauma[/b] with [b]Enable CSharp[/b] turned on.
-[olist]
-[*]Subscribe to and enable [b]LuaCsForBarotrauma[/b], and enable [b]Enable CSharp[/b] in settings.
-[*]Enable [b]ImprovedBots[/b] in [b]Settings → Mods[/b].
-[/olist]
+[b]Latest Update 0.3.0[/b]: Added generic looting feature
 
 [h1]Features[/h1]
+
+[h2]Looting[/h2]
+Tag items outside your submarine and assign bots as [b]Looters[/b] to bring them home
+[list]
+[*][b]Shift + Middle Click[/b] an item → [b]Loot this[/b] (or [b]Don't loot this[/b] to clear the mark).
+[*]Tag pickable items only — open containers or corpses and mark items inside; whole cabinets/crates/corpses cannot be tagged.
+[*]Works on loose world items and items in open container or corpse inventories (whole stacks when tagged in a slot).
+[*]Assign [b]Loot[/b] from [b]Extended Commands[/b]; assigned bots show a crew-list badge (right-click to unassign).
+[*]Looters fill bags and pockets first, then hands (up to two one-handed bulky items like Ammo Crates, or one two-handed item like suits).
+[*]Bots keep gathering until no tagged item still fits, return to drop loot on the sub floor, then head back out if more remains.
+[*]Adjust travel distance with [b]Loot Range[/b] (default [b]100 m[/b], [b]10–300 m[/b]) under [b]Settings → Mod Settings → ImprovedBots[/b].
+[*]Works anywhere off your subs — wrecks, caves, ruins, enemy subs, outposts, beacon stations, and open water.
+[/list]
+
+Note: This uses vanilla pathfinding, so if the bots have trouble navigating there without the mod you might need to step in and help them
 
 [h2]Extended Command Menu[/h2]
 Adds an [b]Extended Commands[/b] category (lightbulb icon) to the radial crew command menu with nested submenus, custom icons, hotkey support, and both bot-specific and submarine-wide actions.

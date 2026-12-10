@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Etkinleştirildiğinde, boş taret mühimmat kutuları otomatik olarak parçalanmak üzere işaretlenir; böylece temizlik/parçalama emri olan botlar onları parçalar.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Boş Teslimat Kasalarını Otomatik Parçala</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Etkinleştirildiğinde, mağaza teslimat kasaları (içlerinde hâlâ eşya olsa bile) ve boş teslimat kasaları otomatik olarak parçalanmak üzere işaretlenir; böylece temizlik/parçalama emri olan botlar onları parçalar.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Yağmala</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Bu botu denizaltının [range] m yakınındaki işaretli eşyaları toplamak üzere yağmacı olarak ata.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Yağmacı olarak atandı. Görevi kaldırmak için tıkla (önce taşıdığı ganimeti bırakır).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Bunu yağmala</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Yağmacıların denizaltıya getirmesi için bu eşyayı işaretle.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>Bunu yağmalama</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Bu eşyadaki yağma işaretini kaldır.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Yağmalanmak üzere işaretlendi</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Yağmacı (kaldırmak için sağ tıkla)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Yağma Menzili</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Yağmacıların işaretli eşyaları toplamak için denizaltıdan gidebileceği azami mesafe (metre cinsinden).</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Yağma görevine atandım.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Ganimeti bıraktıktan sonra normal görevlerime dönüyorum.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>Yağmalanacak bir şey kalmadı.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>Dalış kıyafeti ve oksijen olmadan yağmalamak için dışarı çıkamam.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

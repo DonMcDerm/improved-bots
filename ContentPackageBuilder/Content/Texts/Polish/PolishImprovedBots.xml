@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Po włączeniu puste skrzynki z amunicją wieżyczek są automatycznie oznaczane do dekonstrukcji, aby boty z rozkazem sprzątania/dekonstrukcji mogły je zdekonstruować.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Automatycznie dekonstruuj puste skrzynie dostawcze</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Po włączeniu skrzynie dostawcze ze sklepu (nawet jeśli nadal zawierają przedmioty) oraz puste skrzynie dostawcze są automatycznie oznaczane do dekonstrukcji, aby boty z rozkazem sprzątania/dekonstrukcji mogły je zdekonstruować.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Plądruj</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Przydziel tego bota do plądrowania, aby zbierał oznaczone przedmioty w promieniu [range] m od łodzi.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Przydzielony do plądrowania. Kliknij, aby odwołać (najpierw odłoży niesiony łup).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Splądruj to</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Oznacz ten przedmiot, aby plądrujący przynieśli go na łódź.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>Nie plądruj tego</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Usuń oznaczenie plądrowania z tego przedmiotu.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Oznaczono do plądrowania</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Plądrujący (PPM, aby odwołać)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Zasięg plądrowania</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Maksymalna odległość od łodzi (w metrach), na jaką plądrujący popłyną po oznaczone przedmioty.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Przydzielono do plądrowania.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Kończę odkładać łup, po czym wracam do zwykłych obowiązków.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>Nie zostało już nic do splądrowania.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>Nie mogę wypłynąć na plądrowanie bez skafandra i tlenu.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

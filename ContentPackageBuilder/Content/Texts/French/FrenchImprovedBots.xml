@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Une fois activé, les caisses de munitions de tourelle vides sont automatiquement marquées pour déconstruction afin que les bots ayant l'ordre de nettoyage/déconstruction les déconstruisent.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Déconstruire les caisses de livraison vides</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Une fois activé, les caisses de livraison du magasin (même si elles contiennent encore des objets) et les caisses de livraison vides sont automatiquement marquées pour déconstruction afin que les bots ayant l'ordre de nettoyage/déconstruction les déconstruisent.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Piller</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Affecter ce bot au pillage pour récupérer les objets marqués dans un rayon de [range] m autour du sous-marin.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Affecté au pillage. Cliquez pour retirer (déposera d'abord le butin transporté).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Piller ceci</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Marquer cet objet pour que les pilleurs le rapportent au sous-marin.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>Ne pas piller ceci</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Retirer la marque de pillage de cet objet.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Marqué pour le pillage</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Pilleur (clic droit pour retirer)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Portée de pillage</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Distance maximale du sous-marin (en mètres) que les pilleurs parcourront pour récupérer les objets marqués.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Affecté au pillage.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Je finis de déposer le butin avant de reprendre mes tâches normales.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>Plus rien à piller.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>Impossible de sortir piller sans combinaison de plongée et oxygène.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

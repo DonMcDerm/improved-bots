@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Si está activado, las cajas de munición de torreta vacías se marcan automáticamente para desconstrucción para que los bots con la orden de limpieza/desconstrucción las desconstruyan.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Desconstruir cajas de entrega vacías</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Si está activado, las cajas de entrega de la tienda (aunque aún contengan objetos) y las cajas de entrega vacías se marcan automáticamente para desconstrucción para que los bots con la orden de limpieza/desconstrucción las desconstruyan.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Saquear</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Asigna a este bot como saqueador para recoger objetos marcados en un radio de [range] m del submarino.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Asignado como saqueador. Haz clic para desasignar (primero dejará el botín que lleve).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Saquear esto</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Marca este objeto para que los saqueadores lo traigan de vuelta al submarino.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>No saquear esto</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Quita la marca de saqueo de este objeto.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Marcado para saquear</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Saqueador (clic derecho para desasignar)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Alcance de saqueo</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Distancia máxima desde el submarino (en metros) que recorrerán los saqueadores para recoger objetos marcados.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Asignado a tareas de saqueo.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Terminando de dejar el botín antes de volver a mis tareas normales.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>No queda nada por saquear.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>No puedo salir a saquear sin un traje de buceo y oxígeno.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

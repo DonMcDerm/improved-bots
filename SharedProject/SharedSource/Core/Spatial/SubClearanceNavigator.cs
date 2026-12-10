@@ -1,12 +1,12 @@
 using System;
 
-namespace ImprovedBots.Core.LootCorpses;
+namespace ImprovedBots.Core.Spatial;
 
 public readonly record struct ClearancePoint(float X, float Y);
 
 /// <summary>
 /// Pure 2D segment-vs-AABB clearance helper for routing outside bots around the submarine hull
-/// instead of letting Barotrauma's scooter steering drive straight into the roof or keel.
+/// instead of driving straight into the roof or keel.
 /// </summary>
 public static class SubClearanceNavigator
 {

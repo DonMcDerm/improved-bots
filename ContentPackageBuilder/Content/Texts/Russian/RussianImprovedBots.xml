@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Если включено, пустые ящики с боеприпасами турелей автоматически помечаются для разборки, чтобы боты с приказом уборки/разборки разобрали их.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Автоматически разбирать пустые грузовые ящики</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Если включено, магазинные ящики доставки (даже если в них ещё есть предметы) и пустые ящики доставки автоматически помечаются для разборки, чтобы боты с приказом уборки/разборки разобрали их.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Мародёрство</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Назначить этого бота сборщиком добычи для сбора отмеченных предметов и контейнеров в радиусе [range] м от подлодки.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Назначен сборщиком добычи. Нажмите, чтобы снять (сначала выгрузит переносимую добычу).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Забрать это</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Отметить этот предмет, чтобы сборщики принесли его на подлодку.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>Не забирать это</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Снять отметку добычи с этого предмета.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Отмечено для сбора</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Сборщик добычи (ПКМ, чтобы снять)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Дальность сбора добычи</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Максимальное расстояние от подлодки (в метрах), на которое сборщики отправятся за отмеченными предметами.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Назначен на сбор добычи.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Заканчиваю выгрузку добычи и возвращаюсь к обычным обязанностям.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>Больше нечего собирать.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>Не могу выйти за добычей без скафандра и кислорода.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

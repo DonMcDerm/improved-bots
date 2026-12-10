@@ -3,6 +3,7 @@ using ImprovedBots.AutoDeconstruct;
 using ImprovedBots.Commands;
 using ImprovedBots.DivingScooter;
 using ImprovedBots.Loadout;
+using ImprovedBots.Loot;
 using ImprovedBots.LootCorpses;
 using ImprovedBots.Scheduling;
 using Barotrauma;
@@ -42,10 +43,16 @@ public partial class Plugin : IBarotraumaPlugin
         DivingScooterVanillaPatches.Apply();
         AutoDeconstructSettings.Init();
         AutoDeconstructCoordinator.Init();
+        LootSettings.Init();
+        LootNetworking.Init();
+        LootCoordinator.Init();
 
 #if DEBUG
         _debugBridge = new DebugBridge();
         _debugBridge.Start();
+#if CLIENT
+        Testing.DebugConsolePausePatch.Apply();
+#endif
 #endif
 
         InitProjectSpecific();
@@ -57,6 +64,9 @@ public partial class Plugin : IBarotraumaPlugin
     public void Dispose()
     {
         DisposeProjectSpecific();
+        LootCoordinator.Dispose();
+        LootNetworking.Dispose();
+        LootSettings.Dispose();
         AutoDeconstructCoordinator.Dispose();
         AutoDeconstructSettings.Dispose();
         DivingScooterVanillaPatches.Remove();
@@ -74,6 +84,9 @@ public partial class Plugin : IBarotraumaPlugin
         ExtendedCommandRegistry.Clear();
 
 #if DEBUG
+#if CLIENT
+        Testing.DebugConsolePausePatch.Remove();
+#endif
         _debugBridge?.Dispose();
         _debugBridge = null;
 #endif

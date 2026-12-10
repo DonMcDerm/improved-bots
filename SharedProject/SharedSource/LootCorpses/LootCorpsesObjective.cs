@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ImprovedBots.Common;
 using ImprovedBots.Core.LootCorpses;
+using ImprovedBots.Core.Looting;
+using ImprovedBots.Core.Spatial;
 using ImprovedBots.Loadout;
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -730,20 +733,8 @@ public sealed class LootCorpsesObjective : AIObjective
         }
     }
 
-    private AIObjective CreateReturnObjective(Submarine? preferredTarget)
-    {
-        var returnType = typeof(AIObjective).Assembly.GetType("Barotrauma.AIObjectiveReturn")
-            ?? throw new InvalidOperationException("Barotrauma.AIObjectiveReturn type not found.");
-
-        return (AIObjective)Activator.CreateInstance(
-            returnType,
-            character,
-            _issuer,
-            objectiveManager,
-            1.0f,
-            preferredTarget,
-            null)!;
-    }
+    private AIObjective CreateReturnObjective(Submarine? preferredTarget) =>
+        BotLootAndReturnHelpers.CreateReturnObjective(character, _issuer, objectiveManager, preferredTarget);
 
     private void ActMovingToDryHull()
     {

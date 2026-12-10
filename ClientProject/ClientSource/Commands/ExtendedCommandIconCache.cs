@@ -5,6 +5,8 @@ namespace ImprovedBots.Client.Commands;
 
 /// <summary>
 /// Loads and caches <see cref="Sprite"/> instances for <see cref="ExtendedCommandIcon"/> descriptors.
+/// Cached sprites keep the default (top-left) origin so radial <c>CreateNodeIcon</c> layout stays correct;
+/// callers that need a centered draw (e.g. inventory side-icons) pass an explicit origin to <c>Sprite.Draw</c>.
 /// </summary>
 internal static class ExtendedCommandIconCache
 {

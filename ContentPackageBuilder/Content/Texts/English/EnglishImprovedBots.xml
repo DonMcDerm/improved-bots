@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>When enabled, empty turret ammo boxes are automatically marked for deconstruction so bots with the cleanup/deconstruct order will deconstruct them.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Auto-Deconstruct Delivery Crates</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>When enabled, store delivery crates (even if they still contain items) and empty delivery crates are automatically marked for deconstruction so bots with the cleanup/deconstruct order will deconstruct them.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Loot</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Assign this bot as a looter to gather tagged items within [range] m of the sub.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Assigned as a looter. Click to unassign (will drop off any carried loot first).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Loot this</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Mark this item for looters to bring back to the submarine.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>Don't loot this</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Remove the loot mark from this item.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Marked for looting</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Looter (right-click to unassign)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Loot Range</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Maximum distance from the submarine (in meters) that looters will travel to gather tagged items.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Assigned to looting duty.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Finishing loot drop-off, then resuming normal duties.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>Nothing left to loot.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>Cannot go outside to loot without a diving suit and oxygen.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

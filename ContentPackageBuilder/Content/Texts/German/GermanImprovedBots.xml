@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Wenn aktiviert, werden leere Geschütz-Munitionskisten automatisch zum Zerlegen markiert, sodass Bots mit dem Aufräum-/Zerlegen-Befehl sie zerlegen.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Leere Lieferkisten automatisch zerlegen</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Wenn aktiviert, werden Laden-Lieferkisten (auch wenn sie noch Gegenstände enthalten) und leere Lieferkisten automatisch zum Zerlegen markiert, sodass Bots mit dem Aufräum-/Zerlegen-Befehl sie zerlegen.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Plündern</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Weist diesen Bot als Plünderer zu, um markierte Gegenstände im Umkreis von [range] m um das U-Boot einzusammeln.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Als Plünderer zugewiesen. Klicken zum Aufheben (legt getragene Beute zuerst ab).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Dies plündern</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Markiert diesen Gegenstand, damit Plünderer ihn zum U-Boot bringen.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>Dies nicht plündern</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Entfernt die Plünderungsmarkierung von diesem Gegenstand.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Zum Plündern markiert</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Plünderer (Rechtsklick zum Aufheben)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Plünderungsreichweite</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Maximale Entfernung vom U-Boot (in Metern), die Plünderer zum Einsammeln markierter Gegenstände zurücklegen.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Zum Plündern eingeteilt.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Liefere Beute noch ab und nehme dann normale Aufgaben wieder auf.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>Nichts mehr zum Plündern übrig.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>Kann ohne Taucheranzug und Sauerstoff nicht zum Plündern hinausgehen.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

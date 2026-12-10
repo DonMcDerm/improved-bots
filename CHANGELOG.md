@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Loot**: Tag individual off-sub items (loose, or inside open containers/corpse inventories) via **Shift + Middle Click** → **Loot this**, assign bots as **Looters** from Extended Commands, and have them multi-trip gather tagged loot into bags/pockets/hands, drop it on the sub floor, and stay on standby. Includes crew-list badge, inventory-slot mark icon, floating world indicators, configurable **Loot Range**, and mutual exclusion with Away Team / Loot Corpses. Whole containers and corpses are not taggable.
 - **Release Build Provenance Attestations**: Added `actions/attest-build-provenance` to `.github/workflows/release.yml` to cryptographically attest release archives and compiled `.dll` binaries from `cuisinart0/improved-bots`.
 
 ### Changed

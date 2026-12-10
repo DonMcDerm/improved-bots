@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>啟用後，空的砲塔彈藥箱會自動標記為拆解，以便擁有清理/拆解指令的AI船員前去拆解。</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>自動拆解空送貨箱</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>啟用後，商店送貨箱（即使裡面仍有物品）以及空的送貨箱會自動標記為拆解，以便擁有清理/拆解指令的AI船員前去拆解。</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>搜刮</improvedbots.command.loot>
+  <improvedbots.command.loot.description>指派此機器人作為搜刮員，收集潛艇周圍 [range] 公尺內已標記的物品與容器。</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>已指派為搜刮員。點擊取消指派（會先放下身上攜帶的戰利品）。</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>搜刮此項</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>標記此物品，讓搜刮員將其帶回潛艇。</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>取消搜刮</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>移除此物品的搜刮標記。</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>已標記為搜刮目標</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>搜刮員（右鍵點擊取消指派）</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>搜刮範圍</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>搜刮員前往收集已標記物品時距潛艇的最大距離（公尺）。</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>已接手搜刮任務。</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>放下戰利品後就恢復常規工作。</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>沒有東西可搜刮了。</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>沒有潛水服和氧氣，無法出艙搜刮。</improvedbots.loot.chat.nodivinggear>
 </infotexts>

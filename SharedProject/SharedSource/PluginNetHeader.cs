@@ -21,5 +21,10 @@ public enum PluginNetHeader
     AutoBuildClientLoadPreset,
 
     LootCorpsesClientCommand,
-    LootCorpsesSyncActive
+    LootCorpsesSyncActive,
+
+    LootClientTagItem,
+    LootSyncTaggedItems,
+    LootClientToggleLooter,
+    LootSyncLooters
 }

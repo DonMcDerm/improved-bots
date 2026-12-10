@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using ImprovedBots.Core.LootCorpses;
+using ImprovedBots.Core.Looting;
 using ImprovedBots.Loadout;
+using ImprovedBots.Loot;
 using ImprovedBots.Scheduling;
 using Barotrauma;
 
@@ -220,6 +222,11 @@ public static class LootCorpsesCoordinator
             startMessage,
             identifier: "improvedbots.lootcorpses.starting".ToIdentifier(),
             minDurationBetweenSimilar: 5f);
+
+        if (LootCoordinator.IsLooter(bot))
+        {
+            LootCoordinator.SetLooter(bot, null, assign: false, speak: false);
+        }
 
         var objective = new LootCorpsesObjective(bot, issuer, homeSub, hai.ObjectiveManager);
         lock (StateLock)

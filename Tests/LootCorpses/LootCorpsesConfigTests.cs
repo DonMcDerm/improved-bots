@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ImprovedBots.Core.LootCorpses;
+using ImprovedBots.Core.Spatial;
 using Xunit;
 
 namespace ImprovedBots.Tests.LootCorpses;

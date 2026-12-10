@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>Quando ativado, caixas de munição de torre vazias são marcadas automaticamente para desconstrução para que bots com a ordem de limpeza/desconstrução as desconstruam.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>Desconstruir caixas de entrega vazias</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>Quando ativado, caixas de entrega da loja (mesmo que ainda contenham itens) e caixas de entrega vazias são marcadas automaticamente para desconstrução para que bots com a ordem de limpeza/desconstrução as desconstruam.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>Saquear</improvedbots.command.loot>
+  <improvedbots.command.loot.description>Designar este bot como saqueador para recolher itens marcados a até [range] m do submarino.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>Designado como saqueador. Clique para remover (entregará qualquer saque carregado primeiro).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>Saquear isto</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>Marcar este item para que os saqueadores o tragam de volta ao submarino.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>Não saquear isto</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>Remover a marca de saque deste item.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>Marcado para saque</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>Saqueador (clique direito para remover)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>Alcance de Saque</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>Distância máxima do submarino (em metros) que os saqueadores percorrerão para recolher itens marcados.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>Designado para tarefa de saque.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>Finalizando entrega do saque antes de retomar tarefas normais.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>Não resta nada para saquear.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>Não posso sair para saquear sem traje de mergulho e oxigênio.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

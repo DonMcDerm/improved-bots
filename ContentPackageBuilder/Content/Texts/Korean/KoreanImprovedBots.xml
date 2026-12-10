@@ -122,4 +122,19 @@
   <improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>활성화하면 빈 포탑 탄약 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.emptyammoboxes.tooltip>
   <improvedbots.autodeconstruct.settings.deliverycrates>빈 배송 상자 자동 분해</improvedbots.autodeconstruct.settings.deliverycrates>
   <improvedbots.autodeconstruct.settings.deliverycrates.tooltip>활성화하면 상점 배송 상자(아이템이 남아 있어도)와 빈 배송 상자가 자동으로 분해 대상으로 표시되어 정리/분해 명령을 받은 봇이 분해합니다.</improvedbots.autodeconstruct.settings.deliverycrates.tooltip>
+  <improvedbots.command.loot>노획</improvedbots.command.loot>
+  <improvedbots.command.loot.description>이 봇을 노획 담당으로 지정해 잠수함 반경 [range] m 이내의 표시된 아이템을 회수하게 합니다.</improvedbots.command.loot.description>
+  <improvedbots.command.loot.active.description>노획 담당으로 지정됨. 클릭하여 해제(들고 있는 전리품을 먼저 내려놓습니다).</improvedbots.command.loot.active.description>
+  <improvedbots.loot.context.tag>이것 노획</improvedbots.loot.context.tag>
+  <improvedbots.loot.context.tag.description>노획 담당이 잠수함으로 가져오도록 이 아이템을 표시합니다.</improvedbots.loot.context.tag.description>
+  <improvedbots.loot.context.untag>이것 노획 해제</improvedbots.loot.context.untag>
+  <improvedbots.loot.context.untag.description>이 아이템의 노획 표시를 제거합니다.</improvedbots.loot.context.untag.description>
+  <improvedbots.loot.tooltip.marked>노획 대상으로 표시됨</improvedbots.loot.tooltip.marked>
+  <improvedbots.loot.badge.tooltip>노획 담당 (우클릭하여 해제)</improvedbots.loot.badge.tooltip>
+  <improvedbots.loot.settings.range>노획 범위</improvedbots.loot.settings.range>
+  <improvedbots.loot.settings.range.tooltip>노획 담당이 표시된 아이템을 회수하기 위해 잠수함에서 이동할 수 있는 최대 거리(미터)입니다.</improvedbots.loot.settings.range.tooltip>
+  <improvedbots.loot.chat.assigned>노획 임무에 배정되었습니다.</improvedbots.loot.chat.assigned>
+  <improvedbots.loot.chat.unassigned>가져온 전리품을 내려놓은 뒤 일반 임무로 복귀하겠습니다.</improvedbots.loot.chat.unassigned>
+  <improvedbots.loot.chat.nothingleft>더 이상 노획할 것이 없습니다.</improvedbots.loot.chat.nothingleft>
+  <improvedbots.loot.chat.nodivinggear>잠수복과 산소 없이는 밖으로 나가 노획할 수 없습니다.</improvedbots.loot.chat.nodivinggear>
 </infotexts>

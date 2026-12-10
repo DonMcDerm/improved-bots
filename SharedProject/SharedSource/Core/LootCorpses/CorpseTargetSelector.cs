@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ImprovedBots.Core.Spatial;
 
 namespace ImprovedBots.Core.LootCorpses;
 
