@@ -454,20 +454,74 @@ public static class MineResourcesHelpers
     {
         if (bot?.Inventory == null || cutter == null || cutter.Removed) { return false; }
 
-        if (bot.HasEquippedItem(cutter))
+        bool equipped = bot.HasEquippedItem(cutter);
+        if (!equipped)
         {
-            return true;
+            var handSlots = new List<InvSlotType> { InvSlotType.RightHand, InvSlotType.LeftHand };
+            equipped = bot.Inventory.TryPutItem(cutter, bot, handSlots, createNetworkEvent: true);
+            if (!equipped)
+            {
+                // If hands are occupied by a pocketable item (e.g. underwater scooter), stow it first and retry.
+                TryStowPocketableHandItems(bot);
+                equipped = bot.Inventory.TryPutItem(cutter, bot, handSlots, createNetworkEvent: true);
+            }
         }
 
-        var handSlots = new List<InvSlotType> { InvSlotType.RightHand, InvSlotType.LeftHand };
-        if (bot.Inventory.TryPutItem(cutter, bot, handSlots, createNetworkEvent: true))
+        if (equipped)
         {
-            return true;
+            // Stow any weapon/tool in the other hand (e.g. wrench, screwdriver, knife, firearm)
+            // so holding InputType.Shoot to fire the plasma cutter doesn't continuously swing/fire it.
+            TryStowOffHandActiveItem(bot, cutter);
         }
 
-        // If hands are occupied by a pocketable item (e.g. underwater scooter), stow it first and retry.
-        TryStowPocketableHandItems(bot);
-        return bot.Inventory.TryPutItem(cutter, bot, handSlots, createNetworkEvent: true);
+        return equipped;
+    }
+
+    private static void TryStowOffHandActiveItem(Character bot, Item keepEquipped)
+    {
+        var inv = bot.Inventory;
+        if (inv == null) { return; }
+
+        TryStowOffHandSlot(bot, inv, InvSlotType.LeftHand, keepEquipped);
+        TryStowOffHandSlot(bot, inv, InvSlotType.RightHand, keepEquipped);
+    }
+
+    private static void TryStowOffHandSlot(Character bot, CharacterInventory inv, InvSlotType slotType, Item keepEquipped)
+    {
+        Item? other = inv.GetItemInLimbSlot(slotType);
+        if (other == null || other.Removed || other == keepEquipped) { return; }
+        if (!other.AllowedSlots.Contains(InvSlotType.Any)) { return; }
+        if (!IsTriggeredByShootInput(other)) { return; }
+
+        if (bot.TryPutItemInAnySlot(other) || bot.TryPutItemInBag(other))
+        {
+            return;
+        }
+
+        var wearables = LootCorpsesHelpers.GetBotStorageContainers(bot);
+        for (int i = 0; i < wearables.Count; i++)
+        {
+            var container = wearables[i].ContainerItem;
+            if (container != null && !container.Removed && container != other &&
+                container.OwnInventory != null &&
+                container.OwnInventory.TryPutItem(other, bot, createNetworkEvent: true))
+            {
+                return;
+            }
+        }
+    }
+
+    private static bool IsTriggeredByShootInput(Item item)
+    {
+        foreach (var comp in item.Components)
+        {
+            string name = comp.GetType().Name;
+            if (name is "MeleeWeapon" or "RangedWeapon" or "RepairTool" or "Sprayer" or "Propulsion" or "Throwable")
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static bool TryReequipParkedScooter(Character bot, Item scooter)
