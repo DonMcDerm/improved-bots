@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>怪我がひどくて外に出て採掘できない！</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>資源採掘</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>修理安全装置</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot]、回収をやめて潜水艦に戻れ！</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot]、採掘をやめて潜水艦に戻れ！</improvedbots.mineresources.chat.recallorder>
 </infotexts>

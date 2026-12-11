@@ -212,7 +212,7 @@ public sealed class MineResourcesObjective : AIObjective
     protected override bool CheckObjectiveState() =>
         Phase is MineResourcesPhase.Completed or MineResourcesPhase.Aborted;
 
-    public void Recall()
+    public void Recall(bool acknowledgeIfAlreadyReturning = false)
     {
         if (Phase is MineResourcesPhase.Completed or MineResourcesPhase.Aborted)
         {
@@ -240,6 +240,14 @@ public sealed class MineResourcesObjective : AIObjective
             MineResourcesPhase.ReturningScooter or
             MineResourcesPhase.ReturningCutter)
         {
+            if (acknowledgeIfAlreadyReturning)
+            {
+                character.Speak(
+                    Localization.Get("improvedbots.mineresources.chat.recalled", "Returning to the sub."),
+                    delay: 1f,
+                    identifier: "improvedbots.mineresources.recalled".ToIdentifier(),
+                    minDurationBetweenSimilar: 5f);
+            }
             return;
         }
 

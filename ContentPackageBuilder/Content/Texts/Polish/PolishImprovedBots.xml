@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>Jestem zbyt ranny, by wyjść na zewnątrz i wydobywać!</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>Wydobycie Zasobów</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>Bezpieczeństwo Napraw</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot], przestań przeszukiwać i wracaj na łódź!</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot], przestań wydobywać i wracaj na łódź!</improvedbots.mineresources.chat.recallorder>
 </infotexts>

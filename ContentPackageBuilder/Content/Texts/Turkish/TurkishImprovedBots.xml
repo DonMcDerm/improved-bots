@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>Dışarı çıkıp maden kazmak için fazla yaralıyım!</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>Kaynak Madenciliği</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>Onarım Güvenliği</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot], yağmalamayı bırak ve denizaltıya dön!</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot], madenciliği bırak ve denizaltıya dön!</improvedbots.mineresources.chat.recallorder>
 </infotexts>

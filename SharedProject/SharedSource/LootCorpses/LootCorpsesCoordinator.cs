@@ -136,7 +136,20 @@ public static class LootCorpsesCoordinator
 
         if (existing != null)
         {
-            existing.Recall();
+            bool hasPlayerIssuer = issuer != null && !issuer.Removed && !issuer.IsDead;
+            if (hasPlayerIssuer)
+            {
+                string recallMsg = Localization.GetFormatted(
+                    "improvedbots.lootcorpses.chat.recallorder",
+                    ("[bot]", bot.Name)).Value;
+                if (string.IsNullOrEmpty(recallMsg))
+                {
+                    recallMsg = $"{bot.Name}, stop looting and return to the sub!";
+                }
+                issuer!.Speak(recallMsg, identifier: "improvedbots.lootcorpses.recallorder".ToIdentifier(), minDurationBetweenSimilar: 5f);
+            }
+
+            existing.Recall(acknowledgeIfAlreadyReturning: hasPlayerIssuer);
             BroadcastStateIfServer();
             return;
         }

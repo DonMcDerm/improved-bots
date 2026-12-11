@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>Je suis trop blessé pour sortir miner !</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>Miner des Ressources</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>Sécurité de Réparation</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot], arrête de piller et rentre au sous-marin !</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot], arrête de miner et rentre au sous-marin !</improvedbots.mineresources.chat.recallorder>
 </infotexts>

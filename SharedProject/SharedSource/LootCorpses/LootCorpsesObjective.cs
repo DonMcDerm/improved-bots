@@ -172,7 +172,7 @@ public sealed class LootCorpsesObjective : AIObjective
     protected override bool CheckObjectiveState() =>
         Phase is LootCorpsesPhase.Completed or LootCorpsesPhase.Aborted;
 
-    public void Recall()
+    public void Recall(bool acknowledgeIfAlreadyReturning = false)
     {
         if (Phase is LootCorpsesPhase.Completed or LootCorpsesPhase.Aborted)
         {
@@ -192,6 +192,14 @@ public sealed class LootCorpsesObjective : AIObjective
             LootCorpsesPhase.DroppingLoot or
             LootCorpsesPhase.ReturningScooter)
         {
+            if (acknowledgeIfAlreadyReturning)
+            {
+                character.Speak(
+                    Localization.Get("improvedbots.lootcorpses.chat.recalled", "Returning to the sub."),
+                    delay: 1f,
+                    identifier: "improvedbots.lootcorpses.recalled".ToIdentifier(),
+                    minDurationBetweenSimilar: 5f);
+            }
             return;
         }
 

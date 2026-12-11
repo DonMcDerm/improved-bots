@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>I'm too hurt to go outside and mine!</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>Mine Resources</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>Repair Safety</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot], stop looting and return to the sub!</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot], stop mining and return to the sub!</improvedbots.mineresources.chat.recallorder>
 </infotexts>

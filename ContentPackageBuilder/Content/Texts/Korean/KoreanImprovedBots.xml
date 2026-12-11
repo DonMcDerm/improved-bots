@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>너무 다쳐서 밖에 나가 채굴할 수 없어!</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>자원 채굴</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>수리 안전 장치</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot], 노획을 멈추고 잠수함으로 복귀해!</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot], 채굴을 멈추고 잠수함으로 복귀해!</improvedbots.mineresources.chat.recallorder>
 </infotexts>

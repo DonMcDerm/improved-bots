@@ -136,7 +136,20 @@ public static class MineResourcesCoordinator
 
         if (existing != null)
         {
-            existing.Recall();
+            bool hasPlayerIssuer = issuer != null && !issuer.Removed && !issuer.IsDead;
+            if (hasPlayerIssuer)
+            {
+                string recallMsg = Localization.GetFormatted(
+                    "improvedbots.mineresources.chat.recallorder",
+                    ("[bot]", bot.Name)).Value;
+                if (string.IsNullOrEmpty(recallMsg))
+                {
+                    recallMsg = $"{bot.Name}, stop mining and return to the sub!";
+                }
+                issuer!.Speak(recallMsg, identifier: "improvedbots.mineresources.recallorder".ToIdentifier(), minDurationBetweenSimilar: 5f);
+            }
+
+            existing.Recall(acknowledgeIfAlreadyReturning: hasPlayerIssuer);
             BroadcastStateIfServer();
             return;
         }

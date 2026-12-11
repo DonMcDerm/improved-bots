@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>Ich bin zu verletzt, um draußen abzubauen!</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>Ressourcen Abbauen</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>Reparatursicherheit</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot], hör auf zu plündern und kehre zum U-Boot zurück!</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot], hör auf abzubauen und kehre zum U-Boot zurück!</improvedbots.mineresources.chat.recallorder>
 </infotexts>

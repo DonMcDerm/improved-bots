@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>我伤得太重了，没法出去采矿！</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>开采资源</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>维修安全保护</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot]，停止搜刮，返回潜艇！</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot]，停止采矿，返回潜艇！</improvedbots.mineresources.chat.recallorder>
 </infotexts>

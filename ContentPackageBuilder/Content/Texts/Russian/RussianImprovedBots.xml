@@ -172,4 +172,6 @@
   <improvedbots.mineresources.chat.toohurtstart>Я слишком ранен, чтобы выходить наружу на добычу руды!</improvedbots.mineresources.chat.toohurtstart>
   <improvedbots.settings.header.mineresources>Добыча ресурсов</improvedbots.settings.header.mineresources>
   <improvedbots.settings.header.repairsafety>Безопасный ремонт</improvedbots.settings.header.repairsafety>
+  <improvedbots.lootcorpses.chat.recallorder>[bot], прекрати сбор трофеев и возвращайся на подлодку!</improvedbots.lootcorpses.chat.recallorder>
+  <improvedbots.mineresources.chat.recallorder>[bot], прекрати добычу и возвращайся на подлодку!</improvedbots.mineresources.chat.recallorder>
 </infotexts>
