@@ -209,18 +209,23 @@ public sealed class AutoBuildObjective : AIObjective
         var fab = GetFabricator(job.MachineItemId);
         if (fab == null || AutoBuildHelpers.IsSelectedByPlayer(fab.Item))
         {
-            AbortJob(job);
+            AbortOrCollectOutputs(job);
             return;
         }
 
         // Collect all remaining reserved ingredients not yet in fabricator InputContainer or linked containers.
         var carried = new List<Item>();
         var uncarried = new List<Item>();
-        for (int i = 0; i < job.ReservedIngredientIds.Count; i++)
+        for (int i = job.ReservedIngredientIds.Count - 1; i >= 0; i--)
         {
             var candidate = Entity.FindEntityByID(job.ReservedIngredientIds[i]) as Item;
             if (candidate == null || candidate.Removed)
             {
+                if (job.CraftsCompleted > 0 || job.ProducedItemIds.Count > 0)
+                {
+                    job.ReservedIngredientIds.RemoveAt(i);
+                    continue;
+                }
                 AbortJob(job);
                 return;
             }
@@ -247,36 +252,52 @@ public sealed class AutoBuildObjective : AIObjective
         {
             if (AutoBuildHelpers.IsSelectedByPlayer(fab.Item))
             {
-                AbortJob(job);
+                AbortOrCollectOutputs(job);
                 return;
             }
 
+            int depositedCount = 0;
             for (int i = 0; i < carried.Count; i++)
             {
                 var ing = carried[i];
-                if (!EnsureContainerSpaceFor(fab.InputContainer, ing, job.ReservedIngredientIds) ||
-                    !fab.InputContainer.Inventory.TryPutItem(ing, character, createNetworkEvent: true))
+                if (EnsureContainerSpaceFor(fab.InputContainer, ing, job.ReservedIngredientIds) &&
+                    fab.InputContainer.Inventory.TryPutItem(ing, character, createNetworkEvent: true))
                 {
-                    AbortJob(job);
+                    depositedCount++;
+                }
+                else if (job.CraftsPlanned <= 1)
+                {
+                    AbortOrCollectOutputs(job);
                     return;
+                }
+                else
+                {
+                    // Multi-craft overflow: fabricator input is full for now; keep remaining inputs in pockets
+                    // until the next craft consumes slots and frees space in InputContainer.
+                    break;
                 }
             }
 
             _needBothHands = false;
             if (uncarried.Count == 0)
             {
+                if (depositedCount == 0 && fab.InputContainer.Inventory.IsEmpty())
+                {
+                    AbortOrCollectOutputs(job);
+                    return;
+                }
                 job.Phase = AutoBuildJobPhase.ClearingMachine;
             }
             return;
         }
 
-        // If carrying items and no uncarried items remain (or none are within reach), head to the fabricator.
+        // If carrying items and no uncarried items remain, head to the fabricator.
         if (uncarried.Count == 0)
         {
             NavigateTo(fab.Item, null, () =>
             {
                 AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, fab.Item.ID, Timing.TotalTimeUnpaused);
-                AbortJob(job);
+                AbortOrCollectOutputs(job);
             });
             return;
         }
@@ -288,10 +309,41 @@ public sealed class AutoBuildObjective : AIObjective
                 return;
             }
 
+            // If we still have carry space and there are uncarried ingredients at another locker on the sub
+            // (e.g. Iron in one cabinet and Carbon in another), grab those too before walking to the fabricator!
+            if (!_needBothHands && HasFreeCarrySpaceFor(uncarried[0]))
+            {
+                Item nextIng = uncarried[0];
+                Entity nextRoot = nextIng.GetRootInventoryOwner() ?? nextIng;
+                Hull? nextHull = (nextRoot as Item)?.CurrentHull ?? nextIng.CurrentHull;
+                if (!LoadoutHelpers.IsHullHazardous(nextHull, character) && !LoadoutHelpers.HullHasEnemy(nextHull, character))
+                {
+                    if (IsWithinReach(nextRoot) && character.CurrentHull == nextHull)
+                    {
+                        if (TryAcquireReachableIngredients(uncarried, out bool grabbedMore) && grabbedMore)
+                        {
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        NavigateTo(nextRoot, () =>
+                        {
+                            TryAcquireReachableIngredients(uncarried, out _);
+                        }, () =>
+                        {
+                            AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, nextRoot.ID, Timing.TotalTimeUnpaused);
+                            AbortOrCollectOutputs(job);
+                        });
+                        return;
+                    }
+                }
+            }
+
             NavigateTo(fab.Item, null, () =>
             {
                 AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, fab.Item.ID, Timing.TotalTimeUnpaused);
-                AbortJob(job);
+                AbortOrCollectOutputs(job);
             });
             return;
         }
@@ -443,12 +495,16 @@ public sealed class AutoBuildObjective : AIObjective
             return;
         }
 
+        job.ProducedCountBeforeCurrentCraft = job.ProducedItemIds.Count;
+        job.CurrentCraftCounted = false;
+        job.FabricationFinishedAt = null;
+
         AutoBuildCoordinator.HookFabricatorOutput(fab, job);
         FabricatorAccess.StartFabricating(fab, recipe, character);
 
         if (!fab.IsActive)
         {
-            AbortJob(job);
+            AbortOrCollectOutputs(job);
             return;
         }
 
@@ -456,21 +512,25 @@ public sealed class AutoBuildObjective : AIObjective
         job.Phase = AutoBuildJobPhase.WaitingForFabricator;
         job.PowerLostSince = 0.0;
 
-        string itemName = recipe.TargetItem.Name.Value;
-        if (job.Kind == AutoBuildActionKind.QualityReplace)
+        if (!job.AnnouncedStart)
         {
-            string msg = Localization.GetFormatted("improvedbots.autobuild.chat.upgrading", ("[itemname]", itemName)).Value;
-            if (!string.IsNullOrWhiteSpace(msg))
+            job.AnnouncedStart = true;
+            string itemName = recipe.TargetItem.Name.Value;
+            if (job.Kind == AutoBuildActionKind.QualityReplace)
             {
-                character.Speak(msg, delay: 1f, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
+                string msg = Localization.GetFormatted("improvedbots.autobuild.chat.upgrading", ("[itemname]", itemName)).Value;
+                if (!string.IsNullOrWhiteSpace(msg))
+                {
+                    character.Speak(msg, delay: 1f, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
+                }
             }
-        }
-        else
-        {
-            string msg = Localization.GetFormatted("improvedbots.autobuild.chat.building", ("[itemname]", itemName)).Value;
-            if (!string.IsNullOrWhiteSpace(msg))
+            else
             {
-                character.Speak(msg, delay: 1f, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
+                string msg = Localization.GetFormatted("improvedbots.autobuild.chat.building", ("[itemname]", itemName)).Value;
+                if (!string.IsNullOrWhiteSpace(msg))
+                {
+                    character.Speak(msg, delay: 1f, identifier: "improvedbots.autobuild.start".ToIdentifier(), minDurationBetweenSimilar: 5f);
+                }
             }
         }
     }
@@ -480,14 +540,7 @@ public sealed class AutoBuildObjective : AIObjective
         var fab = GetFabricator(job.MachineItemId);
         if (fab == null)
         {
-            AutoBuildCoordinator.CancelJob(job.Id, cancelFabricatorIfActive: false);
-            ClearJob();
-            return;
-        }
-
-        if (job.ProducedItemIds.Count > 0)
-        {
-            job.Phase = AutoBuildJobPhase.CollectingOutput;
+            AbortOrCollectOutputs(job);
             return;
         }
 
@@ -495,6 +548,75 @@ public sealed class AutoBuildObjective : AIObjective
         {
             NavigateTo(fab.Item, null, null);
             return;
+        }
+
+        if (!fab.IsActive)
+        {
+            // Fallback harvest in case output spawned into OutputContainer right as fab stopped.
+            double now = Timing.TotalTimeUnpaused;
+            foreach (var outItem in fab.OutputContainer.Inventory.AllItemsMod)
+            {
+                if (outItem != null && !outItem.Removed &&
+                    string.Equals(outItem.Prefab.Identifier.Value, job.PrefabId, StringComparison.OrdinalIgnoreCase) &&
+                    !job.ProducedItemIds.Contains(outItem.ID))
+                {
+                    job.ProducedItemIds.Add(outItem.ID);
+                    AutoBuildCoordinator.Reservations.TryReserveItem(outItem.ID, job.Id, character.ID, now);
+                }
+            }
+
+            if (job.ProducedItemIds.Count > job.ProducedCountBeforeCurrentCraft)
+            {
+                if (!job.CurrentCraftCounted)
+                {
+                    job.CurrentCraftCounted = true;
+                    job.CraftsCompleted++;
+                }
+
+                // Pull finished outputs from OutputContainer into the bot's freed input slots right away
+                // so OutputContainer stays clear for subsequent crafts in this batch.
+                PullProducedItemsFromContainer(job, fab.OutputContainer.Inventory);
+
+                // Prune consumed ingredient IDs.
+                for (int i = job.ReservedIngredientIds.Count - 1; i >= 0; i--)
+                {
+                    if (Entity.FindEntityByID(job.ReservedIngredientIds[i]) is not Item ing || ing.Removed)
+                    {
+                        job.ReservedIngredientIds.RemoveAt(i);
+                    }
+                }
+
+                if (job.HasRemainingCrafts && !AutoBuildHelpers.IsSelectedByPlayer(fab.Item))
+                {
+                    // Deposit any overflow ingredients we are still carrying into newly freed InputContainer slots.
+                    bool anyUncarried = false;
+                    for (int i = 0; i < job.ReservedIngredientIds.Count; i++)
+                    {
+                        if (Entity.FindEntityByID(job.ReservedIngredientIds[i]) is not Item ing || ing.Removed) { continue; }
+                        if (AutoBuildHelpers.IsInFabricatorInputOrLinked(ing, fab)) { continue; }
+                        if (ing.GetRootInventoryOwner() == character)
+                        {
+                            if (EnsureContainerSpaceFor(fab.InputContainer, ing, job.ReservedIngredientIds))
+                            {
+                                fab.InputContainer.Inventory.TryPutItem(ing, character, createNetworkEvent: true);
+                            }
+                        }
+                        else
+                        {
+                            anyUncarried = true;
+                        }
+                    }
+
+                    if (!anyUncarried && job.ReservedIngredientIds.Count > 0)
+                    {
+                        job.Phase = AutoBuildJobPhase.ClearingMachine;
+                        return;
+                    }
+                }
+
+                job.Phase = AutoBuildJobPhase.CollectingOutput;
+                return;
+            }
         }
 
         character.AIController.SteeringManager.Reset();
@@ -606,20 +728,95 @@ public sealed class AutoBuildObjective : AIObjective
             }
         }
 
-        // Standard Build output storage
-        if (!StoreSingleItem(outItem, allowedSubs, out bool isWaiting))
+        // Standard Build / outpost Deconstruct batch output collection & storage:
+        // First pick up ALL uncarried produced items from the machine while standing there so we carry
+        // the entire batch back to the sub in a single trip instead of one item per trip.
+        bool anyCarriedOutput = false;
+        Item? firstUncarried = null;
+        for (int i = job.ProducedItemIds.Count - 1; i >= 0; i--)
+        {
+            if (Entity.FindEntityByID(job.ProducedItemIds[i]) is not Item pItem || pItem.Removed)
+            {
+                job.ProducedItemIds.RemoveAt(i);
+                continue;
+            }
+            if (pItem.GetRootInventoryOwner() == character)
+            {
+                anyCarriedOutput = true;
+            }
+            else if (firstUncarried == null)
+            {
+                firstUncarried = pItem;
+            }
+        }
+
+        if (job.ProducedItemIds.Count == 0)
+        {
+            (character.AIController as HumanAIController)?.ReequipUnequipped();
+            AutoBuildCoordinator.CompleteJob(job.Id);
+            ClearJob();
+            return;
+        }
+
+        if (firstUncarried != null && (!anyCarriedOutput || HasFreeCarrySpaceFor(firstUncarried)))
+        {
+            Entity grabRoot = firstUncarried.GetRootInventoryOwner() ?? firstUncarried;
+            if (!IsWithinReach(grabRoot))
+            {
+                NavigateTo(grabRoot, () => GrabAllReachableProducedItems(job), null);
+                return;
+            }
+
+            if (GrabAllReachableProducedItems(job) > 0)
+            {
+                return;
+            }
+        }
+
+        // Store carried items first (or the first item if none are carried yet).
+        int storeIdx = 0;
+        for (int i = 0; i < job.ProducedItemIds.Count; i++)
+        {
+            if (Entity.FindEntityByID(job.ProducedItemIds[i]) is Item cand && !cand.Removed &&
+                cand.GetRootInventoryOwner() == character)
+            {
+                storeIdx = i;
+                break;
+            }
+        }
+
+        if (Entity.FindEntityByID(job.ProducedItemIds[storeIdx]) is not Item itemToStore || itemToStore.Removed)
+        {
+            job.ProducedItemIds.RemoveAt(storeIdx);
+            return;
+        }
+
+        Item? prevStoreContainer = _targetStoreContainer;
+        if (!StoreSingleItem(itemToStore, allowedSubs, out bool isWaiting))
         {
             if (isWaiting) { return; }
         }
 
-        job.ProducedItemIds.RemoveAt(0);
+        job.ProducedItemIds.RemoveAt(storeIdx);
         _findContainerIndex = 0;
-        _targetStoreContainer = null;
         _ignoredContainers.Clear();
+
+        // Reuse the same locker for the next item in the batch if it is still within reach and accepts it.
+        _targetStoreContainer = null;
+        if (prevStoreContainer != null && !prevStoreContainer.Removed &&
+            IsWithinReach(prevStoreContainer) &&
+            job.ProducedItemIds.Count > 0 &&
+            Entity.FindEntityByID(job.ProducedItemIds[0]) is Item nextOut && !nextOut.Removed &&
+            nextOut.GetRootInventoryOwner() == character &&
+            prevStoreContainer.GetComponent<ItemContainer>() is { } nextCont &&
+            nextCont.Inventory.CanBePut(nextOut))
+        {
+            _targetStoreContainer = prevStoreContainer;
+        }
 
         if (job.ProducedItemIds.Count == 0)
         {
-            string msg = Localization.GetFormatted("improvedbots.autobuild.chat.finished", ("[itemname]", outItem.Prefab.Name.Value)).Value;
+            string msg = Localization.GetFormatted("improvedbots.autobuild.chat.finished", ("[itemname]", itemToStore.Prefab.Name.Value)).Value;
             if (!string.IsNullOrWhiteSpace(msg))
             {
                 character.Speak(msg, identifier: "improvedbots.autobuild.finished".ToIdentifier(), minDurationBetweenSimilar: 5f);
@@ -747,13 +944,9 @@ public sealed class AutoBuildObjective : AIObjective
 
     private void ActDeconstructItem(AutoBuildJob job, HashSet<Submarine> allowedSubs)
     {
-        if (!job.TargetDeconstructItemId.HasValue ||
-            Entity.FindEntityByID(job.TargetDeconstructItemId.Value) is not Item targetItem ||
-            targetItem.Removed)
+        if (job.TargetDeconstructItemIds.Count == 0 && job.TargetDeconstructItemId.HasValue)
         {
-            AutoBuildCoordinator.CompleteJob(job.Id);
-            ClearJob();
-            return;
+            job.TargetDeconstructItemIds.Add(job.TargetDeconstructItemId.Value);
         }
 
         var machineItem = Entity.FindEntityByID(job.MachineItemId) as Item;
@@ -761,36 +954,104 @@ public sealed class AutoBuildObjective : AIObjective
         if (decon == null || machineItem!.Removed || decon.DeconstructItemsSimultaneously ||
             AutoBuildHelpers.IsSelectedByPlayer(machineItem))
         {
-            AbortJob(job);
+            AbortOrCollectOutputs(job);
             return;
         }
 
-        if (targetItem.GetRootInventoryOwner() != character)
+        bool isOutpostDecon = machineItem.Submarine != null && !allowedSubs.Contains(machineItem.Submarine);
+
+        var carried = new List<Item>();
+        var uncarried = new List<Item>();
+        bool anyInDeconInput = false;
+
+        for (int i = job.TargetDeconstructItemIds.Count - 1; i >= 0; i--)
         {
-            _needBothHands = RequiresTwoHands(targetItem);
-            Entity root = targetItem.GetRootInventoryOwner() ?? targetItem;
-            Hull? targetHull = (root as Item)?.CurrentHull ?? targetItem.CurrentHull;
+            if (Entity.FindEntityByID(job.TargetDeconstructItemIds[i]) is not Item tItem || tItem.Removed)
+            {
+                job.TargetDeconstructItemIds.RemoveAt(i);
+                continue;
+            }
+
+            if (tItem.ParentInventory == decon.InputContainer.Inventory)
+            {
+                anyInDeconInput = true;
+                continue;
+            }
+
+            if (tItem.GetRootInventoryOwner() == character)
+            {
+                carried.Add(tItem);
+            }
+            else
+            {
+                uncarried.Add(tItem);
+            }
+        }
+
+        job.TargetDeconstructItemId = job.TargetDeconstructItemIds.Count > 0 ? job.TargetDeconstructItemIds[0] : null;
+
+        if (carried.Count == 0 && uncarried.Count == 0)
+        {
+            if (anyInDeconInput)
+            {
+                EnsureOutpostDeconSnapshot(job, decon, isOutpostDecon);
+                decon.SetActive(true, character, createNetworkEvent: true);
+                if (isOutpostDecon)
+                {
+                    job.Phase = AutoBuildJobPhase.WaitingForDeconstructor;
+                    return;
+                }
+            }
+
+            if (job.ProducedItemIds.Count > 0)
+            {
+                job.Phase = AutoBuildJobPhase.CollectingOutput;
+                return;
+            }
+
+            (character.AIController as HumanAIController)?.ReequipUnequipped();
+            AutoBuildCoordinator.CompleteJob(job.Id);
+            ClearJob();
+            return;
+        }
+
+        // Gather all uncarried excess items into bot inventory in one sweep before walking to the deconstructor.
+        if (uncarried.Count > 0 && (carried.Count == 0 || (!_needBothHands && HasFreeCarrySpaceFor(uncarried[0]))))
+        {
+            Item nextTarget = uncarried[0];
+            _needBothHands = RequiresTwoHands(nextTarget);
+            Entity root = nextTarget.GetRootInventoryOwner() ?? nextTarget;
+            Hull? targetHull = (root as Item)?.CurrentHull ?? nextTarget.CurrentHull;
             if (LoadoutHelpers.IsHullHazardous(targetHull, character) || LoadoutHelpers.HullHasEnemy(targetHull, character))
             {
-                AbortJob(job);
+                AbortOrCollectOutputs(job);
                 return;
             }
 
             if (IsWithinReach(root) && character.CurrentHull == targetHull)
             {
-                if (!TryAcquireItem(targetItem))
+                if (!TryAcquireReachableIngredients(uncarried, out bool pickedAny) || !pickedAny)
                 {
-                    AbortJob(job);
+                    if (carried.Count == 0)
+                    {
+                        AbortOrCollectOutputs(job);
+                        return;
+                    }
                 }
+                else
+                {
+                    return;
+                }
+            }
+            else
+            {
+                NavigateTo(root, () => { TryAcquireReachableIngredients(uncarried, out _); }, () =>
+                {
+                    AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, root.ID, Timing.TotalTimeUnpaused);
+                    AbortOrCollectOutputs(job);
+                });
                 return;
             }
-
-            NavigateTo(root, () => { if (!targetItem.Removed) { TryAcquireItem(targetItem); } }, () =>
-            {
-                AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, root.ID, Timing.TotalTimeUnpaused);
-                AbortJob(job);
-            });
-            return;
         }
 
         if (!IsWithinReach(machineItem))
@@ -798,43 +1059,41 @@ public sealed class AutoBuildObjective : AIObjective
             NavigateTo(machineItem, null, () =>
             {
                 AutoBuildCoordinator.MarkEntityUnreachableForBot(character.ID, machineItem.ID, Timing.TotalTimeUnpaused);
-                AbortJob(job);
+                AbortOrCollectOutputs(job);
             });
             return;
         }
 
-        if (!EnsureContainerSpaceFor(decon.InputContainer, targetItem, job.ReservedIngredientIds))
-        {
-            AbortJob(job);
-            return;
-        }
+        EnsureOutpostDeconSnapshot(job, decon, isOutpostDecon);
 
-        if (!decon.InputContainer.Inventory.TryPutItem(targetItem, character, createNetworkEvent: true))
+        int loaded = 0;
+        for (int i = 0; i < carried.Count; i++)
         {
-            AbortJob(job);
-            return;
-        }
-
-        bool isOutpostDecon = machineItem.Submarine != null && !allowedSubs.Contains(machineItem.Submarine);
-        if (isOutpostDecon)
-        {
-            job.PreExistingDeconOutputIds.Clear();
-            foreach (var existingOut in decon.OutputContainer.Inventory.AllItemsMod)
+            var item = carried[i];
+            if (EnsureContainerSpaceFor(decon.InputContainer, item, job.TargetDeconstructItemIds) &&
+                decon.InputContainer.Inventory.TryPutItem(item, character, createNetworkEvent: true))
             {
-                if (existingOut != null && !existingOut.Removed)
-                {
-                    job.PreExistingDeconOutputIds.Add(existingOut.ID);
-                }
+                loaded++;
             }
+            else
+            {
+                break;
+            }
+        }
+
+        if (loaded == 0 && !anyInDeconInput)
+        {
+            AbortOrCollectOutputs(job);
+            return;
         }
 
         decon.SetActive(true, character, createNetworkEvent: true);
         _needBothHands = false;
 
-        if (isOutpostDecon)
+        bool moreCarriedLeft = loaded < carried.Count;
+        if (isOutpostDecon || moreCarriedLeft)
         {
-            // On an outpost deconstructor, wait for it to finish and haul the materials back onto the player's sub.
-            job.TargetDeconstructItemId = null;
+            // Stay at deconstructor to feed overflow items and/or haul outpost outputs back onto the player's sub.
             job.Phase = AutoBuildJobPhase.WaitingForDeconstructor;
             return;
         }
@@ -850,33 +1109,92 @@ public sealed class AutoBuildObjective : AIObjective
         var decon = machineItem?.GetComponent<Deconstructor>();
         if (decon == null || machineItem!.Removed)
         {
-            AutoBuildCoordinator.CompleteJob(job.Id);
-            ClearJob();
+            AbortOrCollectOutputs(job);
             return;
         }
 
         if (!IsWithinReach(machineItem))
         {
-            NavigateTo(machineItem, null, () => AbortJob(job));
+            NavigateTo(machineItem, null, () => AbortOrCollectOutputs(job));
             return;
         }
 
-        if (decon.IsActive)
+        var allowedSubs = AutoBuildHelpers.GetAllowedSubmarines(character.TeamID);
+        bool isOutpostDecon = machineItem.Submarine != null && !allowedSubs.Contains(machineItem.Submarine);
+
+        // Harvest newly produced outputs continuously into bot inventory (replacing freed input slots!)
+        // so OutputContainer never backs up during multi-item batches.
+        if (isOutpostDecon)
+        {
+            double now = Timing.TotalTimeUnpaused;
+            foreach (var outItem in decon.OutputContainer.Inventory.AllItemsMod)
+            {
+                if (outItem == null || outItem.Removed || outItem.Illegitimate) { continue; }
+                if (job.PreExistingDeconOutputIds.Contains(outItem.ID)) { continue; }
+                if (!job.ProducedItemIds.Contains(outItem.ID))
+                {
+                    job.ProducedItemIds.Add(outItem.ID);
+                    AutoBuildCoordinator.Reservations.TryReserveItem(outItem.ID, job.Id, character.ID, now);
+                }
+            }
+            PullProducedItemsFromContainer(job, decon.OutputContainer.Inventory);
+        }
+
+        // Feed any remaining carried excess items into newly freed InputContainer slots.
+        bool anyCarriedRemaining = false;
+        bool anyInDeconInput = false;
+        for (int i = job.TargetDeconstructItemIds.Count - 1; i >= 0; i--)
+        {
+            if (Entity.FindEntityByID(job.TargetDeconstructItemIds[i]) is not Item tItem || tItem.Removed)
+            {
+                job.TargetDeconstructItemIds.RemoveAt(i);
+                continue;
+            }
+
+            if (tItem.ParentInventory == decon.InputContainer.Inventory)
+            {
+                anyInDeconInput = true;
+            }
+            else if (tItem.GetRootInventoryOwner() == character)
+            {
+                if (EnsureContainerSpaceFor(decon.InputContainer, tItem, job.TargetDeconstructItemIds) &&
+                    decon.InputContainer.Inventory.TryPutItem(tItem, character, createNetworkEvent: true))
+                {
+                    anyInDeconInput = true;
+                }
+                else
+                {
+                    anyCarriedRemaining = true;
+                }
+            }
+        }
+
+        if (anyInDeconInput && !decon.IsActive)
+        {
+            decon.SetActive(true, character, createNetworkEvent: true);
+        }
+
+        if (decon.IsActive || anyCarriedRemaining || anyInDeconInput)
         {
             character.AIController.SteeringManager.Reset();
             return;
         }
 
-        double now = Timing.TotalTimeUnpaused;
-        foreach (var outItem in decon.OutputContainer.Inventory.AllItemsMod)
+        // All items finished deconstructing! Do one final harvest on outpost deconstructors.
+        if (isOutpostDecon)
         {
-            if (outItem == null || outItem.Removed || outItem.Illegitimate) { continue; }
-            if (job.PreExistingDeconOutputIds.Contains(outItem.ID)) { continue; }
-            if (!job.ProducedItemIds.Contains(outItem.ID))
+            double now = Timing.TotalTimeUnpaused;
+            foreach (var outItem in decon.OutputContainer.Inventory.AllItemsMod)
             {
-                job.ProducedItemIds.Add(outItem.ID);
-                AutoBuildCoordinator.Reservations.TryReserveItem(outItem.ID, job.Id, character.ID, now);
+                if (outItem == null || outItem.Removed || outItem.Illegitimate) { continue; }
+                if (job.PreExistingDeconOutputIds.Contains(outItem.ID)) { continue; }
+                if (!job.ProducedItemIds.Contains(outItem.ID))
+                {
+                    job.ProducedItemIds.Add(outItem.ID);
+                    AutoBuildCoordinator.Reservations.TryReserveItem(outItem.ID, job.Id, character.ID, now);
+                }
             }
+            PullProducedItemsFromContainer(job, decon.OutputContainer.Inventory);
         }
 
         if (job.ProducedItemIds.Count > 0)
@@ -891,6 +1209,97 @@ public sealed class AutoBuildObjective : AIObjective
         (character.AIController as HumanAIController)?.ReequipUnequipped();
         AutoBuildCoordinator.CompleteJob(job.Id);
         ClearJob();
+    }
+
+    private static void EnsureOutpostDeconSnapshot(AutoBuildJob job, Deconstructor decon, bool isOutpostDecon)
+    {
+        if (!isOutpostDecon || job.PreExistingDeconSnapshotTaken) { return; }
+        job.PreExistingDeconSnapshotTaken = true;
+        job.PreExistingDeconOutputIds.Clear();
+        foreach (var existingOut in decon.OutputContainer.Inventory.AllItemsMod)
+        {
+            if (existingOut != null && !existingOut.Removed)
+            {
+                job.PreExistingDeconOutputIds.Add(existingOut.ID);
+            }
+        }
+    }
+
+    private void PullProducedItemsFromContainer(AutoBuildJob job, Inventory containerInventory)
+    {
+        if (containerInventory == null) { return; }
+        for (int i = 0; i < job.ProducedItemIds.Count; i++)
+        {
+            if (Entity.FindEntityByID(job.ProducedItemIds[i]) is Item outItem &&
+                !outItem.Removed &&
+                outItem.ParentInventory == containerInventory)
+            {
+                TryAcquireItem(outItem);
+            }
+        }
+    }
+
+    private int GrabAllReachableProducedItems(AutoBuildJob job)
+    {
+        int grabbed = 0;
+        for (int i = 0; i < job.ProducedItemIds.Count; i++)
+        {
+            if (Entity.FindEntityByID(job.ProducedItemIds[i]) is not Item outItem || outItem.Removed) { continue; }
+            if (outItem.GetRootInventoryOwner() == character) { continue; }
+
+            Entity root = outItem.GetRootInventoryOwner() ?? outItem;
+            if (!IsWithinReach(root)) { continue; }
+
+            bool twoHanded = RequiresTwoHands(outItem);
+            if (twoHanded && grabbed > 0) { break; }
+
+            if (TryAcquireItem(outItem))
+            {
+                grabbed++;
+                if (twoHanded)
+                {
+                    _needBothHands = true;
+                    break;
+                }
+            }
+            else
+            {
+                break;
+            }
+        }
+        return grabbed;
+    }
+
+    private bool HasFreeCarrySpaceFor(Item item)
+    {
+        if (item == null || item.Removed || character.Inventory == null) { return false; }
+
+        if (RequiresTwoHands(item))
+        {
+            return character.Inventory.GetItemInLimbSlot(InvSlotType.LeftHand) == null &&
+                   character.Inventory.GetItemInLimbSlot(InvSlotType.RightHand) == null;
+        }
+
+        if (character.Inventory.CanBePut(item))
+        {
+            return true;
+        }
+
+        var bag = character.Inventory.GetItemInLimbSlot(InvSlotType.Bag);
+        return bag?.OwnInventory != null && bag.OwnInventory.CanBePut(item);
+    }
+
+    private void AbortOrCollectOutputs(AutoBuildJob job)
+    {
+        if (job.ProducedItemIds.Count > 0)
+        {
+            job.Phase = AutoBuildJobPhase.CollectingOutput;
+            _findContainerIndex = 0;
+            _targetStoreContainer = null;
+            _ignoredContainers.Clear();
+            return;
+        }
+        AbortJob(job);
     }
 
     private bool EnsureContainerSpaceFor(ItemContainer container, Item itemToPut, List<ushort> protectedIds)

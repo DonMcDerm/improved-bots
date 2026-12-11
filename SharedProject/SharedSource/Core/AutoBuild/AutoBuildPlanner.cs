@@ -35,7 +35,10 @@ public readonly record struct IngredientCandidateSnapshot(
     bool IsInTargetFabricatorOrLinked,
     bool IsEmptyContainer,
     float Distance,
-    bool IsAvailable);
+    bool IsAvailable,
+    int MaxStackSizeChar = 1,
+    int MaxStackSizeContainer = 1,
+    AutoBuildCarryKind CarryKind = AutoBuildCarryKind.General);
 
 public readonly record struct RecipeRequirementSnapshot(
     IReadOnlyList<string> AcceptablePrefabIds,
@@ -55,7 +58,9 @@ public readonly record struct StorageItemSnapshot(
 public readonly record struct MachineSnapshot(
     ushort MachineItemId,
     bool IsFree,
-    bool IsDeconstructor);
+    bool IsDeconstructor,
+    int InputCapacity = 5,
+    bool IsOutpostMachine = false);
 
 public readonly record struct ActiveJobSnapshot(
     Guid JobId,
@@ -68,7 +73,8 @@ public readonly record struct ActiveJobSnapshot(
     int BatchOutputAmount,
     bool FabricationStarted,
     bool IsPostFabrication = false,
-    uint RecipeHash = 0);
+    uint RecipeHash = 0,
+    IReadOnlyList<ushort>? TargetDeconstructItemIds = null);
 
 public sealed class EntryEvaluationInput
 {
@@ -78,6 +84,10 @@ public sealed class EntryEvaluationInput
     public bool SupportsQuality { get; init; }
     public bool RecipeLocked { get; init; }
     public int RecipeBatchAmount { get; init; } = 1;
+    public int OutputMaxStackSizeChar { get; init; } = 1;
+    public int OutputMaxStackSizeContainer { get; init; } = 1;
+    public AutoBuildCarryKind OutputCarryKind { get; init; } = AutoBuildCarryKind.General;
+    public IReadOnlyList<DeconstructOutputSpec> DeconstructOutputs { get; init; } = Array.Empty<DeconstructOutputSpec>();
     public int StorageCount { get; init; }
     public int EquippedCount { get; init; }
     public IReadOnlyList<StorageItemSnapshot> StorageItems { get; init; } = Array.Empty<StorageItemSnapshot>();
@@ -98,7 +108,9 @@ public sealed record PlannedAutoBuildAction(
     int TargetOldItemQuality,
     ushort? TargetDeconstructItemId,
     int BotCapabilitySignature,
-    uint RecipeHash = 0);
+    uint RecipeHash = 0,
+    int CraftsPlanned = 1,
+    IReadOnlyList<ushort>? TargetDeconstructItemIds = null);
 
 public sealed record AutoBuildEntryStatus(
     string PrefabId,
@@ -225,6 +237,13 @@ public static class AutoBuildPlanner
             {
                 claimedItems.Add(job.TargetDeconstructItemId.Value);
             }
+            if (job.TargetDeconstructItemIds != null)
+            {
+                for (int d = 0; d < job.TargetDeconstructItemIds.Count; d++)
+                {
+                    claimedItems.Add(job.TargetDeconstructItemIds[d]);
+                }
+            }
         }
 
         // 2. Evaluate entries in top-to-bottom priority order.
@@ -297,7 +316,10 @@ public static class AutoBuildPlanner
                 }
                 else if (job.Kind == AutoBuildActionKind.DeconstructExcess)
                 {
-                    inFlightDeconstruct++;
+                    int count = job.TargetDeconstructItemIds != null && job.TargetDeconstructItemIds.Count > 0
+                        ? job.TargetDeconstructItemIds.Count
+                        : Math.Max(1, job.BatchOutputAmount);
+                    inFlightDeconstruct += count;
                     activeDeconJob ??= job;
                 }
             }
@@ -307,11 +329,13 @@ public static class AutoBuildPlanner
             // --- Case A: Min stock build ---
             if (eval.IsCraftable && entry.MinCount > 0 && effectiveCount + inFlightBuildUnits < entry.MinCount)
             {
+                int unitsNeeded = Math.Max(1, entry.MinCount - (effectiveCount + inFlightBuildUnits));
                 var buildStatus = TryPlanBuildOrReplace(
                     AutoBuildActionKind.Build,
                     eval,
                     bestBuilder,
                     targetOldItem: null,
+                    unitsNeeded,
                     machineById,
                     claimedMachines,
                     claimedBots,
@@ -365,6 +389,7 @@ public static class AutoBuildPlanner
                             eval,
                             bestBuilder,
                             upgradeTarget.Value,
+                            unitsNeeded: 1,
                             machineById,
                             claimedMachines,
                             claimedBots,
@@ -403,6 +428,7 @@ public static class AutoBuildPlanner
             if (entry.MaxCount.HasValue && eval.CanDeconstruct &&
                 eval.StorageCount - inFlightDeconstruct > entry.MaxCount.Value)
             {
+                int excessCount = eval.StorageCount - inFlightDeconstruct - entry.MaxCount.Value;
                 var target = FindExcessDeconstructTarget(eval.StorageItems, claimedItems);
                 if (target.HasValue)
                 {
@@ -426,9 +452,27 @@ public static class AutoBuildPlanner
                         continue;
                     }
 
+                    var deconMachine = machineById[freeDecon.Value];
+                    BotCarryCapacity botCap = availDeconBot.Value.CarryCapacity ?? BotCarryCapacity.Default;
+
+                    var selectedTargets = SelectDeconstructBatch(
+                        prefabId,
+                        eval.StorageItems,
+                        claimedItems,
+                        excessCount,
+                        eval.OutputMaxStackSizeChar,
+                        eval.OutputMaxStackSizeContainer,
+                        eval.OutputCarryKind,
+                        eval.DeconstructOutputs,
+                        botCap,
+                        deconMachine);
+
                     claimedMachines.Add(freeDecon.Value);
                     claimedBots.Add(availDeconBot.Value.BotId);
-                    claimedItems.Add(target.Value.ItemId);
+                    for (int t = 0; t < selectedTargets.Count; t++)
+                    {
+                        claimedItems.Add(selectedTargets[t]);
+                    }
 
                     result.Actions.Add(new PlannedAutoBuildAction(
                         Kind: AutoBuildActionKind.DeconstructExcess,
@@ -438,9 +482,11 @@ public static class AutoBuildPlanner
                         IngredientItemIds: Array.Empty<ushort>(),
                         TargetOldItemId: null,
                         TargetOldItemQuality: 0,
-                        TargetDeconstructItemId: target.Value.ItemId,
+                        TargetDeconstructItemId: selectedTargets[0],
                         BotCapabilitySignature: 0,
-                        RecipeHash: recipeHash));
+                        RecipeHash: recipeHash,
+                        CraftsPlanned: selectedTargets.Count,
+                        TargetDeconstructItemIds: selectedTargets));
 
                     result.Statuses.Add(new AutoBuildEntryStatus(
                         prefabId, eval.StorageCount, eval.EquippedCount,
@@ -482,6 +528,7 @@ public static class AutoBuildPlanner
         EntryEvaluationInput eval,
         BuilderBotSnapshot? bestBuilder,
         StorageItemSnapshot? targetOldItem,
+        int unitsNeeded,
         Dictionary<ushort, MachineSnapshot> machineById,
         HashSet<ushort> claimedMachines,
         HashSet<ushort> claimedBots,
@@ -513,14 +560,14 @@ public static class AutoBuildPlanner
 
         var builder = bestBuilder.Value;
 
-        // Check ingredients first so MissingMaterials is accurately reported even if bot is busy.
+        // Check ingredients for craft #1 first so MissingMaterials is accurately reported even if bot is busy.
         if (!TrySelectIngredients(
                 eval.Entry.PrefabId,
                 eval.Requirements,
                 eval.IngredientPool,
                 claimedItems,
                 targetOldItem?.ItemId,
-                out var selectedIngredientIds,
+                out var firstCraftIngredients,
                 out string? missingLabel))
         {
             statusCode = AutoBuildStatusCode.MissingMaterials;
@@ -537,6 +584,7 @@ public static class AutoBuildPlanner
         }
 
         ushort? freeFabId = null;
+        MachineSnapshot freeFab = default;
         for (int i = 0; i < eval.CandidateFabricatorIds.Count; i++)
         {
             ushort id = eval.CandidateFabricatorIds[i];
@@ -545,6 +593,7 @@ public static class AutoBuildPlanner
                 machine.IsFree && !machine.IsDeconstructor)
             {
                 freeFabId = id;
+                freeFab = machine;
                 break;
             }
         }
@@ -553,6 +602,78 @@ public static class AutoBuildPlanner
         {
             statusCode = AutoBuildStatusCode.NoFabricator;
             return false;
+        }
+
+        // Batch as many crafts as demand, available ingredients, and single-trip carry/machine capacity allow.
+        var selectedIngredientIds = new List<ushort>(firstCraftIngredients);
+        int craftsPlanned = 1;
+
+        if (kind == AutoBuildActionKind.Build && unitsNeeded > 1)
+        {
+            int singleCraftOut = Math.Max(1, Math.Max(eval.RecipeBatchAmount, builder.ExpectedOutputAmount));
+            int maxCraftsByDemand = Math.Min(64, (unitsNeeded + singleCraftOut - 1) / singleCraftOut);
+
+            if (maxCraftsByDemand > 1)
+            {
+                var poolById = new Dictionary<ushort, IngredientCandidateSnapshot>(eval.IngredientPool.Count);
+                for (int p = 0; p < eval.IngredientPool.Count; p++)
+                {
+                    poolById[eval.IngredientPool[p].ItemId] = eval.IngredientPool[p];
+                }
+
+                var batchClaimed = new HashSet<ushort>(claimedItems);
+                for (int i = 0; i < firstCraftIngredients.Count; i++)
+                {
+                    batchClaimed.Add(firstCraftIngredients[i]);
+                }
+
+                var perCraftOffMachine = new List<IReadOnlyList<CarryItemSpec>>(maxCraftsByDemand)
+                {
+                    ExtractOffMachineSpecs(firstCraftIngredients, poolById)
+                };
+
+                BotCarryCapacity botCap = builder.CarryCapacity ?? BotCarryCapacity.Default;
+                int fabInputCap = Math.Max(1, freeFab.InputCapacity);
+
+                for (int nextCraft = 2; nextCraft <= maxCraftsByDemand; nextCraft++)
+                {
+                    if (!TrySelectIngredients(
+                            eval.Entry.PrefabId,
+                            eval.Requirements,
+                            eval.IngredientPool,
+                            batchClaimed,
+                            targetOldItem?.ItemId,
+                            out var nextIngredients,
+                            out _))
+                    {
+                        break;
+                    }
+
+                    var nextSpecs = ExtractOffMachineSpecs(nextIngredients, poolById);
+                    perCraftOffMachine.Add(nextSpecs);
+
+                    if (!BatchCapacityCalculator.CanCompleteBuildBatchInSingleTrip(
+                            craftsCount: nextCraft,
+                            perCraftOffMachineInputs: perCraftOffMachine,
+                            outputPrefabId: eval.Entry.PrefabId,
+                            outputPerCraft: singleCraftOut,
+                            outputMaxStackSizeChar: eval.OutputMaxStackSizeChar,
+                            outputCarryKind: eval.OutputCarryKind,
+                            botCapacity: botCap,
+                            fabricatorInputCapacity: fabInputCap))
+                    {
+                        perCraftOffMachine.RemoveAt(perCraftOffMachine.Count - 1);
+                        break;
+                    }
+
+                    craftsPlanned = nextCraft;
+                    for (int i = 0; i < nextIngredients.Count; i++)
+                    {
+                        selectedIngredientIds.Add(nextIngredients[i]);
+                        batchClaimed.Add(nextIngredients[i]);
+                    }
+                }
+            }
         }
 
         claimedMachines.Add(freeFabId.Value);
@@ -576,11 +697,97 @@ public static class AutoBuildPlanner
             TargetOldItemQuality: targetOldItem?.Quality ?? 0,
             TargetDeconstructItemId: null,
             BotCapabilitySignature: builder.CapabilitySignature,
-            RecipeHash: eval.Entry.RecipeHash);
+            RecipeHash: eval.Entry.RecipeHash,
+            CraftsPlanned: craftsPlanned);
 
         statusCode = AutoBuildStatusCode.Building;
         statusArg = builder.BotName;
         return true;
+    }
+
+    private static List<CarryItemSpec> ExtractOffMachineSpecs(
+        IReadOnlyList<ushort> ingredientIds,
+        Dictionary<ushort, IngredientCandidateSnapshot> poolById)
+    {
+        var specs = new List<CarryItemSpec>(ingredientIds.Count);
+        for (int i = 0; i < ingredientIds.Count; i++)
+        {
+            if (poolById.TryGetValue(ingredientIds[i], out var snap) && !snap.IsInTargetFabricatorOrLinked)
+            {
+                int condBucket = (int)Math.Round(snap.ConditionPercentage / 10f) * 10;
+                specs.Add(new CarryItemSpec(
+                    snap.PrefabId,
+                    snap.Quality,
+                    condBucket,
+                    Math.Max(1, snap.MaxStackSizeChar),
+                    Math.Max(1, snap.MaxStackSizeContainer),
+                    snap.CarryKind));
+            }
+        }
+        return specs;
+    }
+
+    private static List<ushort> SelectDeconstructBatch(
+        string prefabId,
+        IReadOnlyList<StorageItemSnapshot> storageItems,
+        HashSet<ushort> claimedItems,
+        int excessCount,
+        int maxStackSizeChar,
+        int maxStackSizeContainer,
+        AutoBuildCarryKind carryKind,
+        IReadOnlyList<DeconstructOutputSpec> deconstructOutputs,
+        BotCarryCapacity botCap,
+        MachineSnapshot deconMachine)
+    {
+        var candidates = new List<StorageItemSnapshot>();
+        for (int i = 0; i < storageItems.Count; i++)
+        {
+            var s = storageItems[i];
+            if (s.IsReserved || claimedItems.Contains(s.ItemId) || !s.CanSafelyDeconstruct) { continue; }
+            candidates.Add(s);
+        }
+
+        candidates.Sort(static (a, b) =>
+        {
+            int q = a.Quality.CompareTo(b.Quality);
+            return q != 0 ? q : a.ConditionPercentage.CompareTo(b.ConditionPercentage);
+        });
+
+        var selectedIds = new List<ushort>();
+        var selectedSpecs = new List<CarryItemSpec>();
+        int limit = Math.Min(excessCount, candidates.Count);
+
+        for (int i = 0; i < limit; i++)
+        {
+            var s = candidates[i];
+            int condBucket = (int)Math.Round(s.ConditionPercentage / 10f) * 10;
+            var spec = new CarryItemSpec(
+                prefabId,
+                s.Quality,
+                condBucket,
+                Math.Max(1, maxStackSizeChar),
+                Math.Max(1, maxStackSizeContainer),
+                carryKind);
+
+            selectedSpecs.Add(spec);
+
+            // Always allow at least 1 excess item so single-item deconstruction works even with tight slots.
+            if (selectedIds.Count > 0 &&
+                !BatchCapacityCalculator.CanCompleteDeconstructBatchInSingleTrip(
+                    selectedSpecs,
+                    deconstructOutputs,
+                    botCap,
+                    mustCarryOutputsHome: deconMachine.IsOutpostMachine,
+                    deconstructorInputCapacity: Math.Max(1, deconMachine.InputCapacity)))
+            {
+                selectedSpecs.RemoveAt(selectedSpecs.Count - 1);
+                break;
+            }
+
+            selectedIds.Add(s.ItemId);
+        }
+
+        return selectedIds;
     }
 
     private static bool TrySelectIngredients(

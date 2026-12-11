@@ -409,7 +409,9 @@ public static class AutoBuildCoordinator
             bool free = !fab.IsActive &&
                         !AutoBuildHelpers.IsSelectedByPlayer(fab.Item) &&
                         !Reservations.IsMachineReserved(fab.Item.ID, now);
-            machineSnapshots.Add(new MachineSnapshot(fab.Item.ID, free, IsDeconstructor: false));
+            int inputCap = fab.InputContainer?.Inventory?.Capacity ?? 5;
+            bool isOutpost = fab.Item.Submarine != null && !allowedSubs.Contains(fab.Item.Submarine);
+            machineSnapshots.Add(new MachineSnapshot(fab.Item.ID, free, IsDeconstructor: false, InputCapacity: inputCap, IsOutpostMachine: isOutpost));
         }
         for (int i = 0; i < deconstructors.Count; i++)
         {
@@ -417,7 +419,9 @@ public static class AutoBuildCoordinator
             bool free = !decon.IsActive &&
                         !AutoBuildHelpers.IsSelectedByPlayer(decon.Item) &&
                         !Reservations.IsMachineReserved(decon.Item.ID, now);
-            machineSnapshots.Add(new MachineSnapshot(decon.Item.ID, free, IsDeconstructor: true));
+            int inputCap = decon.InputContainer?.Inventory?.Capacity ?? 5;
+            bool isOutpost = decon.Item.Submarine != null && !allowedSubs.Contains(decon.Item.Submarine);
+            machineSnapshots.Add(new MachineSnapshot(decon.Item.ID, free, IsDeconstructor: true, InputCapacity: inputCap, IsOutpostMachine: isOutpost));
         }
 
         List<AutoBuildJob> liveJobs;
@@ -434,11 +438,14 @@ public static class AutoBuildCoordinator
             j.AssignedBotId,
             j.TargetOldItemId,
             j.TargetDeconstructItemId,
-            j.BatchOutputAmount,
+            j.Kind == AutoBuildActionKind.Build
+                ? Math.Max(1, j.RemainingPlannedBuildUnits)
+                : Math.Max(1, j.BatchOutputAmount),
             j.FabricationStarted,
             j.Phase is AutoBuildJobPhase.CollectingOutput or AutoBuildJobPhase.StoringOutput or AutoBuildJobPhase.DeconstructingItem or AutoBuildJobPhase.WaitingForDeconstructor ||
             j.ProducedItemIds.Count > 0,
-            j.RecipeHash)).ToList();
+            j.RecipeHash,
+            j.TargetDeconstructItemIds.Count > 0 ? j.TargetDeconstructItemIds.ToArray() : null)).ToList();
 
         var entryInputs = new List<EntryEvaluationInput>(config.Entries.Count);
         for (int i = 0; i < config.Entries.Count; i++)
@@ -446,6 +453,7 @@ public static class AutoBuildCoordinator
             entryInputs.Add(BuildEntryEvaluationInput(
                 config.Entries[i],
                 allowedSubs,
+                machineSubs,
                 fabricators,
                 deconstructors,
                 onSubBots,
@@ -549,15 +557,25 @@ public static class AutoBuildCoordinator
                     continue;
                 }
 
-                bool hasProduced;
+                bool hasNewProduced;
+                int totalProduced;
                 lock (JobsLock)
                 {
-                    hasProduced = job.ProducedItemIds.Count > 0;
+                    totalProduced = job.ProducedItemIds.Count;
+                    hasNewProduced = totalProduced > job.ProducedCountBeforeCurrentCraft;
                 }
 
-                if (hasProduced)
+                if (hasNewProduced && !fab.IsActive)
                 {
-                    job.Phase = AutoBuildJobPhase.CollectingOutput;
+                    if (!job.AssignedBotId.HasValue || !job.HasRemainingCrafts)
+                    {
+                        if (!job.CurrentCraftCounted)
+                        {
+                            job.CurrentCraftCounted = true;
+                            job.CraftsCompleted++;
+                        }
+                        job.Phase = AutoBuildJobPhase.CollectingOutput;
+                    }
                 }
                 else if (!fab.IsActive)
                 {
@@ -585,7 +603,15 @@ public static class AutoBuildCoordinator
                         lock (JobsLock) { anyFound = job.ProducedItemIds.Count > 0; }
                         if (anyFound)
                         {
-                            job.Phase = AutoBuildJobPhase.CollectingOutput;
+                            if (!job.CurrentCraftCounted)
+                            {
+                                job.CurrentCraftCounted = true;
+                                job.CraftsCompleted++;
+                            }
+                            if (!job.AssignedBotId.HasValue || !job.HasRemainingCrafts)
+                            {
+                                job.Phase = AutoBuildJobPhase.CollectingOutput;
+                            }
                         }
                         else
                         {
@@ -644,6 +670,7 @@ public static class AutoBuildCoordinator
     private static EntryEvaluationInput BuildEntryEvaluationInput(
         AutoBuildEntry entry,
         HashSet<Submarine> allowedSubs,
+        HashSet<Submarine> machineSubs,
         List<Fabricator> fabricators,
         List<Deconstructor> deconstructors,
         List<Character> onSubBots,
@@ -734,7 +761,8 @@ public static class AutoBuildCoordinator
                     outAmt,
                     reqTime,
                     busy,
-                    sig);
+                    sig,
+                    AutoBuildHelpers.ComputeBotCarryCapacity(bot));
                 builderBots.Add(snap);
 
                 if (!bestBuilderSnap.HasValue || QualityCalculator.CompareBuilderBots(snap, bestBuilderSnap.Value) < 0)
@@ -792,7 +820,7 @@ public static class AutoBuildCoordinator
                         {
                             continue;
                         }
-                        if (!AutoBuildHelpers.IsAllowedIngredientItem(entryItem, accessChecker, targetFab, allowedSubs, allowZeroCond))
+                        if (!AutoBuildHelpers.IsAllowedIngredientItem(entryItem, accessChecker, targetFab, allowedSubs, allowZeroCond, machineSubs))
                         {
                             continue;
                         }
@@ -813,7 +841,10 @@ public static class AutoBuildCoordinator
                             inFabOrLinked,
                             isEmpty,
                             dist,
-                            available));
+                            available,
+                            AutoBuildHelpers.GetItemCharStackSize(entryItem.Prefab),
+                            AutoBuildHelpers.GetItemContainerStackSize(entryItem.Prefab),
+                            AutoBuildHelpers.GetItemCarryKind(entryItem)));
                     }
                 }
             }
@@ -835,7 +866,8 @@ public static class AutoBuildCoordinator
                 bonus,
                 speed,
                 busy,
-                dist));
+                dist,
+                AutoBuildHelpers.ComputeBotCarryCapacity(bot)));
         }
 
         return new EntryEvaluationInput
@@ -846,6 +878,12 @@ public static class AutoBuildCoordinator
             SupportsQuality = caps.SupportsQuality,
             RecipeLocked = recipeLocked,
             RecipeBatchAmount = batchAmount,
+            OutputMaxStackSizeChar = AutoBuildHelpers.GetItemCharStackSize(prefab),
+            OutputMaxStackSizeContainer = AutoBuildHelpers.GetItemContainerStackSize(prefab),
+            OutputCarryKind = AutoBuildHelpers.GetItemCarryKind(prefab),
+            DeconstructOutputs = caps.CanNormalDeconstruct
+                ? AutoBuildHelpers.EstimateDeconstructOutputs(prefab)
+                : Array.Empty<DeconstructOutputSpec>(),
             StorageCount = storageItems.Count,
             EquippedCount = equippedCount,
             StorageItems = storageItems,
@@ -909,6 +947,7 @@ public static class AutoBuildCoordinator
             batchAmt = AutoBuildHelpers.EstimateFabricationOutputAmount(recipe, bot);
         }
 
+        int craftsPlanned = Math.Max(1, action.CraftsPlanned);
         var job = new AutoBuildJob
         {
             Kind = action.Kind,
@@ -924,20 +963,35 @@ public static class AutoBuildCoordinator
             TargetOldItemQuality = action.TargetOldItemQuality,
             TargetDeconstructItemId = action.TargetDeconstructItemId,
             BotCapabilitySignature = action.BotCapabilitySignature,
-            BatchOutputAmount = batchAmt
+            SingleCraftOutputAmount = batchAmt,
+            CraftsPlanned = craftsPlanned,
+            BatchOutputAmount = action.Kind == AutoBuildActionKind.DeconstructExcess
+                ? craftsPlanned
+                : craftsPlanned * batchAmt
         };
 
         job.ReservedIngredientIds.AddRange(action.IngredientItemIds);
+        if (action.TargetDeconstructItemIds != null && action.TargetDeconstructItemIds.Count > 0)
+        {
+            job.TargetDeconstructItemIds.AddRange(action.TargetDeconstructItemIds);
+        }
+        else if (action.TargetDeconstructItemId.HasValue)
+        {
+            job.TargetDeconstructItemIds.Add(action.TargetDeconstructItemId.Value);
+        }
 
         if (!Reservations.TryReserveMachine(action.MachineItemId, job.Id, action.BotId, now))
         {
             return;
         }
 
-        var itemsToReserve = new List<ushort>(action.IngredientItemIds.Count + 2);
+        var itemsToReserve = new List<ushort>(action.IngredientItemIds.Count + job.TargetDeconstructItemIds.Count + 2);
         itemsToReserve.AddRange(action.IngredientItemIds);
         if (action.TargetOldItemId.HasValue) { itemsToReserve.Add(action.TargetOldItemId.Value); }
-        if (action.TargetDeconstructItemId.HasValue) { itemsToReserve.Add(action.TargetDeconstructItemId.Value); }
+        for (int i = 0; i < job.TargetDeconstructItemIds.Count; i++)
+        {
+            itemsToReserve.Add(job.TargetDeconstructItemIds[i]);
+        }
 
         if (itemsToReserve.Count > 0 && !Reservations.TryReserveItems(itemsToReserve, job.Id, action.BotId, now))
         {

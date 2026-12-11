@@ -381,14 +381,15 @@ public static class AutoBuildHelpers
         var result = new HashSet<Submarine>(allowedSubs);
         if (allowedSubs.Count == 0) { return result; }
 
-        Character? referenceCrew = null;
+        Character? referenceBot = null;
         var chars = Character.CharacterList;
         for (int i = 0; i < chars.Count; i++)
         {
             var c = chars[i];
-            if (c != null && !c.Removed && !c.IsDead && c.TeamID == team)
+            if (c != null && !c.Removed && !c.IsDead && c.IsBot && !c.IsPlayer &&
+                c.IsOnPlayerTeam && c.TeamID == team && !c.IsEscorted)
             {
-                referenceCrew = c;
+                referenceBot = c;
                 break;
             }
         }
@@ -399,7 +400,7 @@ public static class AutoBuildHelpers
             foreach (var connected in sub.GetConnectedSubs())
             {
                 if (connected == null || connected.Removed || result.Contains(connected)) { continue; }
-                if (IsSafeFriendlyOutpost(connected, team, referenceCrew))
+                if (IsSafeFriendlyOutpost(connected, team, referenceBot))
                 {
                     result.Add(connected);
                 }
@@ -409,14 +410,16 @@ public static class AutoBuildHelpers
         return result;
     }
 
-    public static bool IsSafeFriendlyOutpost(Submarine? sub, CharacterTeamType team, Character? referenceCrew)
+    public static bool IsSafeFriendlyOutpost(Submarine? sub, CharacterTeamType team, Character? referenceBot)
     {
         if (sub == null || sub.Removed || sub.Info == null) { return false; }
         if (!sub.Info.IsOutpost) { return false; }
         if (sub.TeamID != CharacterTeamType.FriendlyNPC) { return false; }
         if (!Character.IsOnFriendlyTeam(team, sub.TeamID)) { return false; }
 
-        // Reject any outpost with living hostiles, husks, monsters, or aggroed guards in combat.
+        // Reject any outpost with genuine lethal threats: husks, monsters, hostile/bandit factions,
+        // NPCs actually hostile to our bots, or active lethal combat (Offensive / fighting enemies).
+        // Do NOT block on non-lethal theft warnings ("Thief!"), pat-downs, or security Arrest attempts.
         var chars = Character.CharacterList;
         for (int i = 0; i < chars.Count; i++)
         {
@@ -427,16 +430,28 @@ public static class AutoBuildHelpers
             if (c.IsHusk) { return false; }
             if (c.TeamID != team && !Character.IsOnFriendlyTeam(team, c.TeamID)) { return false; }
 
-            if (referenceCrew != null && c.TeamID != team && !HumanAIController.IsFriendly(referenceCrew, c))
+            if (referenceBot != null && c.TeamID != team && !HumanAIController.IsFriendly(referenceBot, c))
             {
                 return false;
             }
 
             if (c.TeamID != team &&
                 c.AIController is HumanAIController hai &&
-                hai.ObjectiveManager.IsCurrentObjective<AIObjectiveCombat>())
+                hai.ObjectiveManager.CurrentObjective is AIObjectiveCombat combat)
             {
-                return false;
+                // Ignore non-lethal theft arrests, retreats, or idle combat stubs.
+                if (combat.Mode == AIObjectiveCombat.CombatMode.Offensive)
+                {
+                    return false;
+                }
+
+                if (combat.Mode == AIObjectiveCombat.CombatMode.Defensive &&
+                    (combat.Enemy == null ||
+                     combat.Enemy.IsBot ||
+                     !Character.IsOnFriendlyTeam(team, combat.Enemy.TeamID)))
+                {
+                    return false;
+                }
             }
         }
 
@@ -478,11 +493,11 @@ public static class AutoBuildHelpers
         Character bot,
         Fabricator? targetFabricator,
         HashSet<Submarine> allowedSubs,
-        bool allowZeroCondition = false)
+        bool allowZeroCondition = false,
+        HashSet<Submarine>? machineSubs = null)
     {
         if (item == null || item.Removed || item.Prefab == null) { return false; }
         if (!allowZeroCondition && item.ConditionPercentage <= 0f) { return false; }
-        if (item.Submarine == null || !allowedSubs.Contains(item.Submarine)) { return false; }
         if (item.Illegitimate || item.HasBallastFloraInHull) { return false; }
         if (AutoBuildEntry.IsForbiddenPrefabId(item.Prefab.Identifier.Value)) { return false; }
         if (Item.DeconstructItems.Contains(item)) { return false; }
@@ -492,10 +507,18 @@ public static class AutoBuildHelpers
         Entity? rootOwner = item.GetRootInventoryOwner();
         if (rootOwner is Character) { return false; }
 
+        HashSet<Submarine> effectiveMachineSubs = machineSubs ?? allowedSubs;
         bool inTargetFabOrLinked = IsInFabricatorInputOrLinked(item, targetFabricator);
-        bool inDeconstructorOutput = IsInOnboardDeconstructorOutput(item, allowedSubs);
+        bool inDeconstructorOutput = IsInMachineDeconstructorOutput(item, effectiveMachineSubs);
+        bool inMachineFabricatorIO = IsInSafeMachineFabricatorContainer(item, effectiveMachineSubs);
 
-        if (!inTargetFabOrLinked && !inDeconstructorOutput)
+        bool onAllowedSub = item.Submarine != null && allowedSubs.Contains(item.Submarine);
+        if (!onAllowedSub && !inTargetFabOrLinked && !inDeconstructorOutput && !inMachineFabricatorIO)
+        {
+            return false;
+        }
+
+        if (!inTargetFabOrLinked && !inDeconstructorOutput && !inMachineFabricatorIO)
         {
             for (Item? container = item.Container; container != null; container = container.Container)
             {
@@ -550,12 +573,173 @@ public static class AutoBuildHelpers
         return false;
     }
 
-    private static bool IsInOnboardDeconstructorOutput(Item item, HashSet<Submarine> allowedSubs)
+    private static bool IsInMachineDeconstructorOutput(Item item, HashSet<Submarine> machineSubs)
     {
-        if (item?.ParentInventory?.Owner is not Item containerItem) { return false; }
-        if (containerItem.Submarine == null || !allowedSubs.Contains(containerItem.Submarine)) { return false; }
+        if (item == null || item.Illegitimate || item.ParentInventory?.Owner is not Item containerItem) { return false; }
+        if (containerItem.Submarine == null || !machineSubs.Contains(containerItem.Submarine)) { return false; }
         var decon = containerItem.GetComponent<Deconstructor>();
         return decon != null && !decon.DeconstructItemsSimultaneously && item.ParentInventory == decon.OutputContainer?.Inventory;
+    }
+
+    private static bool IsInSafeMachineFabricatorContainer(Item item, HashSet<Submarine> machineSubs)
+    {
+        if (item == null || item.Illegitimate || item.ParentInventory?.Owner is not Item containerItem) { return false; }
+        if (containerItem.Submarine == null || !machineSubs.Contains(containerItem.Submarine)) { return false; }
+        var fab = containerItem.GetComponent<Fabricator>();
+        if (fab == null) { return false; }
+        return item.ParentInventory == fab.InputContainer?.Inventory ||
+               item.ParentInventory == fab.OutputContainer?.Inventory;
+    }
+
+    public static AutoBuildCarryKind GetItemCarryKind(ItemPrefab? prefab)
+    {
+        if (prefab == null) { return AutoBuildCarryKind.General; }
+
+        bool canFitAny = false;
+        bool hasTwoHanded = false;
+        bool hasSingleHand = false;
+
+        if (prefab.ConfigElement != null)
+        {
+            foreach (var elem in prefab.ConfigElement.Elements())
+            {
+                string slotsAttr = elem.GetAttributeString("slots", string.Empty);
+                if (string.IsNullOrWhiteSpace(slotsAttr)) { continue; }
+
+                string[] tokens = slotsAttr.Split(',');
+                for (int i = 0; i < tokens.Length; i++)
+                {
+                    string tok = tokens[i].Trim();
+                    if (string.Equals(tok, "Any", StringComparison.OrdinalIgnoreCase))
+                    {
+                        canFitAny = true;
+                    }
+                    else if (tok.Contains("RightHand", StringComparison.OrdinalIgnoreCase) &&
+                             tok.Contains("LeftHand", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasTwoHanded = true;
+                    }
+                    else if (string.Equals(tok, "RightHand", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(tok, "LeftHand", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasSingleHand = true;
+                    }
+                }
+            }
+        }
+
+        if (canFitAny) { return AutoBuildCarryKind.General; }
+        if (hasTwoHanded && !hasSingleHand) { return AutoBuildCarryKind.TwoHanded; }
+        if (hasSingleHand) { return AutoBuildCarryKind.OneHandOnly; }
+        return AutoBuildCarryKind.General;
+    }
+
+    public static AutoBuildCarryKind GetItemCarryKind(Item? item)
+    {
+        if (item == null) { return AutoBuildCarryKind.General; }
+
+        bool hasTwoHanded = false;
+        bool hasSingleHand = false;
+        foreach (var allowed in item.AllowedSlots)
+        {
+            if (allowed == InvSlotType.Any)
+            {
+                return AutoBuildCarryKind.General;
+            }
+            if (allowed == (InvSlotType.LeftHand | InvSlotType.RightHand))
+            {
+                hasTwoHanded = true;
+            }
+            else if (allowed is InvSlotType.LeftHand or InvSlotType.RightHand)
+            {
+                hasSingleHand = true;
+            }
+        }
+
+        if (hasTwoHanded && !hasSingleHand) { return AutoBuildCarryKind.TwoHanded; }
+        if (hasSingleHand) { return AutoBuildCarryKind.OneHandOnly; }
+        return AutoBuildCarryKind.General;
+    }
+
+    public static int GetItemCharStackSize(ItemPrefab? prefab) =>
+        prefab == null ? 1 : Math.Max(1, prefab.MaxStackSizeCharacterInventory);
+
+    public static int GetItemContainerStackSize(ItemPrefab? prefab) =>
+        prefab == null ? 1 : Math.Max(1, prefab.MaxStackSize);
+
+    public static BotCarryCapacity ComputeBotCarryCapacity(Character? bot)
+    {
+        if (bot?.Inventory == null) { return BotCarryCapacity.Default; }
+
+        int freeGeneral = 0;
+        int freeHands = 0;
+        var inv = bot.Inventory;
+        for (int i = 0; i < inv.Capacity; i++)
+        {
+            InvSlotType slotType = inv.SlotTypes[i];
+            bool empty = inv.GetItemAt(i) == null;
+            if (!empty) { continue; }
+
+            if (slotType == InvSlotType.Any)
+            {
+                freeGeneral++;
+            }
+            else if (slotType is InvSlotType.LeftHand or InvSlotType.RightHand)
+            {
+                freeHands++;
+            }
+        }
+
+        var bag = inv.GetItemInLimbSlot(InvSlotType.Bag);
+        if (bag?.OwnInventory != null)
+        {
+            var bagInv = bag.OwnInventory;
+            for (int i = 0; i < bagInv.Capacity; i++)
+            {
+                if (bagInv.GetItemAt(i) == null)
+                {
+                    freeGeneral++;
+                }
+            }
+        }
+
+        return new BotCarryCapacity(freeGeneral, freeHands);
+    }
+
+    public static List<DeconstructOutputSpec> EstimateDeconstructOutputs(ItemPrefab? prefab)
+    {
+        var result = new List<DeconstructOutputSpec>();
+        if (prefab == null) { return result; }
+
+        var counts = new Dictionary<string, (int Count, ItemPrefab OutPrefab)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var deconstruct in prefab.DeconstructItems)
+        {
+            if (deconstruct.RequiredOtherItem.Length > 0) { continue; }
+            if (deconstruct.ItemIdentifier.IsEmpty) { continue; }
+            if (!ItemPrefab.Prefabs.TryGet(deconstruct.ItemIdentifier, out var outPrefab) || outPrefab == null) { continue; }
+
+            int amt = Math.Max(1, deconstruct.Amount);
+            string id = outPrefab.Identifier.Value.ToLowerInvariant();
+            if (counts.TryGetValue(id, out var existing))
+            {
+                counts[id] = (existing.Count + amt, outPrefab);
+            }
+            else
+            {
+                counts[id] = (amt, outPrefab);
+            }
+        }
+
+        foreach (var kvp in counts)
+        {
+            result.Add(new DeconstructOutputSpec(
+                kvp.Key,
+                kvp.Value.Count,
+                GetItemCharStackSize(kvp.Value.OutPrefab),
+                GetItemCarryKind(kvp.Value.OutPrefab)));
+        }
+
+        return result;
     }
 
     public static bool CanSafelyDeconstructItem(Item item)

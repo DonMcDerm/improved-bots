@@ -54,7 +54,8 @@ public readonly record struct BuilderBotSnapshot(
     int ExpectedOutputAmount,
     float EstimatedFabricationTime,
     bool IsBusy,
-    int CapabilitySignature);
+    int CapabilitySignature,
+    BotCarryCapacity? CarryCapacity = null);
 
 public readonly record struct DeconstructorBotSnapshot(
     ushort BotId,
@@ -62,7 +63,8 @@ public readonly record struct DeconstructorBotSnapshot(
     float OutputBonusScore,
     float SpeedMultiplier,
     bool IsBusy,
-    float Distance);
+    float Distance,
+    BotCarryCapacity? CarryCapacity = null);
 
 /// <summary>
 /// Pure port of Barotrauma's <c>Fabricator.GetFabricatedItemQuality</c> math and bot capability comparators.
