@@ -106,8 +106,7 @@ public static class MineResourcesCoordinator
         }
     }
 
-#if DEBUG
-    internal static MineResourcesObjective? GetActiveObjective(Character bot)
+    internal static MineResourcesObjective? GetActiveObjective(Character? bot)
     {
         if (bot == null) { return null; }
         lock (StateLock)
@@ -115,7 +114,6 @@ public static class MineResourcesCoordinator
             return ActiveMissions.TryGetValue(bot.ID, out var obj) ? obj : null;
         }
     }
-#endif
 
     private static void OnCommandRequested(Character bot, Character? issuer, bool cancel)
     {
@@ -149,7 +147,12 @@ public static class MineResourcesCoordinator
                 issuer!.Speak(recallMsg, identifier: "improvedbots.mineresources.recallorder".ToIdentifier(), minDurationBetweenSimilar: 5f);
             }
 
+            if (!hai.ObjectiveManager.Objectives.Contains(existing))
+            {
+                hai.ObjectiveManager.AddObjective(existing);
+            }
             existing.Recall(acknowledgeIfAlreadyReturning: hasPlayerIssuer);
+            hai.ObjectiveManager.SortObjectives();
             BroadcastStateIfServer();
             return;
         }

@@ -1,4 +1,6 @@
 using Barotrauma;
+using ImprovedBots.Core.MineResources;
+using ImprovedBots.Diagnostics;
 #if CLIENT
 using Barotrauma.Networking;
 #endif
@@ -44,6 +46,12 @@ internal static class MineResourcesVanillaPatches
             _harmony.Patch(setOrder, postfix: new HarmonyMethod(typeof(MineResourcesVanillaPatches), nameof(SetOrderPostfix)));
         }
 
+        var createAutonomous = AccessTools.Method(typeof(AIObjectiveManager), "CreateAutonomousObjectives");
+        if (createAutonomous != null)
+        {
+            _harmony.Patch(createAutonomous, postfix: new HarmonyMethod(typeof(MineResourcesVanillaPatches), nameof(CreateAutonomousObjectivesPostfix)));
+        }
+
         var removeCharInfo = AccessTools.Method(typeof(CrewManager), nameof(CrewManager.RemoveCharacterInfo), new[] { typeof(CharacterInfo) });
         if (removeCharInfo != null)
         {
@@ -86,7 +94,12 @@ internal static class MineResourcesVanillaPatches
 
         var character = __instance.character;
         if (character.CurrentHull != null || !character.IsBot) { return; }
-        if (!MineResourcesCoordinator.IsBotMiningOutside(character)) { return; }
+        var activeObj = MineResourcesCoordinator.GetActiveObjective(character);
+        if (activeObj == null || !activeObj.IsOutsideMiningPhase) { return; }
+        if (character.AIController is not HumanAIController hai || !hai.ObjectiveManager.Objectives.Contains(activeObj))
+        {
+            return;
+        }
 
         bool hasProperProtection = (!character.IsLowInOxygen && character.IsImmuneToPressure) ||
                                    HumanAIController.HasDivingSuit(character);
@@ -116,6 +129,36 @@ internal static class MineResourcesVanillaPatches
         if (MineResourcesCoordinator.IsBotMining(character))
         {
             MineResourcesCoordinator.OnNewVanillaOrderIssued(character, order);
+        }
+    }
+
+    private static void CreateAutonomousObjectivesPostfix(AIObjectiveManager __instance)
+    {
+        if (__instance == null || ObjectiveManagerCharacterRef == null) { return; }
+
+        var character = ObjectiveManagerCharacterRef(__instance);
+        if (character == null || character.Removed || character.IsDead || !character.IsBot) { return; }
+
+        var activeObj = MineResourcesCoordinator.GetActiveObjective(character);
+        if (activeObj == null ||
+            activeObj.Phase is MineResourcesPhase.Completed or MineResourcesPhase.Aborted ||
+            activeObj.Abandon)
+        {
+            return;
+        }
+
+        // Barotrauma's CreateAutonomousObjectives() calls Objectives.Clear() (e.g. on single-order dismissal,
+        // RespondToAttack, or AIObjectiveIdle refresh). Re-attach our active mission objective immediately so
+        // the bot never gets orphaned outside running AIObjectiveIdle.
+        if (!__instance.Objectives.Contains(activeObj))
+        {
+            __instance.AddObjective(activeObj);
+            MissionDiagnosticsLog.Write(
+                character,
+                __instance,
+                "mine",
+                activeObj.Phase.ToString(),
+                "reattached_after_create_autonomous");
         }
     }
 
